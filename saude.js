@@ -159,7 +159,7 @@ function cardapio(alvo) {
   const total = () => ref.reduce((t, [, l]) => t + l.reduce((s, i) => s + i.kcal * i.qtd, 0), 0);
   for (const [r, n, q] of EXTRAS) {
     const a = alimento(n);
-    if (total() + a.kcal * q > alvo + 50) continue;
+    if (total() + a.kcal * q > alvo) continue;
     const l = ref.find(x => x[0] === r)[1], ja = l.find(i => i.nome === n);
     ja ? (ja.qtd += q) : l.push({ ...a, qtd: q });
   }

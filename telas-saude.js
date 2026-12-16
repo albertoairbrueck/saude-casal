@@ -195,7 +195,7 @@ async function telaIndicacao() {
     <div class="card"><b>Como montar o dia</b><ul>
       <li>Metade do prato com verduras e legumes, 1/4 com arroz, feijão, batata ou mandioca e 1/4 com carne, frango, peixe ou ovo.</li>
       <li>Proteína: cerca de ${n0(ref * 1.2)} a ${n0(ref * 1.6)} g por dia, espalhada nas refeições (ajuda a manter o músculo enquanto perde gordura).</li>
-      <li>Água: cerca de ${n1(Math.min(m.peso * 0.035, 4))} litros por dia, mais nos dias de treino.</li>
+      <li>Água: cerca de ${n1(Math.min(m.peso * 0.03, 3.5))} litros por dia, mais nos dias de treino e de calor.</li>
       <li>Prefira comida de verdade. Deixe refrigerante, doce, fritura e bebida alcoólica para momentos pontuais.</li>
       <li>Não pule refeições para compensar: isso costuma dar mais fome à noite.</li></ul>
       <p class="nota">Divisão sugerida: ${Object.entries(DIV).map(([r, f]) => `${r} ~${n0(arred50(kcal * f))}`).join(' · ')} kcal.</p></div>
