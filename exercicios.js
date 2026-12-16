@@ -80,3 +80,20 @@ const AULAS = [
     itens: ['mt-guarda', 'mt-combo', 'mt-joelhada', 'mt-shadow', 'mt-combo', 'mt-shadow'] }
 ];
 AULAS.forEach(a => { a.sequencia = Array(a.voltas || 1).fill(a.itens).flat(); });
+
+// Aulas completas do YouTube para fazer junto (em casa, sem equipamento), aprovadas em 16/12/2026.
+// A coluna "video" da aba Exercicios, na linha com o mesmo id, pode trocar o vídeo de uma aula.
+// id, categoria, nome, canal, minutos, nível, kcal por minuto (estimativa), video
+const VIDEOAULAS = [
+  ['va-pil-1', 'pilates', 'Pilates para iniciantes completo', 'Autoridade Fitness', 19, 'Iniciante', 4, 'https://www.youtube.com/watch?v=RUpsq4SyzDY'],
+  ['va-pil-2', 'pilates', 'Mat Pilates intermediário', 'Be Soulfit Studio', 29, 'Intermediário', 5, 'https://www.youtube.com/watch?v=ATK61O7Xnf8'],
+  ['va-yog-1', 'yoga', 'Yoga para quem nunca praticou', 'Pri Leite Yoga', 13, 'Iniciante', 3, 'https://www.youtube.com/watch?v=OuCvUDVoX3M'],
+  ['va-yog-2', 'yoga', 'Yoga para iniciantes: corpo todo', 'Fernanda Yoga', 36, 'Iniciante, um pouco mais puxada', 3, 'https://www.youtube.com/watch?v=QbxPUFl3cuc'],
+  ['va-cal-1', 'calistenia', 'Calistenia para iniciantes, faça junto', 'LH Calistenia & Fitness', 14, 'Iniciante', 7, 'https://www.youtube.com/watch?v=KSIvwKlOL00'],
+  ['va-cal-2', 'calistenia', 'Calistenia: corpo todo em 37 minutos', 'LH Calistenia & Fitness', 37, 'Iniciante', 6, 'https://www.youtube.com/watch?v=P0xGTQMHj6w'],
+  ['va-cal-3', 'calistenia', 'Calistenia para intermediários', 'LH Calistenia & Fitness', 14, 'Intermediário', 8, 'https://www.youtube.com/watch?v=dUOR3mbeGAw'],
+  ['va-box-1', 'boxe', 'Boxe em casa para iniciantes', 'Esquiva Falando', 24, 'Iniciante', 8, 'https://www.youtube.com/watch?v=KihTzQXkoWw'],
+  ['va-box-2', 'boxe', 'Circuito funcional para boxe', 'Esquiva Falando', 29, 'Intermediário', 9, 'https://www.youtube.com/watch?v=EtYTWVKiZ9Y'],
+  ['va-mt-1', 'muaythai', 'Muay Thai, treino completo: aula 1', 'Cerrado MMA TV', 27, 'Iniciante', 9, 'https://www.youtube.com/watch?v=ir7RI5L8LLc'],
+  ['va-mt-2', 'muaythai', 'Beginner Muay Thai, full class (em inglês)', 'Martial Spirit', 32, 'Iniciante', 9, 'https://www.youtube.com/watch?v=7sLw5dHdRG4']
+].map(([id, categoria, nome, canal, minutos, nivel, kcal_min, video]) => ({ id, categoria, nome, canal, minutos, nivel, kcal_min, video }));

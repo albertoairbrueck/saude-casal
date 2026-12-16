@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = 'Demonstração';
 const ex = id => EXERCICIOS.find(e => e.id === id);
+const va = id => VIDEOAULAS.find(v => v.id === id);
 const cat = id => CATEGORIAS.find(c => c.id === id);
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const duracaoAula = a => a.sequencia.reduce((t, i) => t + ex(i).segundos, 0) + a.descanso * (a.sequencia.length - 1);
@@ -27,7 +28,7 @@ async function carregarVideos() {
   if (!online()) return;
   try {
     const r = await API.call('ler', { aba: 'Exercicios' });
-    (r.itens || []).forEach(i => { const e = ex(i.id); if (e && i.video) e.video = String(i.video); });
+    (r.itens || []).forEach(i => { const e = ex(i.id) || va(i.id); if (e && i.video) e.video = String(i.video); });
   } catch {}
 }
 
@@ -71,7 +72,10 @@ function telaCategoria(id) {
   const c = cat(id); if (!c) return ir('/treinos');
   const aulas = AULAS.filter(a => a.categoria === id);
   $('#app').innerHTML = `${voltar('/treinos')}<h1 style="color:${c.cor}">${esc(c.nome)}</h1>
-    <h2>Aulas</h2>${aulas.map(a => `
+    <h2>Aulas completas (YouTube)</h2>${VIDEOAULAS.filter(v => v.categoria === id).map(v => `
+      <a class="card aula" href="#/video/${v.id}" style="--cor:${c.cor}"><b>▶ ${esc(v.nome)}</b>
+      <small>${esc(v.nivel)} · ${v.minutos} min · ${esc(v.canal)}</small></a>`).join('')}
+    <h2>Aulas guiadas</h2>${aulas.map(a => `
       <a class="card aula" href="#/aula/${a.id}" style="--cor:${c.cor}"><b>${esc(a.nome)}</b>
       <small>${a.nivel} · ${Math.round(duracaoAula(a) / 60)} min · ~${kcalAula(a)} kcal · ${a.itens.length} exercícios × ${a.voltas} voltas</small></a>`).join('')}
     <h2>Exercícios</h2>${EXERCICIOS.filter(e => e.categoria === id).map(e => `
@@ -94,6 +98,27 @@ function telaAula(id) {
     <p class="nota">Antes de começar: aqueça por alguns minutos e respeite seus limites. Sentiu dor, pare.</p>
     <button id="comecar">Começar aula</button>`;
   $('#comecar').onclick = () => aulaPlayer(a);
+}
+
+// Aula completa do YouTube: assistir junto e marcar como feita.
+function telaVideoAula(id) {
+  const v = va(id); if (!v) return ir('/treinos');
+  const c = cat(v.categoria);
+  const kcal = Math.round(v.minutos * v.kcal_min);
+  $('#app').innerHTML = `${voltar('/cat/' + v.categoria)}<h1 style="color:${c.cor}">${esc(v.nome)}</h1>${video(v)}
+    <div class="card"><small>${esc(v.nivel)} · ${v.minutos} min · ~${kcal} kcal · canal ${esc(v.canal)}</small>
+    <p class="nota"><a href="${esc(v.video)}" target="_blank" rel="noopener">Abrir no YouTube</a> se o vídeo não tocar aqui.</p></div>
+    <p class="nota">Antes de começar: respeite seus limites. Sentiu dor, pare.</p>
+    <button id="feita">Marcar aula como feita</button>`;
+  $('#feita').onclick = async () => {
+    const item = { data: new Date().toLocaleDateString('pt-BR'), treino: v.nome, minutos: v.minutos, kcal };
+    const feitos = JSON.parse(localStorage.getItem('feitos') || '[]');
+    localStorage.setItem('feitos', JSON.stringify([...feitos, item].slice(-30)));
+    if (online()) try { await API.call('add', { aba: 'Feitos', item }); } catch {}
+    $('#app').innerHTML = `<h1>Aula concluída! 🎉</h1><div class="card"><b>${esc(v.nome)}</b>
+      <p>${v.minutos} min · ~${kcal} kcal</p></div><a class="botao" href="#/cat/${v.categoria}">Voltar aos treinos</a>`;
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  };
 }
 
 // Player: exercício → descanso → próximo exercício, com contagem regressiva.
@@ -150,11 +175,12 @@ function render() {
   else if (rota === 'cat') telaCategoria(id);
   else if (rota === 'ex') telaExercicio(id);
   else if (rota === 'aula') telaAula(id);
+  else if (rota === 'video') telaVideoAula(id);
   else telaInicio(p);
   window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', render);
 render();
-carregarVideos().then(() => { if (/^#\/(cat|ex)\//.test(location.hash)) render(); });
+carregarVideos().then(() => { if (/^#\/(cat|ex|video)\//.test(location.hash)) render(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

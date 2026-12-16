@@ -13,6 +13,25 @@ Também serve o link direto de um arquivo de vídeo (.mp4), por exemplo um víde
 
 Dica: na busca, prefira vídeos com o filtro "Menos de 4 minutos".
 
+## Aulas completas do YouTube (aprovadas em 16/12/2026)
+
+Aulas inteiras para fazer junto, em casa e sem equipamento. Aparecem no app em cada categoria, na seção "Aulas completas (YouTube)".
+Já estão no `exercicios.csv` com a coluna **video** preenchida. Para trocar uma aula, cole outro link na coluna **video** da mesma linha na planilha.
+
+| id | Aula | Canal | Duração | Nível |
+|---|---|---|---|---|
+| `va-pil-1` | [Pilates para iniciantes completo](https://www.youtube.com/watch?v=RUpsq4SyzDY) | Autoridade Fitness | 19 min | Iniciante |
+| `va-pil-2` | [Mat Pilates intermediário](https://www.youtube.com/watch?v=ATK61O7Xnf8) | Be Soulfit Studio | 29 min | Intermediário |
+| `va-yog-1` | [Yoga para quem nunca praticou](https://www.youtube.com/watch?v=OuCvUDVoX3M) | Pri Leite Yoga | 13 min | Iniciante |
+| `va-yog-2` | [Yoga para iniciantes: corpo todo](https://www.youtube.com/watch?v=QbxPUFl3cuc) | Fernanda Yoga | 36 min | Iniciante, um pouco mais puxada |
+| `va-cal-1` | [Calistenia para iniciantes, faça junto](https://www.youtube.com/watch?v=KSIvwKlOL00) | LH Calistenia & Fitness | 14 min | Iniciante |
+| `va-cal-2` | [Calistenia: corpo todo em 37 minutos](https://www.youtube.com/watch?v=P0xGTQMHj6w) | LH Calistenia & Fitness | 37 min | Iniciante |
+| `va-cal-3` | [Calistenia para intermediários](https://www.youtube.com/watch?v=dUOR3mbeGAw) | LH Calistenia & Fitness | 14 min | Intermediário |
+| `va-box-1` | [Boxe em casa para iniciantes](https://www.youtube.com/watch?v=KihTzQXkoWw) | Esquiva Falando | 24 min | Iniciante |
+| `va-box-2` | [Circuito funcional para boxe](https://www.youtube.com/watch?v=EtYTWVKiZ9Y) | Esquiva Falando | 29 min | Intermediário |
+| `va-mt-1` | [Muay Thai, treino completo: aula 1](https://www.youtube.com/watch?v=ir7RI5L8LLc) | Cerrado MMA TV | 27 min | Iniciante |
+| `va-mt-2` | [Beginner Muay Thai, full class (em inglês)](https://www.youtube.com/watch?v=7sLw5dHdRG4) | Martial Spirit | 32 min | Iniciante |
+
 ## Pilates
 
 | id | Exercício | Buscar vídeo |
