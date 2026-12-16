@@ -15,22 +15,118 @@ Dica: na busca, prefira vídeos com o filtro "Menos de 4 minutos".
 
 ## Aulas completas do YouTube (aprovadas em 16/12/2026)
 
-Aulas inteiras para fazer junto, em casa e sem equipamento. Aparecem no app em cada categoria, na seção "Aulas completas (YouTube)".
-Já estão no `exercicios.csv` com a coluna **video** preenchida. Para trocar uma aula, cole outro link na coluna **video** da mesma linha na planilha.
+Aulas inteiras para fazer junto, em casa e sem equipamento, de até cerca de 30 minutos. Em cada tema há 5 aulas por nível (uma por dia, 5 dias por semana) e uma aula de aquecimento e outra de alongamento final, para fazer antes e depois.
+Aparecem no app em cada categoria, na seção "Aulas completas (YouTube)". Já estão no `exercicios.csv` com a coluna **video** preenchida. Para trocar uma aula, cole outro link na coluna **video** da mesma linha na planilha.
+
+### Pilates
 
 | id | Aula | Canal | Duração | Nível |
 |---|---|---|---|---|
-| `va-pil-1` | [Pilates para iniciantes completo](https://www.youtube.com/watch?v=RUpsq4SyzDY) | Autoridade Fitness | 19 min | Iniciante |
-| `va-pil-2` | [Mat Pilates intermediário](https://www.youtube.com/watch?v=ATK61O7Xnf8) | Be Soulfit Studio | 29 min | Intermediário |
-| `va-yog-1` | [Yoga para quem nunca praticou](https://www.youtube.com/watch?v=OuCvUDVoX3M) | Pri Leite Yoga | 13 min | Iniciante |
-| `va-yog-2` | [Yoga para iniciantes: corpo todo](https://www.youtube.com/watch?v=QbxPUFl3cuc) | Fernanda Yoga | 36 min | Iniciante, um pouco mais puxada |
-| `va-cal-1` | [Calistenia para iniciantes, faça junto](https://www.youtube.com/watch?v=KSIvwKlOL00) | LH Calistenia & Fitness | 14 min | Iniciante |
-| `va-cal-2` | [Calistenia: corpo todo em 37 minutos](https://www.youtube.com/watch?v=P0xGTQMHj6w) | LH Calistenia & Fitness | 37 min | Iniciante |
-| `va-cal-3` | [Calistenia para intermediários](https://www.youtube.com/watch?v=dUOR3mbeGAw) | LH Calistenia & Fitness | 14 min | Intermediário |
-| `va-box-1` | [Boxe em casa para iniciantes](https://www.youtube.com/watch?v=KihTzQXkoWw) | Esquiva Falando | 24 min | Iniciante |
-| `va-box-2` | [Circuito funcional para boxe](https://www.youtube.com/watch?v=EtYTWVKiZ9Y) | Esquiva Falando | 29 min | Intermediário |
-| `va-mt-1` | [Muay Thai, treino completo: aula 1](https://www.youtube.com/watch?v=ir7RI5L8LLc) | Cerrado MMA TV | 27 min | Iniciante |
-| `va-mt-2` | [Beginner Muay Thai, full class (em inglês)](https://www.youtube.com/watch?v=7sLw5dHdRG4) | Martial Spirit | 32 min | Iniciante |
+| `va-pil-aqu1` | [Aquecimento para treinar em casa](https://www.youtube.com/watch?v=Mblrfue0mT4) | Carol Borba | 5 min | Aquecimento |
+| `va-pil-alo1` | [Alongamento estático pós-treino](https://www.youtube.com/watch?v=KwcZhciUpK0) | Exercício em Casa | 9 min | Alongamento |
+| `va-pil-ini1` | [Pilates corpo todo para iniciantes](https://www.youtube.com/watch?v=NyP_waVgL1w) | Move With Nicole (em inglês) | 27 min | Iniciante |
+| `va-pil-ini2` | [Pilates para iniciantes 1](https://www.youtube.com/watch?v=TbYkJXqdUP0) | Move With Nicole (em inglês) | 30 min | Iniciante |
+| `va-pil-ini3` | [Pilates para iniciantes 2](https://www.youtube.com/watch?v=2mkR5LPhOC4) | Move With Nicole (em inglês) | 31 min | Iniciante |
+| `va-pil-ini4` | [Pilates para iniciantes 3](https://www.youtube.com/watch?v=cTsZweJPois) | Move With Nicole (em inglês) | 31 min | Iniciante |
+| `va-pil-ini5` | [Pilates leve para se sentir bem](https://www.youtube.com/watch?v=_y39T5jQfFM) | Move With Nicole (em inglês) | 26 min | Iniciante |
+| `va-pil-int1` | [Pilates intermediário 1](https://www.youtube.com/watch?v=1ltZQ9rJiFw) | Move With Nicole (em inglês) | 27 min | Intermediário |
+| `va-pil-int2` | [Pilates intermediário 2](https://www.youtube.com/watch?v=6Iuh2_kk1d8) | Move With Nicole (em inglês) | 27 min | Intermediário |
+| `va-pil-int3` | [Pilates intermediário 3](https://www.youtube.com/watch?v=-_6uhR46pvE) | Move With Nicole (em inglês) | 24 min | Intermediário |
+| `va-pil-int4` | [Pilates intermediário 4](https://www.youtube.com/watch?v=OJxXA4EwTf0) | Move With Nicole (em inglês) | 26 min | Intermediário |
+| `va-pil-int5` | [Pilates intermediário 5](https://www.youtube.com/watch?v=ezke0GlKeM4) | Move With Nicole (em inglês) | 22 min | Intermediário |
+| `va-pil-ava1` | [Pilates intermediário a avançado](https://www.youtube.com/watch?v=zdw1V-IBekc) | Move With Nicole (em inglês) | 31 min | Avançado |
+| `va-pil-ava2` | [Pilates avançado 2](https://www.youtube.com/watch?v=xNCj6JnQq4Q) | Move With Nicole (em inglês) | 26 min | Avançado |
+| `va-pil-ava3` | [Pilates avançado 3](https://www.youtube.com/watch?v=5lHVGnRt3tY) | Move With Nicole (em inglês) | 29 min | Avançado |
+| `va-pil-ava4` | [Pilates avançado 4](https://www.youtube.com/watch?v=E9zLvdffGfk) | Move With Nicole (em inglês) | 31 min | Avançado |
+| `va-pil-ava5` | [Pilates avançado 5](https://www.youtube.com/watch?v=SG8TNtj8UWE) | Move With Nicole (em inglês) | 20 min | Avançado |
+
+### Yoga
+
+| id | Aula | Canal | Duração | Nível |
+|---|---|---|---|---|
+| `va-yog-aqu1` | [Rotina matinal: alongamento e mobilidade](https://www.youtube.com/watch?v=CS0UOeyLKNA) | Renato Batista | 11 min | Aquecimento |
+| `va-yog-alo1` | [Alongamento completo em 10 minutos](https://www.youtube.com/watch?v=cvhQkEjB--o) | Exercício em Casa | 9 min | Alongamento |
+| `va-yog-ini1` | [Yoga para quem nunca praticou](https://www.youtube.com/watch?v=OuCvUDVoX3M) | Pri Leite Yoga | 13 min | Iniciante |
+| `va-yog-ini2` | [Yoga para quem nunca praticou 2: posturas em pé](https://www.youtube.com/watch?v=cClJ0waA8e0) | Pri Leite Yoga | 15 min | Iniciante |
+| `va-yog-ini3` | [Yoga simples e fácil para todos](https://www.youtube.com/watch?v=zm1fivI4QFE) | Pri Leite Yoga | 15 min | Iniciante |
+| `va-yog-ini4` | [Yoga para iniciantes: sinta-se muito bem](https://www.youtube.com/watch?v=TPj5V0qXV8Y) | Pri Leite Yoga | 17 min | Iniciante |
+| `va-yog-ini5` | [Yoga para iniciantes, fácil e acessível](https://www.youtube.com/watch?v=t7P-dJkRUG8) | Pri Leite Yoga | 21 min | Iniciante |
+| `va-yog-int1` | [Yoga intermediário: melhor que café](https://www.youtube.com/watch?v=5uDNV4RZFe4) | Pri Leite Yoga | 22 min | Intermediário |
+| `va-yog-int2` | [Power Yoga redondinha (20 min)](https://www.youtube.com/watch?v=aqvILooTckg) | Pri Leite Yoga | 22 min | Intermediário |
+| `va-yog-int3` | [Energize e alongue com Yoga Flow](https://www.youtube.com/watch?v=s1MvoRr94GM) | Pri Leite Yoga | 31 min | Intermediário |
+| `va-yog-int4` | [Power Yoga redondinha (30 min)](https://www.youtube.com/watch?v=EVUD20OTfeU) | Pri Leite Yoga | 32 min | Intermediário |
+| `va-yog-int5` | [Power Yoga intermediário](https://www.youtube.com/watch?v=SYJtLGrod7Y) | Pri Leite Yoga | 33 min | Intermediário |
+| `va-yog-ava1` | [Yoga para fortalecer braços e abdômen](https://www.youtube.com/watch?v=sdfbkun0u1g) | Pri Leite Yoga | 26 min | Avançado |
+| `va-yog-ava2` | [Voe para fora da zona de conforto](https://www.youtube.com/watch?v=JI3c0Gj8G38) | Pri Leite Yoga | 25 min | Avançado |
+| `va-yog-ava3` | [Yoga para sair da zona de conforto](https://www.youtube.com/watch?v=W2Pc2jFWgWE) | Pri Leite Yoga | 25 min | Avançado |
+| `va-yog-ava4` | [Power Yoga detox](https://www.youtube.com/watch?v=q8eY0S0Hvbs) | Pri Leite Yoga | 31 min | Avançado |
+| `va-yog-ava5` | [Yoga de força e equilíbrio](https://www.youtube.com/watch?v=d3yRp4wJMz4) | Pri Leite Yoga | 32 min | Avançado |
+
+### Calistenia em casa
+
+| id | Aula | Canal | Duração | Nível |
+|---|---|---|---|---|
+| `va-cal-aqu1` | [Aquecimento das articulações antes do treino](https://www.youtube.com/watch?v=3JEdmtr30nw) | Dr. Rodrigo Lopes | 9 min | Aquecimento |
+| `va-cal-alo1` | [Alongamento estático pós-treino](https://www.youtube.com/watch?v=KwcZhciUpK0) | Exercício em Casa | 9 min | Alongamento |
+| `va-cal-ini1` | [Calistenia para iniciantes, faça junto](https://www.youtube.com/watch?v=KSIvwKlOL00) | LH Calistenia & Fitness | 14 min | Iniciante |
+| `va-cal-ini2` | [Corpo todo para iniciantes](https://www.youtube.com/watch?v=MWhzpaFI_Rw) | LH Calistenia & Fitness | 16 min | Iniciante |
+| `va-cal-ini3` | [Iniciantes sem equipamento (19 min)](https://www.youtube.com/watch?v=6_R1HrzHtNg) | LH Calistenia & Fitness | 19 min | Iniciante |
+| `va-cal-ini4` | [Peito, ombros e tríceps para iniciantes](https://www.youtube.com/watch?v=ylgTJluMlTE) | LH Calistenia & Fitness | 20 min | Iniciante |
+| `va-cal-ini5` | [Iniciantes sem equipamento (23 min)](https://www.youtube.com/watch?v=v9kK9qzBa_0) | LH Calistenia & Fitness | 23 min | Iniciante |
+| `va-cal-int1` | [Calistenia para intermediários](https://www.youtube.com/watch?v=dUOR3mbeGAw) | LH Calistenia & Fitness | 14 min | Intermediário |
+| `va-cal-int2` | [Corpo todo intermediário sem equipamento](https://www.youtube.com/watch?v=xbiofmSdOwU) | LH Calistenia & Fitness | 14 min | Intermediário |
+| `va-cal-int3` | [Peito, ombro e tríceps intermediário (22 min)](https://www.youtube.com/watch?v=46jfhtxhMIs) | LH Calistenia & Fitness | 22 min | Intermediário |
+| `va-cal-int4` | [Peito, ombros e tríceps intermediário (23 min)](https://www.youtube.com/watch?v=donAJPkobiI) | LH Calistenia & Fitness | 23 min | Intermediário |
+| `va-cal-int5` | [Treino intermediário (28 min)](https://www.youtube.com/watch?v=2x7b0Ra1bSk) | LH Calistenia & Fitness | 28 min | Intermediário |
+| `va-cal-ava1` | [Treino avançado de calistenia](https://www.youtube.com/watch?v=exBZmpwCSrM) | LH Calistenia & Fitness | 19 min | Avançado |
+| `va-cal-ava2` | [Calistenia para avançados](https://www.youtube.com/watch?v=bgmqAWR0GtA) | LH Calistenia & Fitness | 26 min | Avançado |
+| `va-cal-ava3` | [Avançado: peito, tríceps e ombros](https://www.youtube.com/watch?v=gSq2vmaL5Us) | LH Calistenia & Fitness | 28 min | Avançado |
+| `va-cal-ava4` | [Avançado: tríceps, ombros e peito](https://www.youtube.com/watch?v=VMJDpPNSqOc) | LH Calistenia & Fitness | 30 min | Avançado |
+| `va-cal-ava5` | [Treino avançado para pernas](https://www.youtube.com/watch?v=MHCmz1AIies) | LH Calistenia & Fitness | 30 min | Avançado |
+
+### Boxe em casa
+
+| id | Aula | Canal | Duração | Nível |
+|---|---|---|---|---|
+| `va-box-aqu1` | [Aquecimento para fazer antes de todo treino](https://www.youtube.com/watch?v=UQdxRb1nflY) | Carol Borba | 9 min | Aquecimento |
+| `va-box-alo1` | [Alongamento completo em 10 minutos](https://www.youtube.com/watch?v=cvhQkEjB--o) | Exercício em Casa | 9 min | Alongamento |
+| `va-box-ini1` | [Boxe para iniciantes em casa](https://www.youtube.com/watch?v=Gwv8PkU5spc) | Esquiva Falando | 22 min | Iniciante |
+| `va-box-ini2` | [Treino de boxe em casa para iniciantes](https://www.youtube.com/watch?v=KihTzQXkoWw) | Esquiva Falando | 24 min | Iniciante |
+| `va-box-ini3` | [Aula de sombra direcionada](https://www.youtube.com/watch?v=uLJ6uVdZzlo) | Esquiva Falando | 12 min | Iniciante |
+| `va-box-ini4` | [Aula de movimentação (footwork)](https://www.youtube.com/watch?v=UXGRMk07-r0) | Esquiva Falando | 17 min | Iniciante |
+| `va-box-ini5` | [Circuito funcional para boxe](https://www.youtube.com/watch?v=EtYTWVKiZ9Y) | Esquiva Falando | 29 min | Iniciante |
+| `va-box-int1` | [Shadow boxing HIIT](https://www.youtube.com/watch?v=adWg9R21-S4) | NateBowerFitness (em inglês) | 19 min | Intermediário |
+| `va-box-int2` | [Boxe em ritmo crescente](https://www.youtube.com/watch?v=A4iPtIARM9Q) | NateBowerFitness (em inglês) | 22 min | Intermediário |
+| `va-box-int3` | [Shadow boxing para acompanhar](https://www.youtube.com/watch?v=dW0SRTg0sxk) | NateBowerFitness (em inglês) | 22 min | Intermediário |
+| `va-box-int4` | [Shadow boxing para ganhar fôlego](https://www.youtube.com/watch?v=meKaKjjIAZY) | NateBowerFitness (em inglês) | 25 min | Intermediário |
+| `va-box-int5` | [Shadow boxing para entrar em forma](https://www.youtube.com/watch?v=12rCpL7yENg) | NateBowerFitness (em inglês) | 29 min | Intermediário |
+| `va-box-ava1` | [Shadow boxing para queimar gordura](https://www.youtube.com/watch?v=zeSjdkzDoeo) | NateBowerFitness (em inglês) | 22 min | Avançado |
+| `va-box-ava2` | [Shadow boxing HIIT intenso](https://www.youtube.com/watch?v=ov5bY2bUt5I) | NateBowerFitness (em inglês) | 24 min | Avançado |
+| `va-box-ava3` | [Sessão intensa de shadow boxing](https://www.youtube.com/watch?v=9Yzke26tOXU) | NateBowerFitness (em inglês) | 25 min | Avançado |
+| `va-box-ava4` | [Shadow boxing e condicionamento](https://www.youtube.com/watch?v=PGahzFwL5c0) | NateBowerFitness (em inglês) | 29 min | Avançado |
+| `va-box-ava5` | [Shadow boxing corpo todo com pernas](https://www.youtube.com/watch?v=rZ-axTJLgfQ) | NateBowerFitness (em inglês) | 29 min | Avançado |
+
+### Muay Thai em casa
+
+| id | Aula | Canal | Duração | Nível |
+|---|---|---|---|---|
+| `va-mt-aqu1` | [Aquecimento de Muay Thai com sombra](https://www.youtube.com/watch?v=DsziF16R5Rw) | Sean Fagan (em inglês) | 6 min | Aquecimento |
+| `va-mt-alo1` | [Alongamento estático pós-treino](https://www.youtube.com/watch?v=KwcZhciUpK0) | Exercício em Casa | 9 min | Alongamento |
+| `va-mt-ini1` | [Muay Thai, treino completo: aula 1](https://www.youtube.com/watch?v=ir7RI5L8LLc) | Cerrado MMA TV | 27 min | Iniciante |
+| `va-mt-ini2` | [Muay Thai, treino completo: aula 2](https://www.youtube.com/watch?v=O29vg6PGycY) | Cerrado MMA TV | 26 min | Iniciante |
+| `va-mt-ini3` | [Muay Thai em casa sem equipamento](https://www.youtube.com/watch?v=KePYxWykBRU) | Klauzen Esportes e Pedro Nicolau | 20 min | Iniciante |
+| `va-mt-ini4` | [Sombra de Muay Thai para iniciantes](https://www.youtube.com/watch?v=zMksE9OKvTM) | Sean Fagan (em inglês) | 11 min | Iniciante |
+| `va-mt-ini5` | [10 exercícios de sombra para iniciantes](https://www.youtube.com/watch?v=uFJSSYECov4) | Sean Fagan (em inglês) | 13 min | Iniciante |
+| `va-mt-int1` | [Sombra de Muay Thai: defesa e movimentação](https://www.youtube.com/watch?v=BelN3fx4H9o) | Sean Fagan (em inglês) | 22 min | Intermediário |
+| `va-mt-int2` | [Treino em casa para lutadores](https://www.youtube.com/watch?v=4P8zp4QoE1g) | Sean Fagan (em inglês) | 18 min | Intermediário |
+| `va-mt-int3` | [Treino de chutes no ar](https://www.youtube.com/watch?v=5ZQcvzeKLJg) | Sean Fagan (em inglês) | 17 min | Intermediário |
+| `va-mt-int4` | [Joelhadas e chutes](https://www.youtube.com/watch?v=KBgrhQdRx5w) | Ji Martial Arts (em inglês) | 21 min | Intermediário |
+| `va-mt-int5` | [Muay Thai em casa para queimar gordura](https://www.youtube.com/watch?v=qx5l4UonugU) | Pedro Nicolau | 10 min | Intermediário |
+| `va-mt-ava1` | [Aula de Muay Thai HIIT: socos e chutes](https://www.youtube.com/watch?v=HvIGe1Bclc8) | MC Muay Thai (em inglês) | 28 min | Avançado |
+| `va-mt-ava2` | [Muay Thai pesado em casa, parte 1](https://www.youtube.com/watch?v=np2wWwTS5Ec) | Montrait Muay Thai (em inglês) | 26 min | Avançado |
+| `va-mt-ava3` | [Muay Thai sem equipamento (30 min)](https://www.youtube.com/watch?v=7z1aVv8sMHk) | 1MR One More Round (em inglês) | 30 min | Avançado |
+| `va-mt-ava4` | [Muay Thai cardio HIIT](https://www.youtube.com/watch?v=XHmghfz4H0g) | OutworksOnline (em inglês) | 21 min | Avançado |
+| `va-mt-ava5` | [Muay Thai em casa com alto gasto calórico](https://www.youtube.com/watch?v=LvqVMerdBNY) | Felipe Barbosa | 11 min | Avançado |
 
 ## Pilates
 

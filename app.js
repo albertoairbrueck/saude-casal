@@ -3,6 +3,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const DEMO = 'Demonstração';
 const ex = id => EXERCICIOS.find(e => e.id === id);
 const va = id => VIDEOAULAS.find(v => v.id === id);
+const GRUPOS_VA = [['Aquecimento e alongamento (antes e depois da aula)', ['Aquecimento', 'Alongamento']], ['Iniciante', ['Iniciante']], ['Intermediário', ['Intermediário']], ['Avançado', ['Avançado']]];
 const cat = id => CATEGORIAS.find(c => c.id === id);
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const duracaoAula = a => a.sequencia.reduce((t, i) => t + ex(i).segundos, 0) + a.descanso * (a.sequencia.length - 1);
@@ -72,9 +73,12 @@ function telaCategoria(id) {
   const c = cat(id); if (!c) return ir('/treinos');
   const aulas = AULAS.filter(a => a.categoria === id);
   $('#app').innerHTML = `${voltar('/treinos')}<h1 style="color:${c.cor}">${esc(c.nome)}</h1>
-    <h2>Aulas completas (YouTube)</h2>${VIDEOAULAS.filter(v => v.categoria === id).map(v => `
-      <a class="card aula" href="#/video/${v.id}" style="--cor:${c.cor}"><b>▶ ${esc(v.nome)}</b>
-      <small>${esc(v.nivel)} · ${v.minutos} min · ${esc(v.canal)}</small></a>`).join('')}
+    <h2>Aulas completas (YouTube)</h2>${GRUPOS_VA.map(([titulo, niveis]) => {
+      const vs = VIDEOAULAS.filter(v => v.categoria === id && niveis.includes(v.nivel));
+      return vs.length ? `<h3>${esc(titulo)}</h3>${vs.map((v, i) => `
+      <a class="card aula" href="#/video/${v.id}" style="--cor:${c.cor}"><b>▶ ${niveis.length > 1 ? '' : `Dia ${i + 1}: `}${esc(v.nome)}</b>
+      <small>${esc(v.nivel)} · ${v.minutos} min · ${esc(v.canal)}</small></a>`).join('')}` : '';
+    }).join('')}
     <h2>Aulas guiadas</h2>${aulas.map(a => `
       <a class="card aula" href="#/aula/${a.id}" style="--cor:${c.cor}"><b>${esc(a.nome)}</b>
       <small>${a.nivel} · ${Math.round(duracaoAula(a) / 60)} min · ~${kcalAula(a)} kcal · ${a.itens.length} exercícios × ${a.voltas} voltas</small></a>`).join('')}
