@@ -1,4 +1,4 @@
-const V = 'v3', ARQ = ['./', 'index.html', 'style.css', 'api.js', 'app.js', 'manifest.json', 'icon.svg', 'icon-192.png'];
+const V = 'v4', ARQ = ['./', 'index.html', 'style.css', 'api.js', 'exercicios.js', 'app.js', 'manifest.json', 'icon.svg', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(ARQ))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))));
 self.addEventListener('fetch', e => {

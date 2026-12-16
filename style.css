@@ -6,3 +6,29 @@ input,button{width:100%;padding:14px;font-size:16px;border-radius:12px;border:1p
 button{background:#2f7d6d;color:#fff;border:0;font-weight:600}
 button.sec{background:#fff;color:#2f7d6d;border:1px solid #2f7d6d}
 .card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0001}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:#5b6d69;margin:22px 0 4px}
+a{color:inherit;text-decoration:none}
+a.card{display:block}
+.card b{display:block}
+.card small,.nota{color:#5b6d69}
+.nota{font-size:14px}
+.erro{color:#b3261e}
+.menu.off{opacity:.55}
+.cat,.aula{border-left:6px solid var(--cor)}
+a.linha-ex{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;margin:8px 0}
+.linha{margin:6px 0;font-size:14px}
+.voltar{display:inline-block;color:#2f7d6d;font-weight:600;margin-bottom:12px}
+ol{padding-left:20px;margin:8px 0}
+li{margin:4px 0}
+.video{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:12px 0}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video.vazio{background:linear-gradient(135deg,var(--cor),#1d2b28);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.video.vazio span{font-size:40px;opacity:.8}
+.topo{display:flex;justify-content:space-between;align-items:center}
+button.mini{width:auto;padding:8px 14px;margin:0}
+.barra{height:6px;background:#dfe7e4;border-radius:3px;margin:10px 0 14px;overflow:hidden}
+.barra i{display:block;height:100%;background:#2f7d6d;transition:width .3s}
+.rotulo{margin:0;color:#5b6d69;font-weight:600}
+.relogio{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:#2f7d6d}
+.botoes{display:flex;gap:10px}
+a.botao{display:block;text-align:center;padding:14px;border-radius:12px;background:#2f7d6d;color:#fff;font-weight:600}
