@@ -1,25 +1,32 @@
-// Telas de saúde: perfil, peso, alimentação, metas, indicação de dieta e plano da semana.
+// Telas de saúde: perfil, peso e balança, medidas do corpo, metas, indicação de dieta e plano da semana.
 const AVISO = '<p class="nota aviso">Estimativa para orientar. Não substitui orientação de médico ou nutricionista; procure um antes de mudar muito a dieta ou os treinos.</p>';
 const n1 = x => Number(x).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 const n0 = x => Math.round(x).toLocaleString('pt-BR');
 const mesAno = iso => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-const num = v => Number(String(v).replace(',', '.'));
-const carregando = () => { $('#app').innerHTML = '<p class="nota">Carregando…</p>'; };
-const falhou = (e, volta = '') => { $('#app').innerHTML = `${voltar(volta)}<div class="card"><b>Não deu para carregar</b><p class="erro">${esc(e.message || e)}</p></div>`; };
-const precisaPerfil = () => `<div class="card"><b>Complete seu perfil primeiro</b><p class="nota">Com idade, altura, sexo e meta o app calcula calorias e metas.</p><a class="botao" href="#/perfil">Preencher perfil</a></div>`;
-
-// Registro de aula feita: lista local + planilha (ou este aparelho, na demonstração).
-async function registrarFeito(dados) {
-  const item = { data: hoje(), ...dados };
-  const feitos = JSON.parse(localStorage.getItem('feitos') || '[]');
-  localStorage.setItem('feitos', JSON.stringify([...feitos, item].slice(-30)));
-  if (online()) { try { await API.call('add', { aba: 'Feitos', item }); } catch {} }
-  else localStorage.setItem('demo_Feitos', JSON.stringify([...DADOS.local('Feitos'), item]));
-  delete DADOS.cache.Feitos;
+const num = v => Number(String(v ?? '').trim().replace(',', '.'));
+const vazio = v => String(v ?? '').trim() === '';
+const carregando = () => { $('#app').innerHTML = '<div class="carregando"><i></i><p class="nota">Carregando…</p></div>'; };
+const falhou = (e, volta = '') => { $('#app').innerHTML = `${voltar(volta)}<div class="card"><b>Não deu para carregar</b><p class="erro">${esc(e.message || e)}</p>
+  <button id="tentar">Tentar de novo</button></div>`; $('#tentar').onclick = () => { DADOS.cache = {}; render(); }; };
+const precisaPerfil = () => `<div class="card"><b>Complete seu perfil primeiro</b><p class="nota">Com sexo, idade, altura, peso e meta o app calcula calorias, metas e o gasto de cada aula.</p><a class="botao" href="#/perfil">Preencher perfil</a></div>`;
+const cabecalho = (titulo, volta, sub = '') => `${volta !== null ? voltar(volta) : ''}<h1>${titulo}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}`;
+const btnApagar = id => id ? `<button class="mini sec x" data-apagar="${esc(id)}" aria-label="Apagar">✕</button>` : '';
+function ligarApagar(aba, depois, pergunta = 'Apagar este registro?') {
+  document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = async () => {
+    if (!confirm(pergunta)) return;
+    b.disabled = true;
+    try { await DADOS.apagar(aba, b.dataset.apagar); depois(); } catch (e) { b.disabled = false; alert('Não apagou: ' + e.message); }
+  });
+}
+// Mostra "Salvando…", salva, confere e chama depois(); em erro, deixa tentar de novo.
+async function salvando(botao, msg, acao, depois) {
+  botao.disabled = true; msg.className = 'nota'; msg.textContent = 'Salvando…';
+  try { await acao(); msg.className = 'nota ok'; msg.textContent = 'Salvo e conferido ✓'; setTimeout(depois, 600); }
+  catch (e) { msg.className = 'erro'; msg.textContent = 'Não salvou: ' + e.message; botao.disabled = false; }
 }
 
 // Gráfico simples: pontos registrados, projeção tracejada e linha da meta.
-function grafico(pontos, proj = [], meta) {
+function grafico(pontos, proj = [], meta, rotulo = 'Evolução do peso') {
   const todos = [...pontos, ...proj];
   if (todos.length < 2) return '';
   const W = 320, H = 150, P = 28;
@@ -27,7 +34,7 @@ function grafico(pontos, proj = [], meta) {
   const t0 = Math.min(...ts), t1 = Math.max(...ts) || t0 + 1, lo = Math.floor(Math.min(...ps) - 1), hi = Math.ceil(Math.max(...ps) + 1);
   const x = d => P + (new Date(d).getTime() - t0) / Math.max(t1 - t0, 1) * (W - P - 8), y = v => 8 + (hi - v) / (hi - lo) * (H - 30);
   const linha = l => l.map((p, i) => `${i ? 'L' : 'M'}${x(p.data).toFixed(1)},${y(p.peso).toFixed(1)}`).join('');
-  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do peso">
+  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="${rotulo}">
     <text x="2" y="${y(hi) + 4}">${hi}</text><text x="2" y="${y(lo)}">${lo}</text>
     <text x="${P}" y="${H - 4}">${dataBR(todos[0].data)}</text><text x="${W - 8}" y="${H - 4}" text-anchor="end">${dataBR(todos[todos.length - 1].data)}</text>
     ${meta ? `<line x1="${P}" x2="${W - 8}" y1="${y(meta)}" y2="${y(meta)}" class="g-meta"/><text x="${W - 8}" y="${y(meta) - 4}" text-anchor="end" class="g-meta-t">meta ${n1(meta)}</text>` : ''}
@@ -39,188 +46,184 @@ function grafico(pontos, proj = [], meta) {
 // ---------- Meu perfil ----------
 async function telaPerfil() {
   carregando();
-  let m; try { m = await meusDados(); } catch (e) { return falhou(e); }
+  let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/mais'); }
   const p = m.perfil || { data_meta: '2027-03-31', atividade: 'sedentario', ritmo: 'moderado' };
   const op = (v, t, atual) => `<option value="${v}" ${String(atual) === v ? 'selected' : ''}>${t}</option>`;
-  $('#app').innerHTML = `${voltar('')}<h1>Meu perfil</h1>
+  $('#app').innerHTML = `${cabecalho('Meu perfil', m.perfil ? '/mais' : '', 'Usado para calcular calorias, metas e o gasto de cada aula.')}
     <div class="card form">
       <label>Sexo (para a fórmula de gasto)<select id="sexo">${op('', 'Escolha', p.sexo)}${op('M', 'Masculino', p.sexo)}${op('F', 'Feminino', p.sexo)}</select></label>
-      <label>Idade (anos)<input id="idade" inputmode="numeric" value="${esc(p.idade ?? '')}"></label>
-      <label>Altura (m)<input id="altura" inputmode="decimal" placeholder="1,70" value="${p.altura_m ? n1(p.altura_m).replace('.', ',') : ''}"></label>
-      ${m.peso ? `<p class="nota">Peso atual: ${n1(m.peso)} kg (de ${dataBR(m.dataPeso)}). Para mudar, use <a href="#/peso">Peso e gordura</a>.</p>` :
-      `<label>Peso atual (kg)<input id="peso" inputmode="decimal"></label>`}
-      <label>Peso que quer atingir (kg)<input id="meta" inputmode="decimal" value="${p.meta_kg ? n1(p.meta_kg) : ''}"></label>
-      <label>Data para atingir<input id="dmeta" type="date" value="${esc(p.data_meta || '2027-03-31')}"></label>
+      <div class="duas"><label>Idade (anos)<input id="idade" inputmode="numeric" value="${esc(p.idade ?? '')}"></label>
+      <label>Altura (m)<input id="altura" inputmode="decimal" placeholder="1,70" value="${p.altura_m ? String(p.altura_m).replace('.', ',') : ''}"></label></div>
+      ${m.peso ? `<p class="nota">Peso atual: ${n1(m.peso)} kg (de ${dataBR(m.dataPeso)}). Para mudar, use <a href="#/peso">Peso e balança</a>.</p>` :
+      `<label>Peso atual (kg)<input id="peso" inputmode="decimal" placeholder="ex.: 80,5"></label>`}
+      <div class="duas"><label>Peso da meta (kg)<input id="meta" inputmode="decimal" value="${p.meta_kg ? String(p.meta_kg).replace('.', ',') : ''}"></label>
+      <label>Até quando<input id="dmeta" type="date" value="${esc(p.data_meta || '2027-03-31')}"></label></div>
       <label>Seu dia a dia, sem contar os treinos<select id="ativ">${op('sedentario', 'Sentado a maior parte do dia', p.atividade)}${op('leve', 'Anda um pouco (trabalho em pé, a pé)', p.atividade)}${op('moderado', 'Bastante ativo (trabalho braçal)', p.atividade)}</select></label>
       <label>Ritmo para perder peso<select id="ritmo">${op('leve', 'Leve (cerca de 300 kcal a menos por dia)', p.ritmo)}${op('moderado', 'Moderado (cerca de 500 kcal a menos)', p.ritmo)}${op('rapido', 'Mais rápido (cerca de 750 kcal a menos, com piso seguro)', p.ritmo)}</select></label>
+      <details ${p.kcal_meta ? 'open' : ''}><summary>Meta de calorias própria (opcional)</summary>
+        <label>Calorias por dia que o nutricionista, o médico ou a IA indicou<input id="kmeta" inputmode="numeric" placeholder="deixe vazio para o app calcular" value="${p.kcal_meta || ''}"></label>
+        <p class="nota">Se preencher, o app usa esse número no lugar do cálculo dele.</p></details>
       <button id="salvar">Salvar perfil</button><p id="msg" class="nota"></p></div>`;
-  $('#salvar').onclick = async () => {
+  $('#salvar').onclick = () => {
     const item = { sexo: $('#sexo').value, idade: num($('#idade').value), altura_m: num($('#altura').value), meta_kg: num($('#meta').value),
-      data_meta: $('#dmeta').value, atividade: $('#ativ').value, ritmo: $('#ritmo').value, peso_kg: m.peso || num($('#peso').value), data: hoje() };
+      data_meta: $('#dmeta').value, atividade: $('#ativ').value, ritmo: $('#ritmo').value, peso_kg: m.peso || num($('#peso') && $('#peso').value),
+      kcal_meta: vazio($('#kmeta').value) ? '' : num($('#kmeta').value), data: hoje() };
     if (item.altura_m > 3) item.altura_m /= 100; // digitou em cm
     const erro = !item.sexo ? 'Escolha o sexo.' : !(item.idade >= 14 && item.idade <= 100) ? 'Confira a idade.' :
-      !(item.altura_m >= 1.2 && item.altura_m <= 2.3) ? 'Confira a altura (em metros, ex.: 1,72).' : !(item.peso_kg >= 30 && item.peso_kg <= 300) ? 'Confira o peso.' :
-      !(item.meta_kg >= 30 && item.meta_kg <= 300) ? 'Confira o peso da meta.' : !(item.data_meta > hoje()) ? 'A data da meta precisa ser depois de hoje.' : '';
-    if (erro) return ($('#msg').textContent = erro);
-    $('#salvar').disabled = true; $('#msg').textContent = 'Salvando…';
-    try {
+      !(item.altura_m >= 1.2 && item.altura_m <= 2.3) ? 'Confira a altura (em metros, ex.: 1,70).' : !(item.peso_kg >= 30 && item.peso_kg <= 300) ? 'Confira o peso.' :
+      !(item.meta_kg >= 30 && item.meta_kg <= 300) ? 'Confira o peso da meta.' : !(item.data_meta > hoje()) ? 'A data da meta precisa ser depois de hoje.' :
+      item.kcal_meta !== '' && !(item.kcal_meta >= 1000 && item.kcal_meta <= 5000) ? 'A meta de calorias precisa ficar entre 1.000 e 5.000.' : '';
+    if (erro) { $('#msg').className = 'erro'; return ($('#msg').textContent = erro); }
+    salvando($('#salvar'), $('#msg'), async () => {
       await DADOS.add('Perfis', item);
       if (!m.peso) await DADOS.add('Medidas', { data: hoje(), peso_kg: item.peso_kg, gordura_pct: '' });
       await meusDados();
-      $('#msg').textContent = 'Salvo e conferido ✓'; setTimeout(() => ir('/metas'), 700);
-    } catch (e) { $('#msg').textContent = 'Não salvou: ' + e.message; $('#salvar').disabled = false; }
+    }, () => ir('/metas'));
   };
 }
 
-// ---------- Peso e gordura ----------
+// ---------- Peso e balança ----------
+const BALANCA = [['gordura_pct', '% de gordura', '%', 3, 70], ['musculo_kg', 'Massa muscular', 'kg', 10, 120], ['visceral', 'Gordura visceral (nível)', '', 1, 60],
+  ['agua_pct', '% de água', '%', 20, 80], ['ossea_kg', 'Massa óssea', 'kg', 0.5, 8], ['tmb_kcal', 'Metabolismo basal (TMB)', 'kcal', 800, 4500], ['idade_metabolica', 'Idade metabólica', 'anos', 10, 100]];
+const balancaTxt = x => BALANCA.filter(([c]) => x[c] > 0).map(([c, nome, u]) => `${nome.replace('(nível)', '').trim()} ${n1(x[c])}${u === '%' ? '%' : u ? ' ' + u : ''}`).join(' · ');
 async function telaPeso() {
   carregando();
-  let m; try { m = await meusDados(); } catch (e) { return falhou(e); }
+  let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/progresso'); }
   const imc = m.perfil && m.peso ? m.peso / m.perfil.altura_m ** 2 : 0;
-  const prim = m.medidas[0];
-  $('#app').innerHTML = `${voltar('')}<h1>Peso e gordura</h1>
-    ${m.peso ? `<div class="card destaque"><b>${n1(m.peso)} kg</b><small>em ${dataBR(m.dataPeso)}${m.gordura ? ` · ${n1(m.gordura)}% de gordura` : ''}${imc ? ` · IMC ${n1(imc)}` : ''}
-      ${prim && m.medidas.length > 1 ? ` · ${m.peso - prim.peso_kg <= 0 ? '' : '+'}${n1(m.peso - prim.peso_kg)} kg desde ${dataBR(prim.data)}` : ''}</small></div>` : ''}
+  const prim = m.medidas[0], ult = m.medidas[m.medidas.length - 1];
+  $('#app').innerHTML = `${cabecalho('Peso e balança', '/progresso')}
+    ${m.peso ? `<div class="card destaque"><b>${n1(m.peso)} kg</b><small>em ${dataBR(m.dataPeso)}${imc ? ` · IMC ${n1(imc)} (${imcClasse(imc)})` : ''}
+      ${prim && m.medidas.length > 1 ? `<br>${m.peso - prim.peso_kg <= 0 ? '' : '+'}${n1(m.peso - prim.peso_kg)} kg desde ${dataBR(prim.data)}` : ''}</small>
+      ${ult && balancaTxt(ult) ? `<p class="nota">${esc(balancaTxt(ult))}</p>` : ''}</div>` : ''}
     ${grafico(m.medidas.map(x => ({ data: x.data, peso: x.peso_kg })), [], m.perfil && m.perfil.meta_kg)}
     <div class="card form" id="form"><b>Novo registro</b>
-      <label>Peso (kg)<input id="peso" inputmode="decimal" placeholder="ex.: 98,4"></label>
-      <label>% de gordura (se a balança mostrar)<input id="gord" inputmode="decimal" placeholder="opcional"></label>
-      <label>Data<input id="data" type="date" value="${hoje()}" max="${hoje()}"></label>
+      <div class="duas"><label>Peso (kg)<input id="peso" inputmode="decimal" placeholder="ex.: 98,4"></label>
+      <label>Data<input id="data" type="date" value="${hoje()}" max="${hoje()}"></label></div>
+      <details><summary>Mais dados da balança (opcional)</summary><div class="duas">
+        ${BALANCA.map(([c, nome, u]) => `<label>${nome}${u ? ` (${u})` : ''}<input id="b_${c}" inputmode="decimal"></label>`).join('')}</div>
+        <p class="nota">Balanças de bioimpedância mostram esses números. Preencha só os que a sua mostrar.</p></details>
       <button id="conferir">Conferir e salvar</button><p id="msg" class="nota"></p></div>
     <h2>Histórico</h2>${m.medidas.length ? [...m.medidas].reverse().map(x => `
-      <div class="card linha-ex"><span>${dataBR(x.data)} · <b class="in">${n1(x.peso_kg)} kg</b>${x.gordura_pct ? ` · ${n1(x.gordura_pct)}%` : ''}</span>
-      ${x.id ? `<button class="mini sec" data-apagar="${esc(x.id)}" aria-label="Apagar">✕</button>` : ''}</div>`).join('') : '<p class="nota">Nenhum registro ainda.</p>'}
-    <p class="nota">Pese sempre no mesmo horário (de manhã, em jejum, depois do banheiro). O % de gordura de balança de bioimpedância varia com a hidratação; olhe a tendência, não um dia.</p>`;
+      <div class="card linha-ex"><span>${dataBR(x.data)} · <b class="in">${n1(x.peso_kg)} kg</b>${balancaTxt(x) ? `<small class="bl">${esc(balancaTxt(x))}</small>` : ''}</span>${btnApagar(x.id)}</div>`).join('') : '<p class="nota">Nenhum registro ainda.</p>'}
+    <p class="nota">Pese sempre no mesmo horário (de manhã, em jejum, depois do banheiro). O % de gordura da balança varia com a hidratação; olhe a tendência, não um dia.</p>`;
   $('#conferir').onclick = () => {
-    const peso = num($('#peso').value), g = $('#gord').value.trim() ? num($('#gord').value) : '', data = $('#data').value;
-    if (!(peso >= 30 && peso <= 300)) return ($('#msg').textContent = 'Digite um peso entre 30 e 300 kg.');
-    if (g !== '' && !(g >= 3 && g <= 70)) return ($('#msg').textContent = 'O % de gordura costuma ficar entre 3 e 70.');
-    if (!data || data > hoje()) return ($('#msg').textContent = 'Confira a data.');
-    const dif = m.peso ? peso - m.peso : 0;
-    $('#form').innerHTML = `<b>Está certo?</b><p>${n1(peso)} kg${g !== '' ? ` e ${n1(g)}% de gordura` : ''} em ${dataBR(data)}.</p>
+    const peso = num($('#peso').value), data = $('#data').value, extra = {};
+    if (!(peso >= 30 && peso <= 300)) return ($('#msg').className = 'erro', $('#msg').textContent = 'Digite um peso entre 30 e 300 kg.');
+    for (const [c, nome, , lo, hi] of BALANCA) {
+      const v = $('#b_' + c).value;
+      if (vazio(v)) { extra[c] = ''; continue; }
+      if (!(num(v) >= lo && num(v) <= hi)) return ($('#msg').className = 'erro', $('#msg').textContent = `${nome}: confira o valor (entre ${n1(lo)} e ${n1(hi)}).`);
+      extra[c] = num(v);
+    }
+    if (!data || data > hoje()) return ($('#msg').className = 'erro', $('#msg').textContent = 'Confira a data.');
+    const dif = m.peso ? peso - m.peso : 0, item = { data, peso_kg: peso, ...extra };
+    $('#form').innerHTML = `<b>Está certo?</b><p>${n1(peso)} kg em ${dataBR(data)}.</p>${balancaTxt(item) ? `<p class="nota">${esc(balancaTxt(item))}</p>` : ''}
       ${Math.abs(dif) >= 3 ? `<p class="erro">É ${n1(Math.abs(dif))} kg ${dif > 0 ? 'a mais' : 'a menos'} que o último registro. Confira o valor.</p>` : ''}
       <div class="botoes"><button class="sec" id="corrigir">Corrigir</button><button id="sim">Sim, salvar</button></div><p id="msg" class="nota"></p>`;
     $('#corrigir').onclick = telaPeso;
-    $('#sim').onclick = async () => {
-      $('#sim').disabled = true; $('#msg').textContent = 'Salvando…';
-      try {
-        await DADOS.add('Medidas', { data, peso_kg: peso, gordura_pct: g });
-        $('#msg').textContent = 'Salvo e conferido ✓';
-        setTimeout(telaPeso, 700);
-      } catch (e) { $('#msg').textContent = 'Não salvou: ' + e.message; $('#sim').disabled = false; }
-    };
+    $('#sim').onclick = () => salvando($('#sim'), $('#msg'), () => DADOS.add('Medidas', item), telaPeso);
   };
-  document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = async () => {
-    if (!confirm('Apagar este registro?')) return;
-    try { await DADOS.apagar('Medidas', b.dataset.apagar); telaPeso(); } catch (e) { alert('Não apagou: ' + e.message); }
-  });
+  ligarApagar('Medidas', telaPeso);
 }
 
-// ---------- Alimentação ----------
-const REFEICOES = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar', 'Ceia'];
-const refeicaoAgora = () => { const h = new Date().getHours(); return h < 10 ? 0 : h < 15 ? 1 : h < 18 ? 2 : h < 22 ? 3 : 4; };
-async function telaDieta(dia) {
-  dia = /^\d{4}-\d{2}-\d{2}$/.test(dia || '') ? dia : hoje();
+// ---------- Medidas do corpo (fita métrica) ----------
+const FITA = [['cintura_cm', 'Cintura', 'na altura do umbigo, sem apertar, depois de soltar o ar'], ['quadril_cm', 'Quadril', 'na parte mais larga do bumbum'],
+  ['pescoco_cm', 'Pescoço', 'logo abaixo do pomo de adão'], ['abdomen_cm', 'Abdômen', 'na parte mais larga da barriga'],
+  ['braco_cm', 'Braço', 'no meio do braço relaxado'], ['coxa_cm', 'Coxa', 'no meio da coxa, em pé']];
+function indicesCorpo(p, peso, c) {
+  if (!c) return [];
+  const h = p && p.altura_m * 100, out = [];
+  if (p && peso) { const imc = peso / p.altura_m ** 2; out.push(['IMC', n1(imc), imcClasse(imc)]); }
+  if (c.cintura_cm) {
+    if (p) out.push(['Cintura', n0(c.cintura_cm) + ' cm', cinturaRisco(p.sexo, c.cintura_cm)]);
+    if (h) out.push(['Cintura ÷ altura (RCE)', String(Math.round(c.cintura_cm / h * 100) / 100).replace('.', ','), rceRisco(c.cintura_cm / h)]);
+    if (c.quadril_cm && p) out.push(['Cintura ÷ quadril (RCQ)', String(Math.round(c.cintura_cm / c.quadril_cm * 100) / 100).replace('.', ','), rcqRisco(p.sexo, c.cintura_cm / c.quadril_cm)]);
+  }
+  const g = gorduraFita(p, c);
+  if (g > 3 && g < 70) out.push(['% de gordura pela fita', n1(g) + '%', 'método da Marinha dos EUA']);
+  return out;
+}
+async function telaCorpo() {
   carregando();
-  let m, refs, meus; try { [m, refs, meus] = await Promise.all([meusDados(), DADOS.ler('Refeicoes'), DADOS.ler('Alimentos')]); } catch (e) { return falhou(e); }
-  const doDia = refs.filter(r => r.data === dia), total = doDia.reduce((t, r) => t + (r.kcal || 0), 0);
-  const meta = m.perfil && m.peso ? metaKcal(m.perfil, m.peso, m.gordura) : 0;
-  const mover = n => { const d = new Date(dia + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-  const lista = [...meus.map(a => ({ grupo: 'Meus alimentos', nome: a.nome, porcao: a.porcao, kcal: a.kcal, meu: a.id })), ...ALIMENTOS_BASE];
-  $('#app').innerHTML = `${voltar('')}<h1>Alimentação</h1>
-    <div class="topo dia"><a href="#/dieta/${mover(-1)}">‹</a><b>${dia === hoje() ? 'Hoje' : dataBR(dia)}</b>${dia < hoje() ? `<a href="#/dieta/${mover(1)}">›</a>` : '<span></span>'}</div>
-    <div class="card destaque"><b>${n0(total)} kcal</b>
-      ${meta ? `<small>de cerca de ${n0(meta)} kcal da sua meta · ${total <= meta ? `restam ${n0(meta - total)}` : `${n0(total - meta)} acima`}</small>
-      <div class="barra"><i style="width:${Math.min(total / meta * 100, 100)}%;${total > meta ? 'background:#c4552f' : ''}"></i></div>` : '<small><a href="#/perfil">Complete o perfil</a> para ver sua meta do dia.</small>'}</div>
-    <div class="card form"><b>Adicionar alimento</b>
-      <input id="busca" placeholder="Buscar: arroz, frango, banana…" autocomplete="off"><div id="res"></div>
-      <button class="sec" id="outro">Não achei: digitar outro alimento</button></div>
-    ${REFEICOES.map(r => { const l = doDia.filter(x => (x.refeicao || 'Lanche') === r); return l.length ? `<h2>${r} · ${n0(l.reduce((t, x) => t + x.kcal, 0))} kcal</h2>${l.map(x => `
-      <div class="card linha-ex"><span>${esc(x.descricao)}<small class="bl">${n0(x.kcal)} kcal</small></span><button class="mini sec" data-apagar="${esc(x.id)}" aria-label="Apagar">✕</button></div>`).join('')}` : ''; }).join('')}
-    ${doDia.length ? '' : '<p class="nota">Nada anotado neste dia.</p>'}
-    <a class="botao sec2" href="#/indicacao">Ver indicação de dieta</a>
-    <p class="nota">As calorias são aproximadas (Tabela TACO e rótulos comuns) e mudam com a marca, o preparo e o tamanho da porção.</p>`;
-  const escolher = a => {
-    const sel = refeicaoAgora();
-    $('#res').innerHTML = `<div class="escolha"><b>${esc(a.nome)}</b><small>${esc(a.porcao)} = ${n0(a.kcal)} kcal</small>
-      <label>Quantidade de porções<select id="qtd">${[0.5, 1, 1.5, 2, 2.5, 3, 4].map(q => `<option value="${q}" ${q === 1 ? 'selected' : ''}>${String(q).replace('.', ',')}</option>`).join('')}</select></label>
-      <label>Refeição<select id="ref">${REFEICOES.map((r, i) => `<option ${i === sel ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
-      <p class="total">= <b id="tot">${n0(a.kcal)}</b> kcal</p><button id="add">Adicionar</button><p id="msg" class="nota"></p></div>`;
-    $('#qtd').onchange = () => { $('#tot').textContent = n0(a.kcal * num($('#qtd').value)); };
-    $('#add').onclick = async () => {
-      const q = num($('#qtd').value);
-      $('#add').disabled = true; $('#msg').textContent = 'Salvando…';
-      try {
-        await DADOS.add('Refeicoes', { data: dia, refeicao: $('#ref').value, qtd: q, kcal: Math.round(a.kcal * q), descricao: `${a.nome} · ${String(q).replace('.', ',')} × ${a.porcao}` });
-        telaDieta(dia);
-      } catch (e) { $('#msg').textContent = 'Não salvou: ' + e.message; $('#add').disabled = false; }
-    };
+  let m, corpo; try { [m, corpo] = await Promise.all([meusDados(), DADOS.ler('Corpo')]); } catch (e) { return falhou(e, '/progresso'); }
+  corpo = [...corpo].sort((a, b) => a.data < b.data ? -1 : 1);
+  const ult = corpo[corpo.length - 1], prim = corpo[0];
+  const ind = indicesCorpo(m.perfil, m.peso, ult);
+  $('#app').innerHTML = `${cabecalho('Medidas do corpo', '/progresso', 'Fita métrica: a cintura mostra a perda de gordura mesmo quando a balança para.')}
+    ${ult ? `<div class="card"><b>Última medida · ${dataBR(ult.data)}</b>
+      ${ind.map(([n, v, c]) => `<p class="linha">${n}: <b class="in">${v}</b> <small>${esc(c)}</small></p>`).join('')}
+      ${prim && prim !== ult && prim.cintura_cm && ult.cintura_cm ? `<p class="nota">Cintura: ${n1(ult.cintura_cm - prim.cintura_cm)} cm desde ${dataBR(prim.data)}.</p>` : ''}</div>` : ''}
+    ${grafico(corpo.filter(c => c.cintura_cm > 0).map(c => ({ data: c.data, peso: c.cintura_cm })), [], 0, 'Evolução da cintura')}
+    <div class="card form" id="form"><b>Nova medida (em cm)</b><div class="duas">
+      ${FITA.map(([c, nome, dica]) => `<label>${nome}<input id="f_${c}" inputmode="decimal"><small>${dica}</small></label>`).join('')}</div>
+      <label>Data<input id="data" type="date" value="${hoje()}" max="${hoje()}"></label>
+      <button id="salvar">Salvar medidas</button><p id="msg" class="nota"></p></div>
+    <h2>Histórico</h2>${corpo.length ? [...corpo].reverse().map(c => `<div class="card linha-ex"><span>${dataBR(c.data)}<small class="bl">${FITA.filter(([k]) => c[k] > 0).map(([k, nome]) => `${nome} ${n1(c[k])}`).join(' · ')}</small></span>${btnApagar(c.id)}</div>`).join('') : '<p class="nota">Nenhuma medida ainda.</p>'}
+    <p class="nota">Meça a cada 2 a 4 semanas, de manhã, sempre no mesmo lugar do corpo. As referências de risco (cintura, RCE e RCQ) são da OMS e da ABESO; quem interpreta é o médico.</p>`;
+  $('#salvar').onclick = () => {
+    const item = { data: $('#data').value }; let algum = false;
+    for (const [c, nome] of FITA) {
+      const v = $('#f_' + c).value;
+      if (vazio(v)) { item[c] = ''; continue; }
+      if (!(num(v) >= 15 && num(v) <= 250)) return ($('#msg').className = 'erro', $('#msg').textContent = `${nome}: confira o valor em centímetros.`);
+      item[c] = num(v); algum = true;
+    }
+    if (!algum) return ($('#msg').className = 'erro', $('#msg').textContent = 'Preencha pelo menos uma medida.');
+    if (!item.data || item.data > hoje()) return ($('#msg').className = 'erro', $('#msg').textContent = 'Confira a data.');
+    salvando($('#salvar'), $('#msg'), () => DADOS.add('Corpo', item), telaCorpo);
   };
-  const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  $('#busca').oninput = () => {
-    const q = semAcento($('#busca').value.trim());
-    const achados = q.length < 2 ? [] : lista.filter(a => semAcento(a.nome).includes(q)).slice(0, 12);
-    $('#res').innerHTML = achados.map((a, i) => `<button class="item" data-i="${i}"><span>${esc(a.nome)}</span><small>${esc(a.porcao)} · ${n0(a.kcal)} kcal</small></button>`).join('')
-      || (q.length >= 2 ? '<p class="nota">Nada encontrado. Use "digitar outro alimento".</p>' : '');
-    document.querySelectorAll('#res .item').forEach(b => b.onclick = () => escolher(achados[b.dataset.i]));
-  };
-  $('#outro').onclick = () => {
-    $('#res').innerHTML = `<div class="escolha"><label>Alimento<input id="on" placeholder="ex.: Marmita do restaurante"></label>
-      <label>Porção<input id="op" placeholder="ex.: 1 marmita"></label><label>Calorias da porção (do rótulo ou estimativa)<input id="ok" inputmode="numeric"></label>
-      <label class="check"><input type="checkbox" id="og" checked> Guardar na minha lista</label><button id="oadd">Continuar</button><p id="msg" class="nota"></p></div>`;
-    $('#oadd').onclick = async () => {
-      const a = { nome: $('#on').value.trim(), porcao: $('#op').value.trim() || '1 porção', kcal: Math.round(num($('#ok').value)) };
-      if (!a.nome || !(a.kcal >= 0 && a.kcal <= 5000)) return ($('#msg').textContent = 'Preencha o nome e as calorias.');
-      if ($('#og').checked) try { await DADOS.add('Alimentos', a); } catch (e) { return ($('#msg').textContent = 'Não salvou: ' + e.message); }
-      escolher(a);
-    };
-  };
-  document.querySelectorAll('[data-apagar]').forEach(b => b.onclick = async () => {
-    if (!confirm('Apagar este alimento do dia?')) return;
-    try { await DADOS.apagar('Refeicoes', b.dataset.apagar); telaDieta(dia); } catch (e) { alert('Não apagou: ' + e.message); }
-  });
+  ligarApagar('Corpo', telaCorpo);
 }
 
 // ---------- Indicação de dieta ----------
 async function telaIndicacao() {
   carregando();
   let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/dieta'); }
-  if (!m.perfil || !m.peso) return ($('#app').innerHTML = voltar('/dieta') + '<h1>Indicação de dieta</h1>' + precisaPerfil());
+  if (!m.perfil || !m.peso) return ($('#app').innerHTML = cabecalho('Indicação de dieta', '/dieta') + precisaPerfil());
   const p = m.perfil, kcal = metaKcal(p, m.peso, m.gordura), gasto = gastoDia(p, m.peso, m.gordura);
-  const c = cardapio(kcal), ref = Math.min(m.peso, Math.max(p.meta_kg, 25 * p.altura_m ** 2));
-  const DIV = { 'Café da manhã': 0.25, 'Almoço': 0.35, 'Lanche': 0.15, 'Jantar': 0.25 };
-  $('#app').innerHTML = `${voltar('/dieta')}<h1>Indicação de dieta</h1>
+  const c = cardapio(kcal), [pMin, pMax] = metaProteina(p, m.peso);
+  $('#app').innerHTML = `${cabecalho('Indicação de dieta', '/dieta')}
     <div class="card destaque"><b>Cerca de ${n0(kcal)} kcal por dia</b>
-      <small>Seu gasto estimado sem treino é ${n0(gasto)} kcal. Os treinos do plano gastam a mais, e essa diferença é o que faz o peso baixar. O app nunca sugere menos de ${n0(piso(p, m.peso, m.gordura))} kcal.</small></div>
+      <small>${p.kcal_meta >= 1000 ? 'Meta que você definiu no perfil.' : `Seu gasto estimado sem treino é ${n0(gasto)} kcal. Os treinos gastam a mais, e essa diferença é o que faz o peso baixar. O app nunca sugere menos de ${n0(piso(p, m.peso, m.gordura))} kcal.`}</small></div>
     <div class="card"><b>Como montar o dia</b><ul>
       <li>Metade do prato com verduras e legumes, 1/4 com arroz, feijão, batata ou mandioca e 1/4 com carne, frango, peixe ou ovo.</li>
-      <li>Proteína: cerca de ${n0(ref * 1.2)} a ${n0(ref * 1.6)} g por dia, espalhada nas refeições (ajuda a manter o músculo enquanto perde gordura).</li>
-      <li>Água: cerca de ${n1(Math.min(m.peso * 0.03, 3.5))} litros por dia, mais nos dias de treino e de calor.</li>
-      <li>Prefira comida de verdade. Deixe refrigerante, doce, fritura e bebida alcoólica para momentos pontuais.</li>
-      <li>Não pule refeições para compensar: isso costuma dar mais fome à noite.</li></ul>
-      <p class="nota">Divisão sugerida: ${Object.entries(DIV).map(([r, f]) => `${r} ~${n0(arred50(kcal * f))}`).join(' · ')} kcal.</p></div>
-    <h2>Exemplo de dia (~${n0(c.total)} kcal)</h2>
-    ${c.refeicoes.map(([r, l]) => `<div class="card"><b>${r}</b>${l.map(i => `<p class="linha">${String(i.qtd).replace('.', ',')} × ${esc(i.nome)} <small>(${esc(i.porcao)}, ${n0(i.kcal * i.qtd)} kcal)</small></p>`).join('')}</div>`).join('')}
-    <p class="nota">Troque à vontade por alimentos parecidos (frango por carne magra ou ovo, arroz por batata ou macarrão) e use a tela Alimentação para conferir o total.</p>
+      <li>Proteína: cerca de ${pMin} a ${pMax} g por dia, espalhada nas refeições (ajuda a manter o músculo enquanto perde gordura).</li>
+      <li>Água: cerca de ${n1(aguaMetaMl(m.peso) / 1000)} litros por dia, mais nos dias de treino e de calor.</li>
+      <li>Sai cedo? Deixe o café pronto na véspera (pão com queijo, fruta, iogurte) ou leve na bolsa.</li>
+      <li>Almoço às 14h: um lanche pequeno às 10h (fruta ou castanhas) evita chegar com muita fome.</li>
+      <li>Deixe refrigerante, doce, fritura e bebida alcoólica para momentos pontuais, e não pule refeições para compensar.</li></ul></div>
+    <h2>Exemplo de dia (~${n0(c.total)} kcal · ${c.prot} g de proteína)</h2>
+    ${c.refeicoes.map(([r, l], k) => l.length ? `<div class="card"><b>${r} <small class="in">· ${n0(l.reduce((t, i) => t + i.kcal, 0))} kcal</small></b>
+      ${l.map(i => `<p class="linha">${qtdTxt(i.qtd)} × ${esc(i.medida)} de ${esc(i.nome)} <small>(${n0(i.kcal)} kcal)</small></p>`).join('')}
+      <button class="mini sec" data-comi="${k}">Comi isso hoje</button><p class="nota" id="ok${k}"></p></div>` : '').join('')}
+    <p class="nota">Troque à vontade por alimentos parecidos (frango por carne magra ou ovo, arroz por batata ou macarrão) e confira o total na tela Comida.</p>
     ${AVISO}`;
+  document.querySelectorAll('[data-comi]').forEach(b => b.onclick = async () => {
+    const [r, l] = c.refeicoes[b.dataset.comi], msg = $('#ok' + b.dataset.comi);
+    b.disabled = true; msg.textContent = 'Salvando…';
+    try {
+      await DADOS.addVarios('Refeicoes', l.map(i => itemRefeicao(alimento(i.nome), alimento(i.nome).unidades.find(u => u.nome === i.medida), i.qtd, hoje(), r)));
+      msg.className = 'nota ok'; msg.textContent = 'Anotado em Comida ✓';
+    } catch (e) { msg.className = 'erro'; msg.textContent = 'Não salvou: ' + e.message; b.disabled = false; }
+  });
 }
 
 // ---------- Metas ----------
 async function telaMetas() {
   carregando();
-  let m; try { m = await meusDados(); } catch (e) { return falhou(e); }
-  if (!m.perfil || !m.peso) return ($('#app').innerHTML = voltar('') + '<h1>Metas</h1>' + precisaPerfil());
+  let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/progresso'); }
+  if (!m.perfil || !m.peso) return ($('#app').innerHTML = cabecalho('Metas', '/progresso') + precisaPerfil());
   const p = m.perfil, data0 = m.dataPeso || hoje();
-  if (m.peso <= p.meta_kg) return ($('#app').innerHTML = `${voltar('')}<h1>Metas</h1><div class="card destaque"><b>Meta atingida! 🎉</b><small>Você está com ${n1(m.peso)} kg e a meta era ${n1(p.meta_kg)} kg. Ajuste a meta no <a href="#/perfil">perfil</a>.</small></div>`);
+  if (m.peso <= p.meta_kg) return ($('#app').innerHTML = `${cabecalho('Metas', '/progresso')}<div class="card destaque"><b>Meta atingida! 🎉</b><small>Você está com ${n1(m.peso)} kg e a meta era ${n1(p.meta_kg)} kg. Ajuste a meta no <a href="#/perfil">perfil</a>.</small></div>`);
   const a = analisarMeta(p, m.peso, m.gordura, data0);
   const perder = m.peso - p.meta_kg, lim = a.chega && a.chega > p.data_meta ? a.chega : p.data_meta, ate = proj => proj.filter(x => x.data <= lim);
-  $('#app').innerHTML = `${voltar('')}<h1>Metas</h1>
+  $('#app').innerHTML = `${cabecalho('Metas', '/progresso')}
     <div class="card destaque"><b>${n1(m.peso)} kg → ${n1(p.meta_kg)} kg</b><small>Faltam ${n1(perder)} kg até ${dataBR(p.data_meta)} (${n0(a.sem)} semanas).</small></div>
     <div class="card"><b>Ritmo</b>
       <p>Para chegar na data, seria preciso perder <b class="in">${n1(a.precisa)} kg por semana</b>. Um ritmo seguro costuma ser de até cerca de 1% do peso por semana, ou seja, até ${n1(a.seguro)} kg agora.</p>
       ${a.rapido ? `<p class="erro">Essa data pede um ritmo mais rápido que o seguro.</p>` : '<p class="ok">Essa data está dentro de um ritmo seguro.</p>'}</div>
     <div class="card"><b>Meta mais realista</b>
-      <p>Seguindo o plano de treinos e cerca de ${n0(a.kcal)} kcal por dia (ritmo ${({ leve: 'leve', moderado: 'moderado', rapido: 'mais rápido' })[p.ritmo] || 'moderado'}):</p>
+      <p>Seguindo o plano de treinos e cerca de ${n0(a.kcal)} kcal por dia:</p>
       <ul><li>Em ${dataBR(p.data_meta)}: cerca de <b class="in">${n0(a.naData)} kg</b> (${n1(m.peso - a.naData)} kg a menos).</li>
       <li>${n1(p.meta_kg)} kg: por volta de <b class="in">${a.chega ? mesAno(a.chega) : 'mais de 2 anos'}</b>.</li>
       <li>No limite seguro de 1% por semana, daria para chegar a cerca de ${n0(Math.max(a.limiteNaData, p.meta_kg))} kg em ${dataBR(p.data_meta)}.</li></ul>
@@ -233,37 +236,42 @@ async function telaMetas() {
 }
 
 // ---------- Plano da semana ----------
+const avisoDor = dores => dores.length ? `<div class="card alerta"><b>Atenção: dor anotada</b><p>${dores.map(d => `${esc(d.texto || 'Dor')} (${n0(d.valor1)} de 10, em ${dataBR(d.data)})`).join('; ')}.</p>
+  <p class="nota">Evite exercícios que forcem essa região, troque por uma aula mais leve ou descanse. Se a dor for forte, piorar ou durar mais de uma semana, procure um médico ou fisioterapeuta. Quando melhorar, anote em <a href="#/saude">Saúde</a>.</p></div>` : '';
 async function telaPlano(sem) {
   carregando();
-  let m, feitos; try { [m, feitos] = await Promise.all([meusDados(), DADOS.ler('Feitos')]); } catch (e) { return falhou(e); }
+  let m, feitos, saude; try { [m, feitos, saude] = await Promise.all([meusDados(), DADOS.ler('Feitos'), DADOS.ler('Saude')]); } catch (e) { return falhou(e, '/treinos'); }
   const atual = semanaDoPlano(m.perfil && m.perfil.inicio), s = Math.max(1, Number(sem) || atual);
   const ini = new Date((m.perfil && m.perfil.inicio || hoje()) + 'T12:00'); ini.setDate(ini.getDate() + (s - 1) * 7);
   const datas = [...Array(7)].map((_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); return d.toISOString().slice(0, 10); });
   const plano = planoSemana(s), peso = m.peso;
-  const feito = (nome, d) => feitos.some(f => f.treino === nome && datas.includes(f.data) && (!d || f.data === d));
-  const total = peso ? kcalSemanaPlano(s, peso) : 0;
-  $('#app').innerHTML = `${voltar('')}<h1>Plano da semana</h1>
-    <div class="topo dia">${s > 1 ? `<a href="#/plano/${s - 1}">‹</a>` : '<span></span>'}<b>Semana ${s}${s === atual ? ' (atual)' : ''}</b><a href="#/plano/${s + 1}">›</a></div>
+  const feito = (nome, d) => feitos.some(f => f.treino === nome && (d ? f.data === d : datas.includes(f.data)));
+  const extras = feitos.filter(f => f.tipo === 'extra' && datas.includes(f.data));
+  const total = peso ? kcalSemanaPlano(s, peso) : 0, feitoKcal = feitos.filter(f => datas.includes(f.data)).reduce((t, f) => t + (f.kcal || 0), 0);
+  $('#app').innerHTML = `${cabecalho('Plano da semana', '/treinos')}
+    ${avisoDor(doresAtivas(saude))}
+    <div class="topo dia">${s > 1 ? `<a href="#/plano/${s - 1}" aria-label="Semana anterior">‹</a>` : '<span></span>'}<b>Semana ${s}${s === atual ? ' (atual)' : ''}</b><a href="#/plano/${s + 1}" aria-label="Próxima semana">›</a></div>
     <p class="nota">${FASES[fase(s)]}. ${dataBR(datas[0])} a ${dataBR(datas[6])}.</p>
-    ${peso ? `<div class="card destaque"><b>~${n0(total)} kcal na semana</b><small>gasto estimado dos treinos para ${n1(peso)} kg</small></div>` : precisaPerfil()}
+    ${peso ? `<div class="card destaque"><b>~${n0(total)} kcal no plano</b><small>gasto estimado dos treinos para ${n1(peso)} kg${feitoKcal ? ` · feito até agora: ~${n0(feitoKcal)} kcal` : ''}</small></div>` : precisaPerfil()}
     ${datas.map(d => {
-      const dia = plano[new Date(d + 'T12:00').getDay()], nome = SEMANA[new Date(d + 'T12:00').getDay()] + ' ' + dataBR(d).slice(0, 5);
-      if (!dia) return `<div class="card off-dia"><b>${nome}</b><small>Descanso</small></div>`;
-      if (dia.caminhada) return `<div class="card aula" style="--cor:#5b6d69"><b>${nome}: ${esc(dia.nome)} ${feito(dia.nome, d) ? '✓' : ''}</b>
-        <small>${peso ? `~${n0(kcalDiaPlano(dia, peso))} kcal` : ''}</small>
-        ${feito(dia.nome, d) || d > hoje() ? '' : `<button class="mini sec" data-cam="${d}">Marcar caminhada feita</button>`}</div>`;
+      const dow = new Date(d + 'T12:00').getDay(), dia = plano[dow], nome = SEMANA[dow] + ' ' + dataBR(d).slice(0, 5) + (d === hoje() ? ' · hoje' : '');
+      const ext = extras.filter(f => f.data === d).map(f => `<p class="linha">✓ ${esc(f.treino)} <small>(${f.minutos} min${f.kcal ? ` · ~${n0(f.kcal)} kcal` : ''})</small></p>`).join('');
+      if (!dia) return `<div class="card off-dia ${d === hoje() ? 'hoje' : ''}"><b>${nome}</b><small>Descanso</small>${ext}</div>`;
+      if (dia.caminhada) return `<div class="card aula ${d === hoje() ? 'hoje' : ''}" style="--cor:#5b6d69"><b>${nome}: ${esc(dia.nome)} ${feito(dia.nome, d) ? '✓' : ''}</b>
+        <small>${peso ? `~${n0(kcalDiaPlano(dia, peso))} kcal · ` : ''}pode trocar por bicicleta, corrida ou outra atividade</small>${ext}
+        ${feito(dia.nome, d) || d > hoje() ? '' : `<button class="mini sec" data-cam="${d}">Marcar caminhada feita</button> <a class="mini-link" href="#/atividade">Fiz outra atividade</a>`}</div>`;
       const c = cat(dia.categoria);
-      return `<div class="card aula" style="--cor:${c.cor}"><b>${nome}: ${esc(c.nome)} · ${minutosDia(dia)} min${peso ? ` · ~${n0(kcalDiaPlano(dia, peso))} kcal` : ''}</b>
-        ${dia.itens.map(v => `<a class="linha" href="#/video/${v.id}">${feito(v.nome) ? '✓' : '▶'} ${esc(v.nome)} <small>(${v.minutos} min${peso ? ` · ~${n0(kcalVideo(v, peso))} kcal` : ''})</small></a>`).join('')}</div>`;
+      return `<div class="card aula ${d === hoje() ? 'hoje' : ''}" style="--cor:${c.cor}"><b>${nome}: ${esc(c.nome)} · ${minutosDia(dia)} min${peso ? ` · ~${n0(kcalDiaPlano(dia, peso))} kcal` : ''}</b>
+        ${dia.itens.map(v => `<a class="linha" href="#/video/${v.id}">${feito(v.nome) ? '✓' : '▶'} ${esc(v.nome)} <small>(${v.minutos} min${peso ? ` · ~${n0(kcalVideo(v, peso))} kcal` : ''})</small></a>`).join('')}${ext}</div>`;
     }).join('')}
+    <a class="botao sec2" href="#/atividade">Registrar caminhada, bicicleta, corrida…</a>
     <p class="nota">Cada dia de aula é aquecimento + aula + alongamento. Ao terminar cada vídeo, toque em "Marcar aula como feita". Se faltar um dia, siga a semana normalmente.</p>
-    <p class="nota">Calorias por aula = MET da modalidade × seu peso × duração. A duração inclui pausas e explicações do vídeo, então o gasto real pode ser menor.</p>
+    <p class="nota">Calorias = MET da atividade × seu peso × duração. A duração dos vídeos inclui pausas e explicações, então o gasto real pode ser menor.</p>
     ${AVISO}`;
   document.querySelectorAll('[data-cam]').forEach(b => b.onclick = async () => {
     const dia = plano[new Date(b.dataset.cam + 'T12:00').getDay()];
-    await registrarFeito({ data: b.dataset.cam, treino: dia.nome, minutos: dia.minutos, kcal: peso ? kcalDiaPlano(dia, peso) : '' });
-    telaPlano(s);
+    b.disabled = true; b.textContent = 'Salvando…';
+    try { await registrarFeito({ data: b.dataset.cam, tipo: 'extra', treino: dia.nome, minutos: dia.minutos, kcal: peso ? kcalDiaPlano(dia, peso) : '' }); telaPlano(s); }
+    catch (e) { b.disabled = false; b.textContent = 'Tentar de novo'; alert('Não salvou: ' + e.message); }
   });
 }
-
-const TELAS_SAUDE = { perfil: telaPerfil, peso: telaPeso, dieta: telaDieta, indicacao: telaIndicacao, metas: telaMetas, plano: telaPlano };

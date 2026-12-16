@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = 'Demonstração';
+const VERSAO = '2026.12.16';
 const ex = id => EXERCICIOS.find(e => e.id === id);
 const va = id => VIDEOAULAS.find(v => v.id === id);
 const GRUPOS_VA = [['Aquecimento e alongamento (antes e depois da aula)', ['Aquecimento', 'Alongamento']], ['Iniciante', ['Iniciante']], ['Intermediário', ['Intermediário']], ['Avançado', ['Avançado']]];
@@ -37,42 +38,46 @@ async function carregarVideos() {
 
 // ---------- telas ----------
 function telaChave(msg = '') {
-  $('#app').innerHTML = `<h1>Better Every Day</h1>
-    <div class="card"><p>Digite sua chave pessoal:</p>
-    <input id="k" type="password" autocomplete="off"><button id="ok">Entrar</button><p class="erro">${esc(msg)}</p>
-    ${API.url ? '' : '<button class="sec" id="demo">Ver demonstração</button><p class="nota">O servidor ainda não foi configurado: a demonstração guarda tudo só neste aparelho.</p>'}</div>`;
-  $('#ok').onclick = async () => {
-    localStorage.setItem('chave', $('#k').value.trim());
+  $('#app').innerHTML = `<div class="entrada"><img src="icon.svg" alt="" width="72" height="72"><h1>Better Every Day</h1><p class="sub">Treinos, comida e saúde do casal, um dia de cada vez.</p></div>
+    <div class="card form"><label>Sua chave pessoal<input id="k" type="password" autocomplete="current-password" enterkeyhint="go"></label>
+    <button id="ok">Entrar</button><p class="erro" id="msg">${esc(msg)}</p>
+    <details ${API.url ? '' : 'open'}><summary>Endereço do servidor</summary>
+      <label>URL do Web App do Apps Script<input id="srv" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API.url)}"></label>
+      <p class="nota">Só precisa na primeira vez em cada aparelho (ou deixe fixo no api.js).</p></details></div>
+    <button class="sec" id="demo">Ver demonstração</button><p class="nota centro">Na demonstração os dados ficam só neste aparelho.</p>`;
+  const entrar = async () => {
+    const srv = $('#srv').value.trim(), chave = $('#k').value.trim();
+    if (srv && !/^https:\/\/script\.google(usercontent)?\.com\//.test(srv)) return ($('#msg').textContent = 'O endereço precisa começar com https://script.google.com/');
+    if (!srv && !API.url) return ($('#msg').textContent = 'Cole o endereço do servidor ou use a demonstração.');
+    if (!chave) return ($('#msg').textContent = 'Digite sua chave.');
+    if (srv) { API.url = srv; localStorage.setItem('servidor', srv); }
+    localStorage.setItem('chave', chave);
+    $('#ok').disabled = true; $('#msg').textContent = '';
     try {
       const r = await API.call('quem');
       if (!r.perfil) throw 0;
       localStorage.setItem('perfil', r.perfil);
-      await carregarVideos();
-      DADOS.cache = {}; await meusDados().catch(() => {});
+      DADOS.cache = {}; await DADOS.tudo(); await carregarVideos();
+      await meusDados().catch(() => {});
       ir('');
-    } catch { localStorage.clear(); telaChave('Chave inválida ou sem conexão.'); }
+    } catch { localStorage.removeItem('chave'); localStorage.removeItem('perfil'); telaChave('Chave inválida ou sem conexão.'); }
   };
-  if ($('#demo')) $('#demo').onclick = () => { localStorage.setItem('perfil', DEMO); DADOS.cache = {}; meusDados().catch(() => {}).then(() => ir('')); };
+  $('#ok').onclick = entrar;
+  $('#k').onkeydown = e => { if (e.key === 'Enter') entrar(); };
+  $('#demo').onclick = () => { localStorage.setItem('perfil', DEMO); DADOS.cache = {}; meusDados().catch(() => {}).then(() => ir('')); };
 }
-
-function telaInicio(p) {
-  const feitos = JSON.parse(localStorage.getItem('feitos') || '[]');
-  $('#app').innerHTML = `<h1>Olá, ${esc(p)}!</h1>
-    <a class="card menu" href="#/treinos"><b>Treinos</b><small>Pilates · Yoga · Calistenia · Boxe · Muay Thai</small></a>
-    <a class="card menu" href="#/plano"><b>Plano da semana</b><small>Aulas do dia e calorias estimadas</small></a>
-    <a class="card menu" href="#/dieta"><b>Alimentação</b><small>Anote o que comeu e veja as calorias</small></a>
-    <a class="card menu" href="#/peso"><b>Peso e gordura</b><small>Registre a balança e veja a evolução</small></a>
-    <a class="card menu" href="#/metas"><b>Metas</b><small>Data, ritmo seguro e indicação de dieta</small></a>
-    <a class="card menu" href="#/perfil"><b>Meu perfil</b><small>Idade, altura, meta e ritmo</small></a>
-    ${feitos.length ? `<div class="card"><b>Últimos treinos</b>${feitos.slice(-3).reverse().map(f =>
-      `<p class="linha">${esc(/-/.test(f.data) ? dataBR(f.data) : f.data)} · ${esc(f.treino)} · ${f.minutos} min</p>`).join('')}</div>` : ''}
-    <p class="nota">Calorias, dieta e metas do app são estimativas e não substituem orientação de médico ou nutricionista.</p>
-    <button class="sec" id="sair">Sair</button>`;
-  $('#sair').onclick = () => { localStorage.clear(); DADOS.cache = {}; ESTADO.peso = null; ir(''); };
+// Sai deste aparelho: apaga a chave e os dados guardados aqui (a planilha não muda). Mantém o endereço do servidor.
+function sair() {
+  const srv = localStorage.getItem('servidor');
+  localStorage.clear(); if (srv) localStorage.setItem('servidor', srv);
+  DADOS.cache = {}; ESTADO.peso = null; ir('');
 }
 
 function telaTreinos() {
-  $('#app').innerHTML = `${voltar('')}<h1>Treinos</h1>` + CATEGORIAS.map(c => `
+  $('#app').innerHTML = `<h1>Treinos</h1>
+    <a class="card menu destaque-borda" href="#/plano"><b>📅 Plano da semana</b><small>Aula do dia com aquecimento e alongamento, e calorias estimadas</small></a>
+    <a class="card menu" href="#/atividade"><b>🚶 Caminhada, bicicleta, corrida…</b><small>Registre atividades fora das aulas</small></a>
+    <h2>Aulas por tema</h2>` + CATEGORIAS.map(c => `
     <a class="card cat" href="#/cat/${c.id}" style="--cor:${c.cor}"><b>${esc(c.nome)}</b><small>${esc(c.desc)}</small></a>`).join('');
 }
 
@@ -108,7 +113,7 @@ function telaAula(id) {
     <ol>${a.itens.map(i => `<li>${esc(ex(i).nome)} <small>(${ex(i).segundos}s)</small></li>`).join('')}</ol></div>
     <p class="nota">Antes de começar: aqueça por alguns minutos e respeite seus limites. Sentiu dor, pare.</p>
     <button id="comecar">Começar aula</button>`;
-  $('#comecar').onclick = () => aulaPlayer(a);
+  $('#comecar').onclick = () => { mostrarAbas(false); aulaPlayer(a); };
 }
 
 // Aula completa do YouTube: assistir junto e marcar como feita.
@@ -122,9 +127,11 @@ function telaVideoAula(id) {
     <p class="nota">Antes de começar: respeite seus limites. Sentiu dor, pare.</p>
     <button id="feita">Marcar aula como feita</button>`;
   $('#feita').onclick = async () => {
-    await registrarFeito({ treino: v.nome, minutos: v.minutos, kcal: kcal || '' });
+    $('#feita').disabled = true; $('#feita').textContent = 'Salvando…';
+    try { await registrarFeito({ treino: v.nome, minutos: v.minutos, kcal: kcal || '' }); }
+    catch (e) { $('#feita').disabled = false; $('#feita').textContent = 'Tentar de novo'; return alert('Não salvou: ' + e.message); }
     $('#app').innerHTML = `<h1>Aula concluída! 🎉</h1><div class="card"><b>${esc(v.nome)}</b>
-      <p>${v.minutos} min · ${kcalTxt(kcal)}</p></div><a class="botao sec2" href="#/plano">Ver o plano da semana</a><a class="botao" href="#/cat/${v.categoria}">Voltar aos treinos</a>`;
+      <p>${v.minutos} min · ${kcalTxt(kcal)}</p></div><a class="botao" href="#/plano">Ver o plano da semana</a><a class="botao sec2" href="#/">Ir para o início</a>`;
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   };
 }
@@ -153,9 +160,11 @@ function aulaPlayer(a) {
     clearInterval(timer);
     const minutos = Math.max(1, Math.round((Date.now() - inicio) / 60000));
     const kcal = ESTADO.peso ? kcalAtiv(metDe(a.categoria, a.nivel), minutos, ESTADO.peso) : '';
-    await registrarFeito({ treino: a.nome, minutos, kcal });
+    let erro = '';
+    try { await registrarFeito({ treino: a.nome, minutos, kcal }); } catch (e) { erro = e.message; }
     $('#app').innerHTML = `<h1>Aula concluída! 🎉</h1><div class="card"><b>${esc(a.nome)}</b>
-      <p>${minutos} min · ${kcalTxt(kcal)}</p></div><a class="botao" href="#/cat/${a.categoria}">Voltar aos treinos</a>`;
+      <p>${minutos} min · ${kcalTxt(kcal)}</p>${erro ? `<p class="erro">Não salvou no histórico: ${esc(erro)}. Registre em Atividades.</p>` : ''}</div><a class="botao" href="#/cat/${a.categoria}">Voltar aos treinos</a>`;
+    mostrarAbas('treinos');
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   };
   clearInterval(timer);
@@ -172,22 +181,37 @@ function aulaPlayer(a) {
 const voltar = rota => `<a class="voltar" href="#${rota}">‹ Voltar</a>`;
 function ir(rota) { location.hash.replace(/^#/, '') === rota ? render() : (location.hash = rota); }
 
+const TELAS = {
+  '': telaHoje, treinos: telaTreinos, cat: telaCategoria, ex: telaExercicio, aula: telaAula, video: telaVideoAula,
+  plano: telaPlano, atividade: telaAtividade, dieta: telaDieta, indicacao: telaIndicacao,
+  progresso: telaProgresso, peso: telaPeso, corpo: telaCorpo, metas: telaMetas, saude: telaSaude, relatorio: telaRelatorio,
+  mais: telaMais, perfil: telaPerfil, ia: telaIA, instalar: telaInstalar, sobre: telaSobre
+};
+// Barra de baixo: cada tela pertence a uma aba.
+const ABAS = [['', 'Início', 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z', ['']],
+  ['treinos', 'Treinos', 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12', ['treinos', 'cat', 'ex', 'aula', 'video', 'plano', 'atividade']],
+  ['dieta', 'Comida', 'M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10', ['dieta', 'indicacao']],
+  ['progresso', 'Progresso', 'M4 19h16M6 15l4-4 3 3 5-6', ['progresso', 'peso', 'corpo', 'metas', 'saude', 'relatorio']],
+  ['mais', 'Mais', 'M5 12h.01M12 12h.01M19 12h.01', ['mais', 'perfil', 'ia', 'instalar', 'sobre']]];
+function mostrarAbas(rota) {
+  const nav = document.getElementById('abas');
+  if (rota === false) { nav.hidden = true; document.body.classList.remove('com-abas'); return; }
+  nav.hidden = false; document.body.classList.add('com-abas');
+  nav.innerHTML = ABAS.map(([h, nome, d, rotas]) => `<a href="#/${h}" class="${rotas.includes(rota) ? 'on' : ''}" ${rotas.includes(rota) ? 'aria-current="page"' : ''}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${nome}</span></a>`).join('');
+}
 function render() {
   clearInterval(timer);
   const p = localStorage.getItem('perfil');
-  if (!p) return telaChave();
-  const [, rota, id] = location.hash.replace(/^#/, '').split('/');
-  if (rota === 'treinos') telaTreinos();
-  else if (rota === 'cat') telaCategoria(id);
-  else if (rota === 'ex') telaExercicio(id);
-  else if (rota === 'aula') telaAula(id);
-  else if (rota === 'video') telaVideoAula(id);
-  else if (TELAS_SAUDE[rota]) TELAS_SAUDE[rota](id);
-  else telaInicio(p);
+  if (!p) { mostrarAbas(false); return telaChave(); }
+  let [, rota = '', id] = location.hash.replace(/^#/, '').split('/');
+  if (!TELAS[rota]) rota = '';
+  mostrarAbas(rota);
+  TELAS[rota](id);
   window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', render);
-meusDados().catch(() => {}).then(render);
+(online() ? DADOS.tudo() : Promise.resolve()).then(() => meusDados()).catch(() => {}).then(render);
 carregarVideos().then(() => { if (/^#\/(cat|ex|video)\//.test(location.hash)) render(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

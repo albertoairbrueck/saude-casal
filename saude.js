@@ -5,7 +5,8 @@
 // ---------- dados (planilha ou, na demonstração, este aparelho) ----------
 const hoje = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
-const NUM = ['idade', 'altura_m', 'peso_kg', 'meta_kg', 'gordura_pct', 'kcal', 'minutos', 'ml', 'qtd'];
+const NUM = ['idade', 'altura_m', 'peso_kg', 'meta_kg', 'gordura_pct', 'kcal', 'minutos', 'ml', 'qtd', 'prot', 'musculo_kg', 'visceral', 'agua_pct', 'ossea_kg',
+  'tmb_kcal', 'idade_metabolica', 'cintura_cm', 'quadril_cm', 'pescoco_cm', 'abdomen_cm', 'braco_cm', 'coxa_cm', 'valor1', 'valor2', 'kcal_meta'];
 function normaliza(i) {
   const o = { ...i };
   if (o.data) {
@@ -38,8 +39,27 @@ const DADOS = {
       if (!r.ok) throw new Error(r.erro || 'o servidor não confirmou');
     } else localStorage.setItem('demo_' + aba, JSON.stringify([...this.local(aba), item]));
     const lido = (await this.ler(aba, true)).find(i => String(i.id) === item.id);
-    if (!lido) throw new Error('não apareceu na planilha depois de salvar');
+    if (!lido) throw new Error('não apareceu na planilha depois de salvar. Confira se o Code.gs é o mais novo e se rodou configurar');
     return lido;
+  },
+  // Vários de uma vez (ex.: repetir a refeição de ontem): um envio e uma leitura de volta.
+  async addVarios(aba, itens) {
+    itens = itens.map(i => ({ id: novoId(), ...i }));
+    if (online()) {
+      const r = await API.call('addVarios', { aba, itens });
+      if (r.erro === 'ação inválida') { for (const i of itens) await this.add(aba, i); return; }
+      if (!r.ok) throw new Error(r.erro || 'o servidor não confirmou');
+    } else localStorage.setItem('demo_' + aba, JSON.stringify([...this.local(aba), ...itens]));
+    const lidos = await this.ler(aba, true);
+    if (!itens.every(i => lidos.some(l => String(l.id) === i.id))) throw new Error('nem tudo apareceu na planilha depois de salvar');
+  },
+  // Lê todas as abas da pessoa num envio só (Code.gs novo). Com servidor antigo, cada tela lê a sua aba.
+  async tudo() {
+    if (!online()) return;
+    try {
+      const r = await API.call('tudo');
+      if (r.abas) Object.entries(r.abas).forEach(([a, l]) => { this.cache[a] = l.map(normaliza); });
+    } catch {}
   },
   async apagar(aba, id) {
     if (online()) {
@@ -54,7 +74,7 @@ const DADOS = {
 async function meusDados() {
   const [perfis, medidas] = await Promise.all([DADOS.ler('Perfis'), DADOS.ler('Medidas')]);
   const perfil = perfis.length ? { ...perfis[perfis.length - 1], inicio: perfis[0].data } : null;
-  const ord = medidas.map((m, n) => ({ ...m, n })).sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : a.n - b.n);
+  const ord = medidas.filter(m => m.peso_kg > 0).map((m, n) => ({ ...m, n })).sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : a.n - b.n);
   const ultima = ord[ord.length - 1];
   const peso = ultima ? ultima.peso_kg : perfil && perfil.peso_kg;
   const gordura = [...ord].reverse().find(m => m.gordura_pct > 0)?.gordura_pct || 0;
@@ -87,7 +107,8 @@ function tmb(p, peso, gordura) { // taxa metabólica basal
 }
 const gastoDia = (p, peso, gordura) => tmb(p, peso, gordura) * (FATOR[p.atividade] || 1.2); // sem os treinos
 const piso = (p, peso, gordura) => Math.max(p.sexo === 'F' ? 1200 : 1500, tmb(p, peso, gordura) * 0.85);
-const metaKcal = (p, peso, gordura) => arred50(Math.max(gastoDia(p, peso, gordura) - (RITMO[p.ritmo] || 500), piso(p, peso, gordura)));
+// Se a pessoa definiu uma meta de calorias (dela, do nutricionista ou da IA), vale a dela.
+const metaKcal = (p, peso, gordura) => p.kcal_meta >= 1000 ? p.kcal_meta : arred50(Math.max(gastoDia(p, peso, gordura) - (RITMO[p.ritmo] || 500), piso(p, peso, gordura)));
 
 // ---------- plano de atividades ----------
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -145,23 +166,108 @@ function analisarMeta(p, peso, gordura, data0) {
   return { kcal, sem, precisa, seguro, rapido: precisa > seguro, proj, naData, chega: chega && chega.data, limiteNaData, primeiraSemana };
 }
 
-// Prato do dia sugerido (Guia Alimentar para a População Brasileira): comida de verdade, sem cortar grupos.
-const CARDAPIO = [
-  ['Café da manhã', [['Pão integral', 1], ['Ovo cozido', 1], ['Café com leite sem açúcar', 1], ['Mamão papaia', 1]]],
-  ['Almoço', [['Arroz branco cozido', 1], ['Feijão carioca cozido', 1], ['Peito de frango grelhado', 1], ['Salada de folhas (alface, rúcula)', 1], ['Legumes cozidos (abobrinha, chuchu, vagem)', 1], ['Azeite ou óleo', 1]]],
-  ['Lanche', [['Iogurte natural', 1], ['Banana', 1], ['Aveia em flocos', 0.5]]],
-  ['Jantar', [['Arroz branco cozido', 1], ['Feijão preto cozido', 1], ['Tilápia grelhada', 1], ['Salada de folhas (alface, rúcula)', 1], ['Brócolis cozido', 1], ['Azeite ou óleo', 1]]]
-];
-const EXTRAS = [['Almoço', 'Arroz branco cozido', 0.5], ['Lanche', 'Pão francês', 1], ['Jantar', 'Batata-doce cozida', 1], ['Café da manhã', 'Pão integral', 0.5], ['Lanche', 'Castanha-do-pará', 1], ['Almoço', 'Feijão carioca cozido', 0.5], ['Café da manhã', 'Queijo minas frescal', 1], ['Lanche', 'Maçã', 1], ['Jantar', 'Arroz branco cozido', 0.5], ['Almoço', 'Peito de frango grelhado', 0.5]];
-const alimento = nome => ALIMENTOS_BASE.find(a => a.nome === nome);
-function cardapio(alvo) {
-  const ref = CARDAPIO.map(([r, l]) => [r, l.map(([n, q]) => ({ ...alimento(n), qtd: q }))]);
-  const total = () => ref.reduce((t, [, l]) => t + l.reduce((s, i) => s + i.kcal * i.qtd, 0), 0);
-  for (const [r, n, q] of EXTRAS) {
-    const a = alimento(n);
-    if (total() + a.kcal * q > alvo) continue;
-    const l = ref.find(x => x[0] === r)[1], ja = l.find(i => i.nome === n);
-    ja ? (ja.qtd += q) : l.push({ ...a, qtd: q });
-  }
-  return { refeicoes: ref, total: Math.round(total()) };
+// ---------- atividades fora das aulas ----------
+// MET aproximados do Compêndio de Atividades Físicas (adultos). kcal = MET × peso × horas.
+const ATIVIDADES = [
+  ['Caminhada', [['Leve, passeio (4 km/h)', 3.0], ['Moderada (5 km/h)', 3.5], ['Rápida (6 km/h)', 4.3], ['Na subida ou esteira inclinada', 6.0]]],
+  ['Corrida', [['Trote alternando com caminhada', 6.0], ['Leve (8 km/h)', 8.3], ['Moderada (10 km/h)', 9.8], ['Rápida (12 km/h)', 11.8]]],
+  ['Bicicleta ergométrica', [['Leve', 3.5], ['Moderada', 6.8], ['Forte', 8.8]]],
+  ['Bicicleta na rua', [['Passeio (até 16 km/h)', 4.0], ['Moderada (16 a 19 km/h)', 6.8], ['Rápida (20 km/h ou mais)', 8.0]]],
+  ['Spinning', [['Aula de spinning', 8.5]]],
+  ['Elíptico (transport)', [['Moderado', 5.0], ['Forte', 7.0]]],
+  ['Natação', [['Leve', 5.8], ['Moderada', 8.3]]],
+  ['Hidroginástica', [['Aula', 5.5]]],
+  ['Musculação', [['Leve', 3.5], ['Forte', 6.0]]],
+  ['Treino funcional ou HIIT', [['Moderado', 5.0], ['Forte', 8.0]]],
+  ['Pular corda', [['Devagar', 8.8], ['Moderado', 11.8]]],
+  ['Dança', [['Dança social', 4.5], ['Zumba ou aeróbica', 6.5]]],
+  ['Subir escadas', [['Devagar', 4.0], ['Rápido', 8.8]]],
+  ['Trilha', [['Trilha com subidas', 6.0]]],
+  ['Futebol', [['Recreativo', 7.0]]],
+  ['Vôlei', [['Recreativo', 4.0]]],
+  ['Basquete', [['Recreativo', 6.5]]],
+  ['Tênis ou beach tennis', [['Recreativo', 6.0]]],
+  ['Lutas (jiu-jitsu, judô, karatê)', [['Treino leve', 5.3], ['Treino forte', 10.3]]],
+  ['Yoga, pilates ou alongamento por conta', [['Alongamento', 2.3], ['Yoga', 2.5], ['Pilates', 3.0]]],
+  ['Tarefas pesadas da casa (faxina, jardim)', [['Faxina ou jardinagem', 3.5]]]
+].map(([nome, niveis]) => ({ nome, niveis: niveis.map(([n, met]) => ({ nome: n, met })) }));
+
+// ---------- índices para acompanhar (referências comuns; quem interpreta é o médico) ----------
+const imcClasse = i => i < 18.5 ? 'abaixo do peso' : i < 25 ? 'peso adequado' : i < 30 ? 'sobrepeso' : i < 35 ? 'obesidade grau 1' : i < 40 ? 'obesidade grau 2' : 'obesidade grau 3';
+function cinturaRisco(sexo, c) {
+  const [a, b] = sexo === 'F' ? [80, 88] : [94, 102];
+  return !c ? '' : c >= b ? 'risco muito aumentado' : c >= a ? 'risco aumentado' : 'dentro da referência';
 }
+const rceRisco = rce => !rce ? '' : rce >= 0.6 ? 'risco alto' : rce >= 0.5 ? 'risco aumentado' : 'dentro da referência';
+const rcqRisco = (sexo, r) => !r ? '' : r > (sexo === 'F' ? 0.85 : 0.9) ? 'acima da referência' : 'dentro da referência';
+// % de gordura pela fita métrica (método da Marinha dos EUA), em cm.
+function gorduraFita(p, c) {
+  const h = p && p.altura_m * 100, log = Math.log10;
+  if (!h || !c || !c.cintura_cm || !c.pescoco_cm) return 0;
+  if (p.sexo === 'F') {
+    if (!c.quadril_cm || c.cintura_cm + c.quadril_cm - c.pescoco_cm <= 0) return 0;
+    return 495 / (1.29579 - 0.35004 * log(c.cintura_cm + c.quadril_cm - c.pescoco_cm) + 0.221 * log(h)) - 450;
+  }
+  if (c.cintura_cm - c.pescoco_cm <= 0) return 0;
+  return 495 / (1.0324 - 0.19077 * log(c.cintura_cm - c.pescoco_cm) + 0.15456 * log(h)) - 450;
+}
+// Pressão: Diretriz Brasileira de Hipertensão (2020). Vale a pior das duas medidas.
+function pressaoClasse(s, d) {
+  const n = s >= 180 || d >= 110 ? 6 : s >= 160 || d >= 100 ? 5 : s >= 140 || d >= 90 ? 4 : s >= 130 || d >= 85 ? 3 : s >= 120 || d >= 80 ? 2 : 1;
+  return [, 'ótima', 'normal', 'pré-hipertensão', 'hipertensão estágio 1', 'hipertensão estágio 2', 'hipertensão estágio 3'][n];
+}
+function glicemiaClasse(v, momento) {
+  if (momento === 'Depois de comer (2 h)') return v >= 200 ? 'alta' : v >= 140 ? 'acima do normal' : 'normal';
+  if (momento === 'Em jejum') return v >= 126 ? 'alta' : v >= 100 ? 'acima do normal' : v < 70 ? 'baixa' : 'normal';
+  return v >= 200 ? 'alta' : v < 70 ? 'baixa' : '';
+}
+const aguaMetaMl = peso => Math.round(Math.min((peso || 70) * 30, 3500) / 50) * 50;
+
+// ---------- indicação de dieta (Guia Alimentar para a População Brasileira) ----------
+// Pensada para um dia que começa cedo: café rápido, almoço fora ou em casa, lanche, jantar e iogurte antes de dormir.
+// [refeição, alimento, medida (posição na lista do alimento), quantidade]
+const CARDAPIO = [
+  ['Café da manhã', 'Café com leite sem açúcar', 0, 1], ['Café da manhã', 'Pão francês', 0, 1], ['Café da manhã', 'Queijo minas frescal', 0, 1],
+  ['Café da manhã', 'Banana prata', 0, 1],
+  ['Almoço', 'Arroz branco cozido', 0, 4], ['Almoço', 'Feijão carioca cozido', 0, 1], ['Almoço', 'Peito de frango grelhado', 1, 1],
+  ['Almoço', 'Salada de folhas (alface, rúcula, agrião)', 0, 1], ['Almoço', 'Legumes cozidos (abobrinha, chuchu, vagem)', 0, 3], ['Almoço', 'Azeite ou óleo', 1, 1],
+  ['Lanche da tarde', 'Maçã', 0, 1], ['Lanche da tarde', 'Castanha-do-pará', 0, 2],
+  ['Jantar', 'Arroz branco cozido', 0, 3], ['Jantar', 'Feijão preto cozido', 1, 1], ['Jantar', 'Omelete simples', 0, 1], ['Jantar', 'Salada de folhas (alface, rúcula, agrião)', 0, 1],
+  ['Jantar', 'Brócolis cozido', 0, 3],
+  ['Ceia', 'Iogurte natural desnatado', 0, 1], ['Ceia', 'Aveia em flocos', 0, 1]
+];
+const EXTRAS = [['Almoço', 'Arroz branco cozido', 0, 2], ['Lanche da tarde', 'Iogurte natural integral', 0, 1], ['Café da manhã', 'Ovo cozido', 0, 1],
+  ['Jantar', 'Batata-doce cozida', 0, 1], ['Almoço', 'Peito de frango grelhado', 0, 1], ['Lanche da tarde', 'Pão de forma integral', 0, 2],
+  ['Café da manhã', 'Pão francês', 0, 1], ['Jantar', 'Arroz branco cozido', 0, 2], ['Lanche da tarde', 'Banana prata', 0, 1], ['Almoço', 'Feijão carioca cozido', 1, 1],
+  ['Ceia', 'Granola', 0, 2], ['Lanche da tarde', 'Queijo minas frescal', 0, 1]];
+const alimento = nome => ALIMENTOS_BASE.find(a => a.nome === nome);
+const REFS_CARDAPIO = ['Café da manhã', 'Almoço', 'Lanche da tarde', 'Jantar', 'Ceia'];
+function cardapio(alvo) {
+  const itens = CARDAPIO.map(([r, n, u, q]) => ({ r, a: alimento(n), u, q }));
+  const kc = i => kcalDe(i.a, i.a.unidades[i.u], i.q), total = () => itens.reduce((t, i) => t + kc(i), 0);
+  for (const [r, n, u, q] of EXTRAS) {
+    const novo = { r, a: alimento(n), u, q };
+    if (total() + kc(novo) > alvo) continue;
+    const ja = itens.find(i => i.r === r && i.a.nome === n && i.u === u);
+    ja ? (ja.q += q) : itens.push(novo);
+  }
+  const refeicoes = REFS_CARDAPIO.map(r => [r, itens.filter(i => i.r === r).map(i => ({ nome: i.a.nome, medida: i.a.unidades[i.u].nome, qtd: i.q,
+    kcal: kc(i), prot: protDe(i.a, i.a.unidades[i.u], i.q) }))]);
+  return { refeicoes, total: Math.round(total()), prot: Math.round(itens.reduce((t, i) => t + protDe(i.a, i.a.unidades[i.u], i.q), 0)) };
+}
+
+// ---------- ajudas do dia a dia ----------
+const moverDia = (dia, n) => { const d = new Date(dia + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const diasAtras = n => moverDia(hoje(), -n);
+const somaDia = (lista, dia, campo) => lista.filter(x => x.data === dia).reduce((t, x) => t + (Number(x[campo]) || 0), 0);
+const semAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Aula, caminhada ou outra atividade feita: vai para a aba Feitos.
+const registrarFeito = dados => DADOS.add('Feitos', { data: hoje(), tipo: 'aula', ...dados });
+// Dor ou lesão ainda ativa: a última anotação de cada local nos últimos 14 dias com intensidade 3 ou mais.
+function doresAtivas(saude) {
+  const ult = {};
+  saude.filter(s => s.tipo === 'Dor ou lesão').sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0)
+    .forEach(s => { ult[semAcento(s.texto || 'sem local')] = s; });
+  return Object.values(ult).filter(s => s.valor1 >= 3 && s.data >= diasAtras(14));
+}
+const metaProteina = (p, peso) => { const ref = Math.min(peso, Math.max(p.meta_kg || peso, 25 * p.altura_m ** 2)); return [Math.round(ref * 1.2), Math.round(ref * 1.6)]; };
