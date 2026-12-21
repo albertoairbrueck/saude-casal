@@ -112,7 +112,7 @@ const metaKcal = (p, peso, gordura) => p.kcal_meta >= 1000 ? p.kcal_meta : arred
 
 // ---------- plano de atividades ----------
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const PREF = { pilates: 'pil', yoga: 'yog', calistenia: 'cal', boxe: 'box', muaythai: 'mt' };
+const PREF = { pilates: 'pma', yoga: 'yog', calistenia: 'cal', boxe: 'box', muaythai: 'mt' };
 const fase = s => s <= 2 ? 1 : s <= 8 ? 2 : 3;
 const FASES = {
   1: 'Semanas 1 e 2: começo leve, 3 aulas de iniciante e 2 caminhadas',

@@ -20,25 +20,25 @@ Aparecem no app em cada categoria, na seção "Aulas completas (YouTube)". Já e
 
 ### Pilates
 
+Só aulas de corpo todo (full body) do canal Madeleine Abeid, escolhidas em 21/12/2026. Os dias de Pilates do plano não têm aquecimento nem alongamento separados.
+
 | id | Aula | Canal | Duração | Nível |
 |---|---|---|---|---|
-| `va-pil-aqu1` | [Aquecimento para treinar em casa](https://www.youtube.com/watch?v=Mblrfue0mT4) | Carol Borba | 5 min | Aquecimento |
-| `va-pil-alo1` | [Alongamento estático pós-treino](https://www.youtube.com/watch?v=KwcZhciUpK0) | Exercício em Casa | 9 min | Alongamento |
-| `va-pil-ini1` | [Pilates corpo todo para iniciantes](https://www.youtube.com/watch?v=NyP_waVgL1w) | Move With Nicole (em inglês) | 27 min | Iniciante |
-| `va-pil-ini2` | [Pilates para iniciantes 1](https://www.youtube.com/watch?v=TbYkJXqdUP0) | Move With Nicole (em inglês) | 30 min | Iniciante |
-| `va-pil-ini3` | [Pilates para iniciantes 2](https://www.youtube.com/watch?v=2mkR5LPhOC4) | Move With Nicole (em inglês) | 31 min | Iniciante |
-| `va-pil-ini4` | [Pilates para iniciantes 3](https://www.youtube.com/watch?v=cTsZweJPois) | Move With Nicole (em inglês) | 31 min | Iniciante |
-| `va-pil-ini5` | [Pilates leve para se sentir bem](https://www.youtube.com/watch?v=_y39T5jQfFM) | Move With Nicole (em inglês) | 26 min | Iniciante |
-| `va-pil-int1` | [Pilates intermediário 1](https://www.youtube.com/watch?v=1ltZQ9rJiFw) | Move With Nicole (em inglês) | 27 min | Intermediário |
-| `va-pil-int2` | [Pilates intermediário 2](https://www.youtube.com/watch?v=6Iuh2_kk1d8) | Move With Nicole (em inglês) | 27 min | Intermediário |
-| `va-pil-int3` | [Pilates intermediário 3](https://www.youtube.com/watch?v=-_6uhR46pvE) | Move With Nicole (em inglês) | 24 min | Intermediário |
-| `va-pil-int4` | [Pilates intermediário 4](https://www.youtube.com/watch?v=OJxXA4EwTf0) | Move With Nicole (em inglês) | 26 min | Intermediário |
-| `va-pil-int5` | [Pilates intermediário 5](https://www.youtube.com/watch?v=ezke0GlKeM4) | Move With Nicole (em inglês) | 22 min | Intermediário |
-| `va-pil-ava1` | [Pilates intermediário a avançado](https://www.youtube.com/watch?v=zdw1V-IBekc) | Move With Nicole (em inglês) | 31 min | Avançado |
-| `va-pil-ava2` | [Pilates avançado 2](https://www.youtube.com/watch?v=xNCj6JnQq4Q) | Move With Nicole (em inglês) | 26 min | Avançado |
-| `va-pil-ava3` | [Pilates avançado 3](https://www.youtube.com/watch?v=5lHVGnRt3tY) | Move With Nicole (em inglês) | 29 min | Avançado |
-| `va-pil-ava4` | [Pilates avançado 4](https://www.youtube.com/watch?v=E9zLvdffGfk) | Move With Nicole (em inglês) | 31 min | Avançado |
-| `va-pil-ava5` | [Pilates avançado 5](https://www.youtube.com/watch?v=SG8TNtj8UWE) | Move With Nicole (em inglês) | 20 min | Avançado |
+| `va-pma-ini1` | [Pilates corpo todo diário (10 min)](https://www.youtube.com/watch?v=MM39i6PCVzo) | Madeleine Abeid (em inglês) | 11 min | Iniciante |
+| `va-pma-ini2` | [Pilates corpo todo sem equipamento (15 min)](https://www.youtube.com/watch?v=4gDGTPc5hvk) | Madeleine Abeid (em inglês) | 14 min | Iniciante |
+| `va-pma-ini3` | [Pilates corpo todo: alongar e tonificar](https://www.youtube.com/watch?v=_ptemp00a3w) | Madeleine Abeid (em inglês) | 16 min | Iniciante |
+| `va-pma-ini4` | [Pilates corpo todo do dia a dia](https://www.youtube.com/watch?v=8qCusgXXO0w) | Madeleine Abeid (em inglês) | 16 min | Iniciante |
+| `va-pma-ini5` | [Pilates corpo todo: tonificar e fortalecer](https://www.youtube.com/watch?v=-CSltO87FgY) | Madeleine Abeid (em inglês) | 17 min | Iniciante |
+| `va-pma-int1` | [Pilates corpo todo: esculpir e alongar](https://www.youtube.com/watch?v=vapwYOBndTY) | Madeleine Abeid (em inglês) | 15 min | Intermediário |
+| `va-pma-int2` | [Pilates corpo todo em casa (15 min)](https://www.youtube.com/watch?v=DjqrPapge0s) | Madeleine Abeid (em inglês) | 15 min | Intermediário |
+| `va-pma-int3` | [Pilates corpo todo: tonificar, alongar e fortalecer](https://www.youtube.com/watch?v=yj6w9AXnQuU) | Madeleine Abeid (em inglês) | 17 min | Intermediário |
+| `va-pma-int4` | [Pilates corpo todo sem repetições (20 min)](https://www.youtube.com/watch?v=dRKWsuj_44o) | Madeleine Abeid (em inglês) | 18 min | Intermediário |
+| `va-pma-int5` | [Pilates corpo todo: plano de 1 mês, dia 1](https://www.youtube.com/watch?v=pFPP_f8TqHw) | Madeleine Abeid (em inglês) | 16 min | Intermediário |
+| `va-pma-ava1` | [Pilates corpo todo: definir e tonificar (20 min)](https://www.youtube.com/watch?v=Y9ouar2wzIc) | Madeleine Abeid (em inglês) | 20 min | Avançado |
+| `va-pma-ava2` | [Pilates corpo todo sem repetições (22 min)](https://www.youtube.com/watch?v=PyMwNMxTyFU) | Madeleine Abeid (em inglês) | 22 min | Avançado |
+| `va-pma-ava3` | [Pilates corpo todo: desafio de 2 semanas, dia 8](https://www.youtube.com/watch?v=4KdaTvrzdz4) | Madeleine Abeid (em inglês) | 24 min | Avançado |
+| `va-pma-ava4` | [Pilates HIIT corpo todo (30 min)](https://www.youtube.com/watch?v=DBWcmTttgvM) | Madeleine Abeid (em inglês) | 25 min | Avançado |
+| `va-pma-ava5` | [Pilates corpo todo: esculpir (30 min)](https://www.youtube.com/watch?v=l42RFgW8axU) | Madeleine Abeid (em inglês) | 28 min | Avançado |
 
 ### Yoga
 

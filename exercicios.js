@@ -1,7 +1,7 @@
 // Catálogo de treinos. "video" fica vazio até o link ser aprovado (YouTube ou arquivo .mp4).
 // A coluna "video" da aba Exercicios da planilha, quando preenchida, substitui o valor daqui.
 const CATEGORIAS = [
-  { id: 'pilates', nome: 'Pilates', cor: '#c46b8c', desc: 'Aulas de solo para força do centro e postura' },
+  { id: 'pilates', nome: 'Pilates', cor: '#c46b8c', desc: 'Aulas de corpo todo (full body) da Madeleine Abeid' },
   { id: 'yoga', nome: 'Yoga', cor: '#7a6bc4', desc: 'Posições básicas para flexibilidade e respiração' },
   { id: 'calistenia', nome: 'Calistenia em casa', cor: '#3b5bdb', desc: 'Peso do corpo, sem equipamento' },
   { id: 'boxe', nome: 'Boxe em casa', cor: '#c4552f', desc: 'Golpes e esquivas no ar (shadow boxing)' },
@@ -10,15 +10,6 @@ const CATEGORIAS = [
 
 // id, categoria, nome, segundos, kcal por minuto (estimativa), passos, video
 const EXERCICIOS = [
-  // Pilates
-  ['pil-respiracao', 'pilates', 'Respiração e ativação do centro', 45, 2, ['Deite de barriga para cima, joelhos dobrados.', 'Inspire pelo nariz expandindo as costelas.', 'Solte o ar pela boca puxando o umbigo para dentro.']],
-  ['pil-hundred', 'pilates', 'Hundred (cem batidas)', 45, 5, ['Deitada, tire a cabeça e os ombros do chão.', 'Pernas dobradas a 90° (ou estendidas, se conseguir).', 'Bata os braços esticados para cima e para baixo, 5 inspirando e 5 soltando o ar.']],
-  ['pil-rollup', 'pilates', 'Roll up (enrolar a coluna)', 45, 4, ['Deitada, braços acima da cabeça.', 'Suba enrolando a coluna vértebra por vértebra até alcançar os pés.', 'Desça devagar do mesmo jeito.']],
-  ['pil-ponte', 'pilates', 'Ponte de ombros', 45, 4, ['Deitada, joelhos dobrados, pés no chão.', 'Suba o quadril até formar uma linha dos ombros aos joelhos.', 'Desça devagar, apoiando a coluna aos poucos.']],
-  ['pil-circulo', 'pilates', 'Círculo com uma perna', 40, 3, ['Deitada, uma perna esticada para o teto.', 'Desenhe círculos pequenos, quadril parado.', 'Troque o sentido na metade do tempo e depois troque a perna.']],
-  ['pil-lateral', 'pilates', 'Elevação lateral de perna', 40, 3, ['Deite de lado, apoiando a cabeça no braço.', 'Suba e desça a perna de cima, esticada, sem girar o quadril.', 'Troque de lado na metade do tempo.']],
-  ['pil-natacao', 'pilates', 'Natação (swimming)', 30, 5, ['Deite de barriga para baixo, braços esticados à frente.', 'Tire braços e pernas do chão.', 'Alterne braço e perna opostos, como se nadasse.']],
-  ['pil-prancha', 'pilates', 'Prancha', 30, 5, ['Apoie antebraços e pontas dos pés (ou joelhos).', 'Corpo em linha reta, umbigo para dentro.', 'Respire sem prender o ar.']],
   // Yoga
   ['yog-montanha', 'yoga', 'Montanha (Tadasana)', 30, 2, ['Em pé, pés juntos ou na largura do quadril.', 'Braços ao lado do corpo, ombros relaxados.', 'Cresça pelo topo da cabeça e respire fundo.']],
   ['yog-gatovaca', 'yoga', 'Gato-vaca', 45, 3, ['Em quatro apoios.', 'Inspire afundando a coluna e olhando para frente (vaca).', 'Solte o ar arredondando as costas (gato).']],
@@ -58,10 +49,6 @@ const EXERCICIOS = [
 
 // Aulas em sequência (aula guiada): exercícios com descanso entre eles, repetidos em "voltas".
 const AULAS = [
-  { id: 'pil-ini', categoria: 'pilates', nome: 'Pilates iniciante', nivel: 'Iniciante', descanso: 15, voltas: 2,
-    itens: ['pil-respiracao', 'pil-hundred', 'pil-ponte', 'pil-circulo', 'pil-lateral', 'pil-prancha'] },
-  { id: 'pil-core', categoria: 'pilates', nome: 'Pilates para o abdômen', nivel: 'Intermediário', descanso: 10, voltas: 2,
-    itens: ['pil-hundred', 'pil-rollup', 'pil-circulo', 'pil-natacao', 'pil-prancha', 'pil-ponte'] },
   { id: 'yog-manha', categoria: 'yoga', nome: 'Yoga para acordar', nivel: 'Iniciante', descanso: 5, voltas: 2,
     itens: ['yog-montanha', 'yog-gatovaca', 'yog-cao', 'yog-guerreiro1', 'yog-guerreiro2', 'yog-arvore', 'yog-crianca'] },
   { id: 'yog-relax', categoria: 'yoga', nome: 'Yoga para relaxar', nivel: 'Iniciante', descanso: 5, voltas: 2,
@@ -86,23 +73,21 @@ AULAS.forEach(a => { a.sequencia = Array(a.voltas || 1).fill(a.itens).flat(); })
 // A coluna "video" da aba Exercicios, na linha com o mesmo id, pode trocar o vídeo de uma aula.
 // id, categoria, nome, canal, minutos, nível, kcal por minuto (estimativa), video
 const VIDEOAULAS = [
-  ['va-pil-aqu1', 'pilates', 'Aquecimento para treinar em casa', 'Carol Borba', 5, 'Aquecimento', 4, 'https://www.youtube.com/watch?v=Mblrfue0mT4'],
-  ['va-pil-alo1', 'pilates', 'Alongamento estático pós-treino', 'Exercício em Casa', 9, 'Alongamento', 2, 'https://www.youtube.com/watch?v=KwcZhciUpK0'],
-  ['va-pil-ini1', 'pilates', 'Pilates corpo todo para iniciantes', 'Move With Nicole (em inglês)', 27, 'Iniciante', 4, 'https://www.youtube.com/watch?v=NyP_waVgL1w'],
-  ['va-pil-ini2', 'pilates', 'Pilates para iniciantes 1', 'Move With Nicole (em inglês)', 30, 'Iniciante', 4, 'https://www.youtube.com/watch?v=TbYkJXqdUP0'],
-  ['va-pil-ini3', 'pilates', 'Pilates para iniciantes 2', 'Move With Nicole (em inglês)', 31, 'Iniciante', 4, 'https://www.youtube.com/watch?v=2mkR5LPhOC4'],
-  ['va-pil-ini4', 'pilates', 'Pilates para iniciantes 3', 'Move With Nicole (em inglês)', 31, 'Iniciante', 4, 'https://www.youtube.com/watch?v=cTsZweJPois'],
-  ['va-pil-ini5', 'pilates', 'Pilates leve para se sentir bem', 'Move With Nicole (em inglês)', 26, 'Iniciante', 4, 'https://www.youtube.com/watch?v=_y39T5jQfFM'],
-  ['va-pil-int1', 'pilates', 'Pilates intermediário 1', 'Move With Nicole (em inglês)', 27, 'Intermediário', 5, 'https://www.youtube.com/watch?v=1ltZQ9rJiFw'],
-  ['va-pil-int2', 'pilates', 'Pilates intermediário 2', 'Move With Nicole (em inglês)', 27, 'Intermediário', 5, 'https://www.youtube.com/watch?v=6Iuh2_kk1d8'],
-  ['va-pil-int3', 'pilates', 'Pilates intermediário 3', 'Move With Nicole (em inglês)', 24, 'Intermediário', 5, 'https://www.youtube.com/watch?v=-_6uhR46pvE'],
-  ['va-pil-int4', 'pilates', 'Pilates intermediário 4', 'Move With Nicole (em inglês)', 26, 'Intermediário', 5, 'https://www.youtube.com/watch?v=OJxXA4EwTf0'],
-  ['va-pil-int5', 'pilates', 'Pilates intermediário 5', 'Move With Nicole (em inglês)', 22, 'Intermediário', 5, 'https://www.youtube.com/watch?v=ezke0GlKeM4'],
-  ['va-pil-ava1', 'pilates', 'Pilates intermediário a avançado', 'Move With Nicole (em inglês)', 31, 'Avançado', 6, 'https://www.youtube.com/watch?v=zdw1V-IBekc'],
-  ['va-pil-ava2', 'pilates', 'Pilates avançado 2', 'Move With Nicole (em inglês)', 26, 'Avançado', 6, 'https://www.youtube.com/watch?v=xNCj6JnQq4Q'],
-  ['va-pil-ava3', 'pilates', 'Pilates avançado 3', 'Move With Nicole (em inglês)', 29, 'Avançado', 6, 'https://www.youtube.com/watch?v=5lHVGnRt3tY'],
-  ['va-pil-ava4', 'pilates', 'Pilates avançado 4', 'Move With Nicole (em inglês)', 31, 'Avançado', 6, 'https://www.youtube.com/watch?v=E9zLvdffGfk'],
-  ['va-pil-ava5', 'pilates', 'Pilates avançado 5', 'Move With Nicole (em inglês)', 20, 'Avançado', 6, 'https://www.youtube.com/watch?v=SG8TNtj8UWE'],
+  ['va-pma-ini1', 'pilates', 'Pilates corpo todo diário (10 min)', 'Madeleine Abeid (em inglês)', 11, 'Iniciante', 4, 'https://www.youtube.com/watch?v=MM39i6PCVzo'],
+  ['va-pma-ini2', 'pilates', 'Pilates corpo todo sem equipamento (15 min)', 'Madeleine Abeid (em inglês)', 14, 'Iniciante', 4, 'https://www.youtube.com/watch?v=4gDGTPc5hvk'],
+  ['va-pma-ini3', 'pilates', 'Pilates corpo todo: alongar e tonificar', 'Madeleine Abeid (em inglês)', 16, 'Iniciante', 4, 'https://www.youtube.com/watch?v=_ptemp00a3w'],
+  ['va-pma-ini4', 'pilates', 'Pilates corpo todo do dia a dia', 'Madeleine Abeid (em inglês)', 16, 'Iniciante', 4, 'https://www.youtube.com/watch?v=8qCusgXXO0w'],
+  ['va-pma-ini5', 'pilates', 'Pilates corpo todo: tonificar e fortalecer', 'Madeleine Abeid (em inglês)', 17, 'Iniciante', 4, 'https://www.youtube.com/watch?v=-CSltO87FgY'],
+  ['va-pma-int1', 'pilates', 'Pilates corpo todo: esculpir e alongar', 'Madeleine Abeid (em inglês)', 15, 'Intermediário', 5, 'https://www.youtube.com/watch?v=vapwYOBndTY'],
+  ['va-pma-int2', 'pilates', 'Pilates corpo todo em casa (15 min)', 'Madeleine Abeid (em inglês)', 15, 'Intermediário', 5, 'https://www.youtube.com/watch?v=DjqrPapge0s'],
+  ['va-pma-int3', 'pilates', 'Pilates corpo todo: tonificar, alongar e fortalecer', 'Madeleine Abeid (em inglês)', 17, 'Intermediário', 5, 'https://www.youtube.com/watch?v=yj6w9AXnQuU'],
+  ['va-pma-int4', 'pilates', 'Pilates corpo todo sem repetições (20 min)', 'Madeleine Abeid (em inglês)', 18, 'Intermediário', 5, 'https://www.youtube.com/watch?v=dRKWsuj_44o'],
+  ['va-pma-int5', 'pilates', 'Pilates corpo todo: plano de 1 mês, dia 1', 'Madeleine Abeid (em inglês)', 16, 'Intermediário', 5, 'https://www.youtube.com/watch?v=pFPP_f8TqHw'],
+  ['va-pma-ava1', 'pilates', 'Pilates corpo todo: definir e tonificar (20 min)', 'Madeleine Abeid (em inglês)', 20, 'Avançado', 6, 'https://www.youtube.com/watch?v=Y9ouar2wzIc'],
+  ['va-pma-ava2', 'pilates', 'Pilates corpo todo sem repetições (22 min)', 'Madeleine Abeid (em inglês)', 22, 'Avançado', 6, 'https://www.youtube.com/watch?v=PyMwNMxTyFU'],
+  ['va-pma-ava3', 'pilates', 'Pilates corpo todo: desafio de 2 semanas, dia 8', 'Madeleine Abeid (em inglês)', 24, 'Avançado', 6, 'https://www.youtube.com/watch?v=4KdaTvrzdz4'],
+  ['va-pma-ava4', 'pilates', 'Pilates HIIT corpo todo (30 min)', 'Madeleine Abeid (em inglês)', 25, 'Avançado', 6, 'https://www.youtube.com/watch?v=DBWcmTttgvM'],
+  ['va-pma-ava5', 'pilates', 'Pilates corpo todo: esculpir (30 min)', 'Madeleine Abeid (em inglês)', 28, 'Avançado', 6, 'https://www.youtube.com/watch?v=l42RFgW8axU'],
   ['va-yog-aqu1', 'yoga', 'Rotina matinal: alongamento e mobilidade', 'Renato Batista', 11, 'Aquecimento', 3, 'https://www.youtube.com/watch?v=CS0UOeyLKNA'],
   ['va-yog-alo1', 'yoga', 'Alongamento completo em 10 minutos', 'Exercício em Casa', 9, 'Alongamento', 2, 'https://www.youtube.com/watch?v=cvhQkEjB--o'],
   ['va-yog-ini1', 'yoga', 'Yoga para quem nunca praticou', 'Pri Leite Yoga', 13, 'Iniciante', 3, 'https://www.youtube.com/watch?v=OuCvUDVoX3M'],

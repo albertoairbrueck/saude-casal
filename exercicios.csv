@@ -1,12 +1,4 @@
 id,nome,categoria,segundos,kcal_min,video
-pil-respiracao,"Respiração e ativação do centro",pilates,45,2,
-pil-hundred,"Hundred (cem batidas)",pilates,45,5,
-pil-rollup,"Roll up (enrolar a coluna)",pilates,45,4,
-pil-ponte,"Ponte de ombros",pilates,45,4,
-pil-circulo,"Círculo com uma perna",pilates,40,3,
-pil-lateral,"Elevação lateral de perna",pilates,40,3,
-pil-natacao,"Natação (swimming)",pilates,30,5,
-pil-prancha,"Prancha",pilates,30,5,
 yog-montanha,"Montanha (Tadasana)",yoga,30,2,
 yog-gatovaca,"Gato-vaca",yoga,45,3,
 yog-cao,"Cachorro olhando para baixo",yoga,40,3,
@@ -38,23 +30,21 @@ mt-joelhada,"Joelhada",muaythai,40,9,
 mt-cotovelada,"Cotovelada",muaythai,40,7,
 mt-combo,"Combinação jab-direto-chute",muaythai,60,10,
 mt-shadow,"Shadow livre de Muay Thai",muaythai,60,10,
-va-pil-aqu1,"Aquecimento para treinar em casa",pilates,291,4,https://www.youtube.com/watch?v=Mblrfue0mT4
-va-pil-alo1,"Alongamento estático pós-treino",pilates,531,2,https://www.youtube.com/watch?v=KwcZhciUpK0
-va-pil-ini1,"Pilates corpo todo para iniciantes",pilates,1600,4,https://www.youtube.com/watch?v=NyP_waVgL1w
-va-pil-ini2,"Pilates para iniciantes 1",pilates,1816,4,https://www.youtube.com/watch?v=TbYkJXqdUP0
-va-pil-ini3,"Pilates para iniciantes 2",pilates,1860,4,https://www.youtube.com/watch?v=2mkR5LPhOC4
-va-pil-ini4,"Pilates para iniciantes 3",pilates,1860,4,https://www.youtube.com/watch?v=cTsZweJPois
-va-pil-ini5,"Pilates leve para se sentir bem",pilates,1560,4,https://www.youtube.com/watch?v=_y39T5jQfFM
-va-pil-int1,"Pilates intermediário 1",pilates,1620,5,https://www.youtube.com/watch?v=1ltZQ9rJiFw
-va-pil-int2,"Pilates intermediário 2",pilates,1620,5,https://www.youtube.com/watch?v=6Iuh2_kk1d8
-va-pil-int3,"Pilates intermediário 3",pilates,1440,5,https://www.youtube.com/watch?v=-_6uhR46pvE
-va-pil-int4,"Pilates intermediário 4",pilates,1560,5,https://www.youtube.com/watch?v=OJxXA4EwTf0
-va-pil-int5,"Pilates intermediário 5",pilates,1299,5,https://www.youtube.com/watch?v=ezke0GlKeM4
-va-pil-ava1,"Pilates intermediário a avançado",pilates,1877,6,https://www.youtube.com/watch?v=zdw1V-IBekc
-va-pil-ava2,"Pilates avançado 2",pilates,1560,6,https://www.youtube.com/watch?v=xNCj6JnQq4Q
-va-pil-ava3,"Pilates avançado 3",pilates,1740,6,https://www.youtube.com/watch?v=5lHVGnRt3tY
-va-pil-ava4,"Pilates avançado 4",pilates,1868,6,https://www.youtube.com/watch?v=E9zLvdffGfk
-va-pil-ava5,"Pilates avançado 5",pilates,1224,6,https://www.youtube.com/watch?v=SG8TNtj8UWE
+va-pma-ini1,"Pilates corpo todo diário (10 min)",pilates,660,4,https://www.youtube.com/watch?v=MM39i6PCVzo
+va-pma-ini2,"Pilates corpo todo sem equipamento (15 min)",pilates,840,4,https://www.youtube.com/watch?v=4gDGTPc5hvk
+va-pma-ini3,"Pilates corpo todo: alongar e tonificar",pilates,960,4,https://www.youtube.com/watch?v=_ptemp00a3w
+va-pma-ini4,"Pilates corpo todo do dia a dia",pilates,960,4,https://www.youtube.com/watch?v=8qCusgXXO0w
+va-pma-ini5,"Pilates corpo todo: tonificar e fortalecer",pilates,1020,4,https://www.youtube.com/watch?v=-CSltO87FgY
+va-pma-int1,"Pilates corpo todo: esculpir e alongar",pilates,900,5,https://www.youtube.com/watch?v=vapwYOBndTY
+va-pma-int2,"Pilates corpo todo em casa (15 min)",pilates,900,5,https://www.youtube.com/watch?v=DjqrPapge0s
+va-pma-int3,"Pilates corpo todo: tonificar, alongar e fortalecer",pilates,1020,5,https://www.youtube.com/watch?v=yj6w9AXnQuU
+va-pma-int4,"Pilates corpo todo sem repetições (20 min)",pilates,1080,5,https://www.youtube.com/watch?v=dRKWsuj_44o
+va-pma-int5,"Pilates corpo todo: plano de 1 mês, dia 1",pilates,960,5,https://www.youtube.com/watch?v=pFPP_f8TqHw
+va-pma-ava1,"Pilates corpo todo: definir e tonificar (20 min)",pilates,1200,6,https://www.youtube.com/watch?v=Y9ouar2wzIc
+va-pma-ava2,"Pilates corpo todo sem repetições (22 min)",pilates,1320,6,https://www.youtube.com/watch?v=PyMwNMxTyFU
+va-pma-ava3,"Pilates corpo todo: desafio de 2 semanas, dia 8",pilates,1440,6,https://www.youtube.com/watch?v=4KdaTvrzdz4
+va-pma-ava4,"Pilates HIIT corpo todo (30 min)",pilates,1500,6,https://www.youtube.com/watch?v=DBWcmTttgvM
+va-pma-ava5,"Pilates corpo todo: esculpir (30 min)",pilates,1680,6,https://www.youtube.com/watch?v=l42RFgW8axU
 va-yog-aqu1,"Rotina matinal: alongamento e mobilidade",yoga,648,3,https://www.youtube.com/watch?v=CS0UOeyLKNA
 va-yog-alo1,"Alongamento completo em 10 minutos",yoga,527,2,https://www.youtube.com/watch?v=cvhQkEjB--o
 va-yog-ini1,"Yoga para quem nunca praticou",yoga,771,3,https://www.youtube.com/watch?v=OuCvUDVoX3M

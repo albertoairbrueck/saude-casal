@@ -91,10 +91,10 @@ function telaCategoria(id) {
       <a class="card aula" href="#/video/${v.id}" style="--cor:${c.cor}"><b>▶ ${niveis.length > 1 ? '' : `Dia ${i + 1}: `}${esc(v.nome)}</b>
       <small>${esc(v.nivel)} · ${v.minutos} min · ${kcalTxt(ESTADO.peso && kcalVideo(v, ESTADO.peso))} · ${esc(v.canal)}</small></a>`).join('')}` : '';
     }).join('')}
-    <h2>Aulas guiadas</h2>${aulas.map(a => `
+    ${aulas.length ? '<h2>Aulas guiadas</h2>' : ''}${aulas.map(a => `
       <a class="card aula" href="#/aula/${a.id}" style="--cor:${c.cor}"><b>${esc(a.nome)}</b>
       <small>${a.nivel} · ${Math.round(duracaoAula(a) / 60)} min · ${kcalTxt(kcalAula(a))} · ${a.itens.length} exercícios × ${a.voltas} voltas</small></a>`).join('')}
-    <h2>Exercícios</h2>${EXERCICIOS.filter(e => e.categoria === id).map(e => `
+    ${EXERCICIOS.some(e => e.categoria === id) ? '<h2>Exercícios</h2>' : ''}${EXERCICIOS.filter(e => e.categoria === id).map(e => `
       <a class="card linha-ex" href="#/ex/${e.id}"><span>${esc(e.nome)}</span><small>${e.segundos}s ${e.video ? '▶' : ''}</small></a>`).join('')}`;
 }
 
