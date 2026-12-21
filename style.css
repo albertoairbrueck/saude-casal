@@ -48,6 +48,7 @@ ol,ul{padding-left:20px;margin:8px 0}
 li{margin:4px 0}
 .video{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin:12px 0}
 .video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video.anim{background:#f5eee6}
 .video.vazio{background:linear-gradient(135deg,var(--cor),var(--texto));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .video.vazio span{font-size:40px;opacity:.8}
 .topo{display:flex;justify-content:space-between;align-items:center}

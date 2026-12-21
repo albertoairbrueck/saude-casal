@@ -23,6 +23,8 @@ function video(e) {
   const yt = e.video && youtubeId(e.video);
   if (yt) return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&playsinline=1"
     title="${esc(e.nome)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  // animações próprias do app (pasta videos/): tocam sozinhas, em loop e sem som; um toque dá play se o aparelho bloquear
+  if (/^videos\//.test(e.video)) return `<div class="video anim"><video src="${esc(e.video)}" autoplay playsinline loop muted preload="auto" onclick="this.play()"></video></div>`;
   if (e.video) return `<div class="video"><video src="${esc(e.video)}" controls playsinline loop muted preload="metadata"></video></div>`;
   return `<div class="video vazio" style="--cor:${cat(e.categoria).cor}"><span>▶</span><small>Vídeo em breve</small></div>`;
 }
