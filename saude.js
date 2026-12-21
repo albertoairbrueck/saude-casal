@@ -122,7 +122,8 @@ const FASES = {
 // Uma sessão = aquecimento + aula do tema + alongamento. Troca a aula a cada semana (Dia 1 a 5).
 function sessao(categoria, nivel, semana) {
   const n = ((semana - 1) % 5) + 1, p = PREF[categoria];
-  return [`va-${p}-aqu1`, `va-${p}-${nivel === 'Iniciante' ? 'ini' : 'int'}${n}`, `va-${p}-alo1`].map(va).filter(Boolean);
+  const itens = [`va-${p}-aqu1`, `va-${p}-${nivel === 'Iniciante' ? 'ini' : 'int'}${n}`].map(va).filter(Boolean);
+  return categoria === 'pilates' ? itens : [...itens, ALONGAMENTO_POS]; // as aulas de Pilates já terminam alongando
 }
 function planoSemana(semana) {
   const f = fase(semana), nivel = f === 3 ? 'Intermediário' : 'Iniciante';

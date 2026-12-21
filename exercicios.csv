@@ -30,6 +30,14 @@ mt-joelhada,"Joelhada",muaythai,40,9,
 mt-cotovelada,"Cotovelada",muaythai,40,7,
 mt-combo,"Combinação jab-direto-chute",muaythai,60,10,
 mt-shadow,"Shadow livre de Muay Thai",muaythai,60,10,
+alo-pescoco,"Pescoço para os lados",alongamento,40,2,
+alo-ombro,"Ombro com braço cruzado",alongamento,40,2,
+alo-triceps,"Tríceps atrás da cabeça",alongamento,40,2,
+alo-lateral,"Inclinação lateral do tronco",alongamento,40,2,
+alo-quadriceps,"Quadríceps em pé",alongamento,40,2,
+alo-posterior,"Posterior da coxa sentado",alongamento,40,2,
+alo-panturrilha,"Panturrilha em afundo",alongamento,40,2,
+alo-joelho,"Joelho ao peito deitado",alongamento,40,2,
 va-pma-ini1,"Pilates corpo todo diário (10 min)",pilates,660,4,https://www.youtube.com/watch?v=MM39i6PCVzo
 va-pma-ini2,"Pilates corpo todo sem equipamento (15 min)",pilates,840,4,https://www.youtube.com/watch?v=4gDGTPc5hvk
 va-pma-ini3,"Pilates corpo todo: alongar e tonificar",pilates,960,4,https://www.youtube.com/watch?v=_ptemp00a3w
@@ -46,7 +54,6 @@ va-pma-ava3,"Pilates corpo todo: desafio de 2 semanas, dia 8",pilates,1440,6,htt
 va-pma-ava4,"Pilates HIIT corpo todo (30 min)",pilates,1500,6,https://www.youtube.com/watch?v=DBWcmTttgvM
 va-pma-ava5,"Pilates corpo todo: esculpir (30 min)",pilates,1680,6,https://www.youtube.com/watch?v=l42RFgW8axU
 va-yog-aqu1,"Rotina matinal: alongamento e mobilidade",yoga,648,3,https://www.youtube.com/watch?v=CS0UOeyLKNA
-va-yog-alo1,"Alongamento completo em 10 minutos",yoga,527,2,https://www.youtube.com/watch?v=cvhQkEjB--o
 va-yog-ini1,"Yoga para quem nunca praticou",yoga,771,3,https://www.youtube.com/watch?v=OuCvUDVoX3M
 va-yog-ini2,"Yoga para quem nunca praticou 2: posturas em pé",yoga,909,3,https://www.youtube.com/watch?v=cClJ0waA8e0
 va-yog-ini3,"Yoga simples e fácil para todos",yoga,883,3,https://www.youtube.com/watch?v=zm1fivI4QFE
@@ -63,7 +70,6 @@ va-yog-ava3,"Yoga para sair da zona de conforto",yoga,1500,5,https://www.youtube
 va-yog-ava4,"Power Yoga detox",yoga,1860,5,https://www.youtube.com/watch?v=q8eY0S0Hvbs
 va-yog-ava5,"Yoga de força e equilíbrio",yoga,1920,5,https://www.youtube.com/watch?v=d3yRp4wJMz4
 va-cal-aqu1,"Aquecimento das articulações antes do treino",calistenia,518,4,https://www.youtube.com/watch?v=3JEdmtr30nw
-va-cal-alo1,"Alongamento estático pós-treino",calistenia,531,2,https://www.youtube.com/watch?v=KwcZhciUpK0
 va-cal-ini1,"Calistenia para iniciantes, faça junto",calistenia,842,6,https://www.youtube.com/watch?v=KSIvwKlOL00
 va-cal-ini2,"Corpo todo para iniciantes",calistenia,960,6,https://www.youtube.com/watch?v=MWhzpaFI_Rw
 va-cal-ini3,"Iniciantes sem equipamento (19 min)",calistenia,1140,6,https://www.youtube.com/watch?v=6_R1HrzHtNg
@@ -80,7 +86,6 @@ va-cal-ava3,"Avançado: peito, tríceps e ombros",calistenia,1680,8,https://www.
 va-cal-ava4,"Avançado: tríceps, ombros e peito",calistenia,1778,8,https://www.youtube.com/watch?v=VMJDpPNSqOc
 va-cal-ava5,"Treino avançado para pernas",calistenia,1800,8,https://www.youtube.com/watch?v=MHCmz1AIies
 va-box-aqu1,"Aquecimento para fazer antes de todo treino",boxe,537,4,https://www.youtube.com/watch?v=UQdxRb1nflY
-va-box-alo1,"Alongamento completo em 10 minutos",boxe,527,2,https://www.youtube.com/watch?v=cvhQkEjB--o
 va-box-ini1,"Boxe para iniciantes em casa",boxe,1320,8,https://www.youtube.com/watch?v=Gwv8PkU5spc
 va-box-ini2,"Treino de boxe em casa para iniciantes",boxe,1432,8,https://www.youtube.com/watch?v=KihTzQXkoWw
 va-box-ini3,"Aula de sombra direcionada",boxe,694,8,https://www.youtube.com/watch?v=uLJ6uVdZzlo
@@ -97,7 +102,6 @@ va-box-ava3,"Sessão intensa de shadow boxing",boxe,1500,10,https://www.youtube.
 va-box-ava4,"Shadow boxing e condicionamento",boxe,1740,10,https://www.youtube.com/watch?v=PGahzFwL5c0
 va-box-ava5,"Shadow boxing corpo todo com pernas",boxe,1740,10,https://www.youtube.com/watch?v=rZ-axTJLgfQ
 va-mt-aqu1,"Aquecimento de Muay Thai com sombra",muaythai,356,4,https://www.youtube.com/watch?v=DsziF16R5Rw
-va-mt-alo1,"Alongamento estático pós-treino",muaythai,531,2,https://www.youtube.com/watch?v=KwcZhciUpK0
 va-mt-ini1,"Muay Thai, treino completo: aula 1",muaythai,1627,8,https://www.youtube.com/watch?v=ir7RI5L8LLc
 va-mt-ini2,"Muay Thai, treino completo: aula 2",muaythai,1537,8,https://www.youtube.com/watch?v=O29vg6PGycY
 va-mt-ini3,"Muay Thai em casa sem equipamento",muaythai,1200,8,https://www.youtube.com/watch?v=KePYxWykBRU

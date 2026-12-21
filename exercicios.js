@@ -5,7 +5,8 @@ const CATEGORIAS = [
   { id: 'yoga', nome: 'Yoga', cor: '#7a6bc4', desc: 'Posições básicas para flexibilidade e respiração' },
   { id: 'calistenia', nome: 'Calistenia em casa', cor: '#3b5bdb', desc: 'Peso do corpo, sem equipamento' },
   { id: 'boxe', nome: 'Boxe em casa', cor: '#c4552f', desc: 'Golpes e esquivas no ar (shadow boxing)' },
-  { id: 'muaythai', nome: 'Muay Thai em casa', cor: '#b08a1e', desc: 'Chutes, joelhadas e cotoveladas no ar' }
+  { id: 'muaythai', nome: 'Muay Thai em casa', cor: '#b08a1e', desc: 'Chutes, joelhadas e cotoveladas no ar' },
+  { id: 'alongamento', nome: 'Alongamento', cor: '#7b5b43', desc: 'Alongamento guiado para o fim do treino, com vídeo de cada movimento' }
 ];
 
 // id, categoria, nome, segundos, kcal por minuto (estimativa), passos, video
@@ -44,8 +45,17 @@ const EXERCICIOS = [
   ['mt-joelhada', 'muaythai', 'Joelhada', 40, 9, ['Mãos à frente, como se segurasse a nuca do adversário.', 'Leve o joelho para frente e para cima, empurrando o quadril.', 'Alterne as pernas.']],
   ['mt-cotovelada', 'muaythai', 'Cotovelada', 40, 7, ['Braço dobrado, mão perto do ombro.', 'Gire o tronco levando o cotovelo na horizontal.', 'Alterne os lados.']],
   ['mt-combo', 'muaythai', 'Combinação jab-direto-chute', 60, 10, ['Jab, direto e chute circular com a perna de trás.', 'Volte à guarda.', 'Repita trocando o lado do chute na metade.']],
-  ['mt-shadow', 'muaythai', 'Shadow livre de Muay Thai', 60, 10, ['Mova-se na base.', 'Misture socos, chutes, joelhadas e cotoveladas.', 'Ritmo constante, sem prender a respiração.']]
-].map(([id, categoria, nome, segundos, kcal_min, passos]) => ({ id, categoria, nome, segundos, kcal_min, passos, video: '' }));
+  ['mt-shadow', 'muaythai', 'Shadow livre de Muay Thai', 60, 10, ['Mova-se na base.', 'Misture socos, chutes, joelhadas e cotoveladas.', 'Ritmo constante, sem prender a respiração.']],
+  // Alongamento (vídeos próprios em videos/, animação em loop de cada movimento)
+  ['alo-pescoco', 'alongamento', 'Pescoço para os lados', 40, 2, ['Em pé, ombros relaxados.', 'Incline a cabeça levando a orelha em direção ao ombro.', 'Segure, volte ao centro e faça para o outro lado.'], 'videos/alo-pescoco.mp4'],
+  ['alo-ombro', 'alongamento', 'Ombro com braço cruzado', 40, 2, ['Leve um braço esticado na frente do peito.', 'Com a outra mão, puxe o braço perto do cotovelo.', 'Ombros baixos. Troque de lado na metade.'], 'videos/alo-ombro.mp4'],
+  ['alo-triceps', 'alongamento', 'Tríceps atrás da cabeça', 40, 2, ['Levante um braço e dobre o cotovelo, com a mão atrás da cabeça.', 'Com a outra mão, puxe o cotovelo de leve.', 'Troque de lado na metade.'], 'videos/alo-triceps.mp4'],
+  ['alo-lateral', 'alongamento', 'Inclinação lateral do tronco', 40, 2, ['Pés na largura do quadril.', 'Leve um braço por cima da cabeça e incline o tronco para o lado.', 'Volte ao centro e faça para o outro lado.'], 'videos/alo-lateral.mp4'],
+  ['alo-quadriceps', 'alongamento', 'Quadríceps em pé', 40, 2, ['Em pé, dobre um joelho levando o calcanhar ao glúteo.', 'Segure o tornozelo, com os joelhos juntos.', 'Use o outro braço ou uma parede para se equilibrar. Troque de perna na metade.'], 'videos/alo-quadriceps.mp4'],
+  ['alo-posterior', 'alongamento', 'Posterior da coxa sentado', 40, 2, ['Sente com as pernas esticadas à frente.', 'Incline o tronco à frente a partir do quadril, com as costas retas.', 'Leve as mãos em direção aos pés, sem forçar.'], 'videos/alo-posterior.mp4'],
+  ['alo-panturrilha', 'alongamento', 'Panturrilha em afundo', 40, 2, ['Dê um passo à frente e dobre o joelho da frente.', 'Perna de trás esticada, com o calcanhar no chão.', 'Mãos no joelho da frente. Troque de perna na metade.'], 'videos/alo-panturrilha.mp4'],
+  ['alo-joelho', 'alongamento', 'Joelho ao peito deitado', 40, 2, ['Deite de costas com as pernas esticadas.', 'Abrace um joelho e puxe em direção ao peito.', 'Respire fundo. Troque de perna na metade.'], 'videos/alo-joelho.mp4']
+].map(([id, categoria, nome, segundos, kcal_min, passos, video]) => ({ id, categoria, nome, segundos, kcal_min, passos, video: video || '' }));
 
 // Aulas em sequência (aula guiada): exercícios com descanso entre eles, repetidos em "voltas".
 const AULAS = [
@@ -64,12 +74,21 @@ const AULAS = [
   { id: 'mt-ini', categoria: 'muaythai', nome: 'Primeiros golpes de Muay Thai', nivel: 'Iniciante', descanso: 20, voltas: 2,
     itens: ['mt-guarda', 'mt-teep', 'mt-circular', 'mt-joelhada', 'mt-cotovelada'] },
   { id: 'mt-cardio', categoria: 'muaythai', nome: 'Muay Thai cardio', nivel: 'Intermediário', descanso: 15, voltas: 2,
-    itens: ['mt-guarda', 'mt-combo', 'mt-joelhada', 'mt-shadow', 'mt-combo', 'mt-shadow'] }
+    itens: ['mt-guarda', 'mt-combo', 'mt-joelhada', 'mt-shadow', 'mt-combo', 'mt-shadow'] },
+  { id: 'alo-pos', categoria: 'alongamento', nome: 'Alongamento pós-treino', nivel: 'Alongamento', descanso: 5, voltas: 1,
+    itens: ['alo-pescoco', 'alo-ombro', 'alo-triceps', 'alo-lateral', 'alo-quadriceps', 'alo-posterior', 'alo-panturrilha', 'alo-joelho'] }
 ];
 AULAS.forEach(a => { a.sequencia = Array(a.voltas || 1).fill(a.itens).flat(); });
 
+// O alongamento do fim de cada aula do plano é a aula guiada acima (vídeos próprios), no lugar dos vídeos do YouTube.
+const ALONGAMENTO_POS = (() => {
+  const a = AULAS.find(x => x.id === 'alo-pos');
+  const seg = a.sequencia.reduce((t, i) => t + EXERCICIOS.find(e => e.id === i).segundos, 0) + a.descanso * (a.sequencia.length - 1);
+  return { id: a.id, categoria: a.categoria, nome: a.nome, canal: 'Better Every Day', minutos: Math.round(seg / 60), nivel: 'Alongamento', kcal_min: 2, video: '', aulaGuiada: true };
+})();
+
 // Aulas completas do YouTube para fazer junto (em casa, sem equipamento), até ~30 min, aprovadas em 16/12/2026.
-// Cada tema tem 5 aulas por nível (uma por dia, 5 dias por semana), mais uma de aquecimento e uma de alongamento final.
+// Cada tema tem 5 aulas por nível (uma por dia, 5 dias por semana), mais uma de aquecimento. O alongamento final é a aula guiada 'alo-pos'.
 // A coluna "video" da aba Exercicios, na linha com o mesmo id, pode trocar o vídeo de uma aula.
 // id, categoria, nome, canal, minutos, nível, kcal por minuto (estimativa), video
 const VIDEOAULAS = [
@@ -89,7 +108,6 @@ const VIDEOAULAS = [
   ['va-pma-ava4', 'pilates', 'Pilates HIIT corpo todo (30 min)', 'Madeleine Abeid (em inglês)', 25, 'Avançado', 6, 'https://www.youtube.com/watch?v=DBWcmTttgvM'],
   ['va-pma-ava5', 'pilates', 'Pilates corpo todo: esculpir (30 min)', 'Madeleine Abeid (em inglês)', 28, 'Avançado', 6, 'https://www.youtube.com/watch?v=l42RFgW8axU'],
   ['va-yog-aqu1', 'yoga', 'Rotina matinal: alongamento e mobilidade', 'Renato Batista', 11, 'Aquecimento', 3, 'https://www.youtube.com/watch?v=CS0UOeyLKNA'],
-  ['va-yog-alo1', 'yoga', 'Alongamento completo em 10 minutos', 'Exercício em Casa', 9, 'Alongamento', 2, 'https://www.youtube.com/watch?v=cvhQkEjB--o'],
   ['va-yog-ini1', 'yoga', 'Yoga para quem nunca praticou', 'Pri Leite Yoga', 13, 'Iniciante', 3, 'https://www.youtube.com/watch?v=OuCvUDVoX3M'],
   ['va-yog-ini2', 'yoga', 'Yoga para quem nunca praticou 2: posturas em pé', 'Pri Leite Yoga', 15, 'Iniciante', 3, 'https://www.youtube.com/watch?v=cClJ0waA8e0'],
   ['va-yog-ini3', 'yoga', 'Yoga simples e fácil para todos', 'Pri Leite Yoga', 15, 'Iniciante', 3, 'https://www.youtube.com/watch?v=zm1fivI4QFE'],
@@ -106,7 +124,6 @@ const VIDEOAULAS = [
   ['va-yog-ava4', 'yoga', 'Power Yoga detox', 'Pri Leite Yoga', 31, 'Avançado', 5, 'https://www.youtube.com/watch?v=q8eY0S0Hvbs'],
   ['va-yog-ava5', 'yoga', 'Yoga de força e equilíbrio', 'Pri Leite Yoga', 32, 'Avançado', 5, 'https://www.youtube.com/watch?v=d3yRp4wJMz4'],
   ['va-cal-aqu1', 'calistenia', 'Aquecimento das articulações antes do treino', 'Dr. Rodrigo Lopes', 9, 'Aquecimento', 4, 'https://www.youtube.com/watch?v=3JEdmtr30nw'],
-  ['va-cal-alo1', 'calistenia', 'Alongamento estático pós-treino', 'Exercício em Casa', 9, 'Alongamento', 2, 'https://www.youtube.com/watch?v=KwcZhciUpK0'],
   ['va-cal-ini1', 'calistenia', 'Calistenia para iniciantes, faça junto', 'LH Calistenia & Fitness', 14, 'Iniciante', 6, 'https://www.youtube.com/watch?v=KSIvwKlOL00'],
   ['va-cal-ini2', 'calistenia', 'Corpo todo para iniciantes', 'LH Calistenia & Fitness', 16, 'Iniciante', 6, 'https://www.youtube.com/watch?v=MWhzpaFI_Rw'],
   ['va-cal-ini3', 'calistenia', 'Iniciantes sem equipamento (19 min)', 'LH Calistenia & Fitness', 19, 'Iniciante', 6, 'https://www.youtube.com/watch?v=6_R1HrzHtNg'],
@@ -123,7 +140,6 @@ const VIDEOAULAS = [
   ['va-cal-ava4', 'calistenia', 'Avançado: tríceps, ombros e peito', 'LH Calistenia & Fitness', 30, 'Avançado', 8, 'https://www.youtube.com/watch?v=VMJDpPNSqOc'],
   ['va-cal-ava5', 'calistenia', 'Treino avançado para pernas', 'LH Calistenia & Fitness', 30, 'Avançado', 8, 'https://www.youtube.com/watch?v=MHCmz1AIies'],
   ['va-box-aqu1', 'boxe', 'Aquecimento para fazer antes de todo treino', 'Carol Borba', 9, 'Aquecimento', 4, 'https://www.youtube.com/watch?v=UQdxRb1nflY'],
-  ['va-box-alo1', 'boxe', 'Alongamento completo em 10 minutos', 'Exercício em Casa', 9, 'Alongamento', 2, 'https://www.youtube.com/watch?v=cvhQkEjB--o'],
   ['va-box-ini1', 'boxe', 'Boxe para iniciantes em casa', 'Esquiva Falando', 22, 'Iniciante', 8, 'https://www.youtube.com/watch?v=Gwv8PkU5spc'],
   ['va-box-ini2', 'boxe', 'Treino de boxe em casa para iniciantes', 'Esquiva Falando', 24, 'Iniciante', 8, 'https://www.youtube.com/watch?v=KihTzQXkoWw'],
   ['va-box-ini3', 'boxe', 'Aula de sombra direcionada', 'Esquiva Falando', 12, 'Iniciante', 8, 'https://www.youtube.com/watch?v=uLJ6uVdZzlo'],
@@ -140,7 +156,6 @@ const VIDEOAULAS = [
   ['va-box-ava4', 'boxe', 'Shadow boxing e condicionamento', 'NateBowerFitness (em inglês)', 29, 'Avançado', 10, 'https://www.youtube.com/watch?v=PGahzFwL5c0'],
   ['va-box-ava5', 'boxe', 'Shadow boxing corpo todo com pernas', 'NateBowerFitness (em inglês)', 29, 'Avançado', 10, 'https://www.youtube.com/watch?v=rZ-axTJLgfQ'],
   ['va-mt-aqu1', 'muaythai', 'Aquecimento de Muay Thai com sombra', 'Sean Fagan (em inglês)', 6, 'Aquecimento', 4, 'https://www.youtube.com/watch?v=DsziF16R5Rw'],
-  ['va-mt-alo1', 'muaythai', 'Alongamento estático pós-treino', 'Exercício em Casa', 9, 'Alongamento', 2, 'https://www.youtube.com/watch?v=KwcZhciUpK0'],
   ['va-mt-ini1', 'muaythai', 'Muay Thai, treino completo: aula 1', 'Cerrado MMA TV', 27, 'Iniciante', 8, 'https://www.youtube.com/watch?v=ir7RI5L8LLc'],
   ['va-mt-ini2', 'muaythai', 'Muay Thai, treino completo: aula 2', 'Cerrado MMA TV', 26, 'Iniciante', 8, 'https://www.youtube.com/watch?v=O29vg6PGycY'],
   ['va-mt-ini3', 'muaythai', 'Muay Thai em casa sem equipamento', 'Klauzen Esportes e Pedro Nicolau', 20, 'Iniciante', 8, 'https://www.youtube.com/watch?v=KePYxWykBRU'],

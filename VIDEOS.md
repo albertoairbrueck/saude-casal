@@ -13,9 +13,13 @@ Também serve o link direto de um arquivo de vídeo (.mp4), por exemplo um víde
 
 Dica: na busca, prefira vídeos com o filtro "Menos de 4 minutos".
 
+## Alongamento com vídeos próprios (21/12/2026)
+
+O alongamento do fim das aulas não usa mais vídeos do YouTube. É a aula guiada **Alongamento pós-treino** (`alo-pos`, categoria Alongamento): 8 alongamentos de 40 segundos, cada um com uma animação curta em loop, sem som, que fica na pasta `videos/` do app (`alo-pescoco.mp4`, `alo-ombro.mp4`, `alo-triceps.mp4`, `alo-lateral.mp4`, `alo-quadriceps.mp4`, `alo-posterior.mp4`, `alo-panturrilha.mp4`, `alo-joelho.mp4`). O plano da semana coloca essa aula no fim de cada dia de Yoga, Calistenia, Boxe e Muay Thai.
+
 ## Aulas completas do YouTube (aprovadas em 16/12/2026)
 
-Aulas inteiras para fazer junto, em casa e sem equipamento, de até cerca de 30 minutos. Em cada tema há 5 aulas por nível (uma por dia, 5 dias por semana) e uma aula de aquecimento e outra de alongamento final, para fazer antes e depois.
+Aulas inteiras para fazer junto, em casa e sem equipamento, de até cerca de 30 minutos. Em cada tema há 5 aulas por nível (uma por dia, 5 dias por semana) e uma aula de aquecimento para fazer antes.
 Aparecem no app em cada categoria, na seção "Aulas completas (YouTube)". Já estão no `exercicios.csv` com a coluna **video** preenchida. Para trocar uma aula, cole outro link na coluna **video** da mesma linha na planilha.
 
 ### Pilates
@@ -45,7 +49,6 @@ Só aulas de corpo todo (full body) do canal Madeleine Abeid, escolhidas em 21/1
 | id | Aula | Canal | Duração | Nível |
 |---|---|---|---|---|
 | `va-yog-aqu1` | [Rotina matinal: alongamento e mobilidade](https://www.youtube.com/watch?v=CS0UOeyLKNA) | Renato Batista | 11 min | Aquecimento |
-| `va-yog-alo1` | [Alongamento completo em 10 minutos](https://www.youtube.com/watch?v=cvhQkEjB--o) | Exercício em Casa | 9 min | Alongamento |
 | `va-yog-ini1` | [Yoga para quem nunca praticou](https://www.youtube.com/watch?v=OuCvUDVoX3M) | Pri Leite Yoga | 13 min | Iniciante |
 | `va-yog-ini2` | [Yoga para quem nunca praticou 2: posturas em pé](https://www.youtube.com/watch?v=cClJ0waA8e0) | Pri Leite Yoga | 15 min | Iniciante |
 | `va-yog-ini3` | [Yoga simples e fácil para todos](https://www.youtube.com/watch?v=zm1fivI4QFE) | Pri Leite Yoga | 15 min | Iniciante |
@@ -67,7 +70,6 @@ Só aulas de corpo todo (full body) do canal Madeleine Abeid, escolhidas em 21/1
 | id | Aula | Canal | Duração | Nível |
 |---|---|---|---|---|
 | `va-cal-aqu1` | [Aquecimento das articulações antes do treino](https://www.youtube.com/watch?v=3JEdmtr30nw) | Dr. Rodrigo Lopes | 9 min | Aquecimento |
-| `va-cal-alo1` | [Alongamento estático pós-treino](https://www.youtube.com/watch?v=KwcZhciUpK0) | Exercício em Casa | 9 min | Alongamento |
 | `va-cal-ini1` | [Calistenia para iniciantes, faça junto](https://www.youtube.com/watch?v=KSIvwKlOL00) | LH Calistenia & Fitness | 14 min | Iniciante |
 | `va-cal-ini2` | [Corpo todo para iniciantes](https://www.youtube.com/watch?v=MWhzpaFI_Rw) | LH Calistenia & Fitness | 16 min | Iniciante |
 | `va-cal-ini3` | [Iniciantes sem equipamento (19 min)](https://www.youtube.com/watch?v=6_R1HrzHtNg) | LH Calistenia & Fitness | 19 min | Iniciante |
@@ -89,7 +91,6 @@ Só aulas de corpo todo (full body) do canal Madeleine Abeid, escolhidas em 21/1
 | id | Aula | Canal | Duração | Nível |
 |---|---|---|---|---|
 | `va-box-aqu1` | [Aquecimento para fazer antes de todo treino](https://www.youtube.com/watch?v=UQdxRb1nflY) | Carol Borba | 9 min | Aquecimento |
-| `va-box-alo1` | [Alongamento completo em 10 minutos](https://www.youtube.com/watch?v=cvhQkEjB--o) | Exercício em Casa | 9 min | Alongamento |
 | `va-box-ini1` | [Boxe para iniciantes em casa](https://www.youtube.com/watch?v=Gwv8PkU5spc) | Esquiva Falando | 22 min | Iniciante |
 | `va-box-ini2` | [Treino de boxe em casa para iniciantes](https://www.youtube.com/watch?v=KihTzQXkoWw) | Esquiva Falando | 24 min | Iniciante |
 | `va-box-ini3` | [Aula de sombra direcionada](https://www.youtube.com/watch?v=uLJ6uVdZzlo) | Esquiva Falando | 12 min | Iniciante |
@@ -111,7 +112,6 @@ Só aulas de corpo todo (full body) do canal Madeleine Abeid, escolhidas em 21/1
 | id | Aula | Canal | Duração | Nível |
 |---|---|---|---|---|
 | `va-mt-aqu1` | [Aquecimento de Muay Thai com sombra](https://www.youtube.com/watch?v=DsziF16R5Rw) | Sean Fagan (em inglês) | 6 min | Aquecimento |
-| `va-mt-alo1` | [Alongamento estático pós-treino](https://www.youtube.com/watch?v=KwcZhciUpK0) | Exercício em Casa | 9 min | Alongamento |
 | `va-mt-ini1` | [Muay Thai, treino completo: aula 1](https://www.youtube.com/watch?v=ir7RI5L8LLc) | Cerrado MMA TV | 27 min | Iniciante |
 | `va-mt-ini2` | [Muay Thai, treino completo: aula 2](https://www.youtube.com/watch?v=O29vg6PGycY) | Cerrado MMA TV | 26 min | Iniciante |
 | `va-mt-ini3` | [Muay Thai em casa sem equipamento](https://www.youtube.com/watch?v=KePYxWykBRU) | Klauzen Esportes e Pedro Nicolau | 20 min | Iniciante |
