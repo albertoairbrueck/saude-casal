@@ -257,7 +257,7 @@ async function telaPlano(sem) {
       const dow = new Date(d + 'T12:00').getDay(), dia = plano[dow], nome = SEMANA[dow] + ' ' + dataBR(d).slice(0, 5) + (d === hoje() ? ' · hoje' : '');
       const ext = extras.filter(f => f.data === d).map(f => `<p class="linha">✓ ${esc(f.treino)} <small>(${f.minutos} min${f.kcal ? ` · ~${n0(f.kcal)} kcal` : ''})</small></p>`).join('');
       if (!dia) return `<div class="card off-dia ${d === hoje() ? 'hoje' : ''}"><b>${nome}</b><small>Descanso</small>${ext}</div>`;
-      if (dia.caminhada) return `<div class="card aula ${d === hoje() ? 'hoje' : ''}" style="--cor:#5b6d69"><b>${nome}: ${esc(dia.nome)} ${feito(dia.nome, d) ? '✓' : ''}</b>
+      if (dia.caminhada) return `<div class="card aula ${d === hoje() ? 'hoje' : ''}" style="--cor:var(--cinza)"><b>${nome}: ${esc(dia.nome)} ${feito(dia.nome, d) ? '✓' : ''}</b>
         <small>${peso ? `~${n0(kcalDiaPlano(dia, peso))} kcal · ` : ''}pode trocar por bicicleta, corrida ou outra atividade</small>${ext}
         ${feito(dia.nome, d) || d > hoje() ? '' : `<button class="mini sec" data-cam="${d}">Marcar caminhada feita</button> <a class="mini-link" href="#/atividade">Fiz outra atividade</a>`}</div>`;
       const c = cat(dia.categoria);

@@ -3,7 +3,7 @@
 const CATEGORIAS = [
   { id: 'pilates', nome: 'Pilates', cor: '#c46b8c', desc: 'Aulas de solo para força do centro e postura' },
   { id: 'yoga', nome: 'Yoga', cor: '#7a6bc4', desc: 'Posições básicas para flexibilidade e respiração' },
-  { id: 'calistenia', nome: 'Calistenia em casa', cor: '#2f7d6d', desc: 'Peso do corpo, sem equipamento' },
+  { id: 'calistenia', nome: 'Calistenia em casa', cor: '#3b5bdb', desc: 'Peso do corpo, sem equipamento' },
   { id: 'boxe', nome: 'Boxe em casa', cor: '#c4552f', desc: 'Golpes e esquivas no ar (shadow boxing)' },
   { id: 'muaythai', nome: 'Muay Thai em casa', cor: '#b08a1e', desc: 'Chutes, joelhadas e cotoveladas no ar' }
 ];

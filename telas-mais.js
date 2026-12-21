@@ -43,12 +43,12 @@ async function telaHoje() {
     <div class="card resumo">
       <div class="tres"><div><b>${n0(comido)}</b><small>comeu</small></div><div><b>${n0(gasto)}</b><small>gastou treinando</small></div>
       <div><b class="${meta && comido > meta ? 'erro' : ''}">${meta ? n0(Math.abs(meta - comido)) : '–'}</b><small>${meta ? comido > meta ? 'acima da meta' : 'restam' : 'meta: complete o perfil'}</small></div></div>
-      ${meta ? `<div class="barra"><i style="width:${Math.min(comido / meta * 100, 100)}%;${comido > meta ? 'background:#c4552f' : ''}"></i></div><small>Meta do dia: ~${n0(meta)} kcal</small>` : ''}
+      ${meta ? `<div class="barra"><i style="width:${Math.min(comido / meta * 100, 100)}%;${comido > meta ? 'background:var(--alerta)' : ''}"></i></div><small>Meta do dia: ~${n0(meta)} kcal</small>` : ''}
       <a class="botao" href="#/dieta">+ Anotar comida</a></div>
     <h2>Treino de hoje · semana ${s}</h2><div class="card">${treino}</div>
     ${feitosHoje.length ? `<p class="nota">Hoje: ${feitosHoje.length} ${feitosHoje.length > 1 ? 'atividades' : 'atividade'}, ${n0(minutos)} min.</p>` : ''}
     <h2>Água</h2><div class="card agua"><b>${n1(ml / 1000)} de ${n1(metaAgua / 1000)} litros</b>
-      <div class="barra"><i style="width:${Math.min(ml / metaAgua * 100, 100)}%;background:#2b7bb9"></i></div>
+      <div class="barra"><i style="width:${Math.min(ml / metaAgua * 100, 100)}%;background:var(--agua)"></i></div>
       <div class="chips">${[200, 300, 500].map(v => `<button class="chip" data-ml="${v}">+${v} ml</button>`).join('')}${agua.some(a => a.data === dia && a.id) ? '<button class="chip sec" id="desfaz">Desfazer</button>' : ''}</div><p id="msgAgua" class="nota"></p></div>
     <h2>Anotar</h2><div class="grade">
       <a class="card atalho" href="#/atividade"><span>🚶</span>Atividade</a><a class="card atalho" href="#/peso"><span>⚖️</span>Peso</a>

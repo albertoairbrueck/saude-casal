@@ -26,7 +26,7 @@ async function telaDieta(dia) {
     <div class="topo dia"><a href="#/dieta/${moverDia(dia, -1)}" aria-label="Dia anterior">‹</a><b>${dia === hoje() ? 'Hoje' : dia === diasAtras(1) ? 'Ontem' : dataBR(dia)}</b>${dia < hoje() ? `<a href="#/dieta/${moverDia(dia, 1)}" aria-label="Próximo dia">›</a>` : '<span></span>'}</div>
     <div class="card destaque"><b>${n0(total)} kcal</b>
       ${meta ? `<small>de ~${n0(meta)} kcal da sua meta · ${total <= meta ? `restam ${n0(meta - total)}` : `${n0(total - meta)} acima`}</small>
-      <div class="barra"><i style="width:${Math.min(total / meta * 100, 100)}%;${total > meta ? 'background:#c4552f' : ''}"></i></div>
+      <div class="barra"><i style="width:${Math.min(total / meta * 100, 100)}%;${total > meta ? 'background:var(--alerta)' : ''}"></i></div>
       <small>Proteína: ${n0(prot)} g (meta ${pMeta[0]} a ${pMeta[1]} g)</small>` : '<small><a href="#/perfil">Complete o perfil</a> para ver sua meta do dia.</small>'}</div>
     <div class="card form" id="addcard"><b>Adicionar alimento</b>
       <input id="busca" type="search" placeholder="Buscar: arroz, frango, iogurte…" autocomplete="off" enterkeyhint="search">
