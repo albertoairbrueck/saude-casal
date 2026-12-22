@@ -314,7 +314,11 @@ const ALIMENTOS_BASE = [
   // Bebidas com rótulo (lata de 290 ml = 120 kcal pelo rótulo; 100 ml = 42 kcal arredondado)
   [G.bebida, 'Suco Del Valle sabor maracujá (lata)', 41.4, 0, 'ml', [['1 lata', 290], ['copo', 200]], 'néctar refresco del valle'],
   // KFC Crunch Salad: 1 lanche (242 g) = 595 kcal e 24,9 g de proteína (fatsecret Brasil; tabela oficial da KFC não consultada)
-  [G.lanche, 'KFC Crunch Salad (sanduíche)', 245.9, 10.3, 'g', [['1 lanche', 242], ['1/2 lanche', 121]], 'kfc salad sanduíche frango crocante']
+  [G.lanche, 'KFC Crunch Salad (sanduíche)', 245.9, 10.3, 'g', [['1 lanche', 242], ['1/2 lanche', 121]], 'kfc salad sanduíche frango crocante'],
+  // Tropical Banana Onça Pintada (morango, amora e framboesa, base neutra com leite): ESTIMATIVA, a loja não publica tabela nem tamanho do copo.
+  // Frutas vermelhas ~40 kcal/100 g (TACO/USDA) + base láctea; com açúcar soma ~8 g de açúcar por 100 ml.
+  [G.bebida, 'Smoothie Tropical Banana Onça Pintada sem açúcar (estimativa)', 60, 1.5, 'ml', [['1 smoothie', 400], ['copo pequeno', 300], ['copo grande', 500]], 'smoothie frutas vermelhas tropical banana'],
+  [G.bebida, 'Smoothie Tropical Banana Onça Pintada com açúcar (estimativa)', 90, 1.5, 'ml', [['1 smoothie', 400], ['copo pequeno', 300], ['copo grande', 500]], 'smoothie frutas vermelhas tropical banana']
 ].map(([grupo, nome, k100, p100, base, unidades, outros]) => ({ grupo, nome, k100, p100, base, outros: outros || '',
   unidades: [...unidades.map(([n, g]) => ({ nome: `${n} (${g} ${base})`, g })), { nome: base === 'ml' ? 'mililitros (ml)' : 'gramas (g)', g: 1, gramas: true }] }));
 
