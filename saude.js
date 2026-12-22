@@ -326,16 +326,16 @@ const CARDAPIO_PLANO = [
 const EXTRAS_PLANO = [['Lanche da tarde', 'Frango desfiado', 0, 3], ['Café da manhã', 'Queijo minas frescal', 0, 1], ['Ceia', 'Aveia em flocos', 0, 2],
   ['Almoço', 'Arroz branco cozido', 0, 2], ['Lanche da tarde', 'Pão de forma integral', 0, 2], ['Jantar', 'Batata-doce cozida', 0, 1],
   ['Lanche da manhã', 'Banana prata', 0, 1], ['Café da manhã', 'Pão francês', 0, 1], ['Jantar', 'Arroz branco cozido', 0, 2], ['Lanche da manhã', 'Castanha-do-pará', 0, 2]];
-function cardapioPlano(alvo) {
-  const itens = CARDAPIO_PLANO.map(([r, n, u, q]) => ({ r, a: alimento(n), u, q })).filter(i => i.a);
+function cardapioPlano(alvo, base = CARDAPIO_PLANO, extras = EXTRAS_PLANO, rotina = ROTINA) {
+  const itens = base.map(([r, n, u, q]) => ({ r, a: alimento(n), u, q })).filter(i => i.a);
   const kc = i => kcalDe(i.a, i.a.unidades[i.u], i.q), total = () => itens.reduce((t, i) => t + kc(i), 0);
-  for (const [r, n, u, q] of EXTRAS_PLANO) {
+  for (const [r, n, u, q] of extras) {
     const novo = { r, a: alimento(n), u, q };
     if (!novo.a || total() + kc(novo) > alvo + 30) continue;
     const ja = itens.find(i => i.r === r && i.a.nome === n && i.u === u);
     ja ? (ja.q += q) : itens.push(novo);
   }
-  const refeicoes = ROTINA.map(([r, hora]) => [r, hora, itens.filter(i => i.r === r).map(i => ({ nome: i.a.nome, medida: i.a.unidades[i.u].nome, qtd: i.q,
+  const refeicoes = rotina.map(([r, hora]) => [r, hora, itens.filter(i => i.r === r).map(i => ({ nome: i.a.nome, medida: i.a.unidades[i.u].nome, qtd: i.q,
     kcal: kc(i), prot: protDe(i.a, i.a.unidades[i.u], i.q) }))]);
   return { refeicoes, total: Math.round(total()), prot: Math.round(itens.reduce((t, i) => t + protDe(i.a, i.a.unidades[i.u], i.q), 0)) };
 }

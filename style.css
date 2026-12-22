@@ -136,3 +136,8 @@ details pre.relatorio{max-height:40vh;box-shadow:none;background:var(--fundo)}
 .tabela{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tabela th{text-align:left;color:var(--cinza);font-weight:600;font-size:12px;padding:4px 2px;border-bottom:1px solid var(--linha)}
 .tabela td{padding:6px 2px;border-bottom:1px solid var(--linha)}
+/* Tipos de dieta */
+.fontes a{color:var(--primaria);text-decoration:underline;font-size:14px}
+.tag{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.tag.ok{background:#e3f1e8;color:var(--sucesso)}
+.tag.ev{background:#fbe7e0;color:var(--alerta)}

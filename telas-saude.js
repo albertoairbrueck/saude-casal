@@ -56,6 +56,7 @@ async function telaPerfil() {
   if (FATOR[pre.ativ]) dePre.atividade = pre.ativ;
   const p = { ...(m.perfil || { data_meta: '2027-03-31', atividade: 'sedentario', ritmo: 'moderado' }), ...dePre };
   const op = (v, t, atual) => `<option value="${v}" ${String(atual) === v ? 'selected' : ''}>${t}</option>`;
+  const dt = await minhaDieta().catch(() => null);
   $('#app').innerHTML = `${cabecalho('Meu perfil', m.perfil ? '/mais' : '', 'Usado para calcular calorias, metas e o gasto de cada aula.')}
     ${Object.keys(dePre).length ? '<div class="card destaque-borda"><b>Valores do link já preenchidos</b><small>Confira e toque em "Salvar perfil".</small></div>' : ''}
     <div class="card form">
@@ -73,7 +74,8 @@ async function telaPerfil() {
       <details ${p.kcal_meta ? 'open' : ''}><summary>Meta de calorias própria (opcional)</summary>
         <label>Calorias por dia que o nutricionista, o médico ou a IA indicou<input id="kmeta" inputmode="numeric" placeholder="deixe vazio para o app calcular" value="${p.kcal_meta || ''}"></label>
         <p class="nota">Se preencher, o app usa esse número no lugar do cálculo dele.</p></details>
-      <button id="salvar">Salvar perfil</button><p id="msg" class="nota"></p></div>`;
+      <button id="salvar">Salvar perfil</button><p id="msg" class="nota"></p></div>
+    ${dt ? cardDieta(dt) : ''}`;
   // Mostra na hora a meta de proteína do nível escolhido.
   const notaProt = () => { const [a, b] = TREINO[$('#treino').value].g, alt = num($('#altura').value), alt_m = alt > 3 ? alt / 100 : alt, w = m.peso || num($('#peso') && $('#peso').value);
     const g = `${a.toFixed(1).replace('.', ',')} a ${b.toFixed(1).replace('.', ',')} g de proteína por kg`;
@@ -218,28 +220,32 @@ async function telaCorpo() {
 // ---------- Indicação de dieta ----------
 async function telaIndicacao() {
   carregando();
-  let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/dieta'); }
+  let m, dt; try { [m, dt] = await Promise.all([meusDados(), minhaDieta()]); } catch (e) { return falhou(e, '/dieta'); }
   if (!m.perfil || !m.peso) return ($('#app').innerHTML = cabecalho('Indicação de dieta', '/dieta') + precisaPerfil());
   const p = m.perfil, kcal = metaKcal(p, m.peso, m.gordura), gasto = gastoDia(p, m.peso, m.gordura);
-  const c = cardapio(kcal), [pMin, pMax] = metaProteina(p, m.peso);
+  const c = dt.escolhida && dt.d.base ? cardapioDieta(dt.d, kcal) : cardapio(kcal), [pMin, pMax] = metaProteina(p, m.peso);
+  const refs = c.refeicoes.map(x => x.length === 3 ? x : [x[0], '', x[1]]); // o cardápio das dietas traz o horário de cada refeição
+  const outra = dt.escolhida && dt.d.id !== 'padrao'; // outra dieta: as regras dela valem no lugar das dicas gerais
   $('#app').innerHTML = `${cabecalho('Indicação de dieta', '/dieta')}
     <div class="card destaque"><b>Cerca de ${n0(kcal)} kcal por dia</b>
       <small>${p.kcal_meta >= 1000 ? 'Meta que você definiu no perfil.' : `Seu gasto estimado sem treino é ${n0(gasto)} kcal. Os treinos gastam a mais, e essa diferença é o que faz o peso baixar. O app nunca sugere menos de ${n0(piso(p, m.peso, m.gordura))} kcal.`}</small></div>
+    ${cardDieta(dt)}
+    ${dt.escolhida && dt.d.id !== 'padrao' ? `<div class="card"><b>Regras da sua dieta</b>${listaHtml(dt.d.regras)}<a class="mini-link" href="#/dietas/${dt.d.id}">Ver tudo sobre a dieta</a></div>` : ''}
     <div class="card"><b>Como montar o dia</b><ul>
-      <li>Metade do prato com verduras e legumes, 1/4 com arroz, feijão, batata ou mandioca e 1/4 com carne, frango, peixe ou ovo.</li>
+      ${outra ? '' : '<li>Metade do prato com verduras e legumes, 1/4 com arroz, feijão, batata ou mandioca e 1/4 com carne, frango, peixe ou ovo.</li>'}
       <li>Proteína: cerca de ${pMin} a ${pMax} g por dia (${TREINO[nivelTreino(p)].curto}), espalhada nas refeições. Ajuda a manter o músculo enquanto perde gordura. Para mudar o nível de treino, use o <a href="#/perfil">perfil</a>.</li>
       <li>Água: cerca de ${n1(aguaMetaMl(m.peso) / 1000)} litros por dia, mais nos dias de treino e de calor.</li>
-      <li>Sai cedo? Deixe o café pronto na véspera (pão com queijo, fruta, iogurte) ou leve na bolsa.</li>
-      <li>Almoço às 14h: um lanche pequeno às 10h (fruta ou castanhas) evita chegar com muita fome.</li>
+      ${outra ? '' : `<li>Sai cedo? Deixe o café pronto na véspera (pão com queijo, fruta, iogurte) ou leve na bolsa.</li>
+      <li>Almoço às 14h: um lanche pequeno às 10h (fruta ou castanhas) evita chegar com muita fome.</li>`}
       <li>Deixe refrigerante, doce, fritura e bebida alcoólica para momentos pontuais, e não pule refeições para compensar.</li></ul></div>
     <h2>Exemplo de dia (~${n0(c.total)} kcal · ${c.prot} g de proteína)</h2>
-    ${c.refeicoes.map(([r, l], k) => l.length ? `<div class="card"><b>${r} <small class="in">· ${n0(l.reduce((t, i) => t + i.kcal, 0))} kcal</small></b>
+    ${refs.map(([r, hora, l], k) => l.length ? `<div class="card"><b>${r} <small class="in">${hora ? '· ' + esc(hora) + ' ' : ''}· ${n0(l.reduce((t, i) => t + i.kcal, 0))} kcal</small></b>
       ${l.map(i => `<p class="linha">${qtdTxt(i.qtd)} × ${esc(i.medida)} de ${esc(i.nome)} <small>(${n0(i.kcal)} kcal)</small></p>`).join('')}
       <button class="mini sec" data-comi="${k}">Comi isso hoje</button><p class="nota" id="ok${k}"></p></div>` : '').join('')}
     <p class="nota">Troque à vontade por alimentos parecidos (frango por carne magra ou ovo, arroz por batata ou macarrão) e confira o total na tela Comida.</p>
     ${AVISO}`;
   document.querySelectorAll('[data-comi]').forEach(b => b.onclick = async () => {
-    const [r, l] = c.refeicoes[b.dataset.comi], msg = $('#ok' + b.dataset.comi);
+    const [r, , l] = refs[b.dataset.comi], msg = $('#ok' + b.dataset.comi);
     b.disabled = true; msg.textContent = 'Salvando…';
     try {
       await DADOS.addVarios('Refeicoes', l.map(i => itemRefeicao(alimento(i.nome), alimento(i.nome).unidades.find(u => u.nome === i.medida), i.qtd, hoje(), r)));
@@ -326,7 +332,7 @@ const pesoEm = (proj, data) => { // peso da projeção numa data (interpolado en
 };
 async function telaMeuPlano() {
   carregando();
-  let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/progresso'); }
+  let m, dt; try { [m, dt] = await Promise.all([meusDados(), minhaDieta()]); } catch (e) { return falhou(e, '/progresso'); }
   if (!m.perfil || !m.peso) return ($('#app').innerHTML = cabecalho('Meu plano', '/progresso') + precisaPerfil());
   const p = m.perfil, data0 = m.dataPeso || hoje();
   if (m.peso <= p.meta_kg) return ($('#app').innerHTML = `${cabecalho('Meu plano', '/progresso')}<div class="card destaque"><b>Meta atingida! 🎉</b><small>Você está com ${n1(m.peso)} kg e a meta era ${n1(p.meta_kg)} kg. Defina a próxima no <a href="#/perfil">perfil</a>.</small></div>`);
@@ -343,7 +349,7 @@ async function telaMeuPlano() {
   }
   const ultBal = [...m.medidas].reverse().find(x => x.visceral > 0);
   const medico = (ultBal && visceralAlta(ultBal.visceral)) || imc >= 35;
-  const c = cardapioPlano(kcal), lim = a.chega && a.chega > p.data_meta ? a.chega : p.data_meta;
+  const c = cardapioDieta(dt.d, kcal), lim = a.chega && a.chega > p.data_meta ? a.chega : p.data_meta;
   // Fases do plano de treinos com as datas de cada uma.
   const inicioPlano = p.inicio || hoje(), dataSem = s => { const d = new Date(inicioPlano + 'T12:00'); d.setDate(d.getDate() + (s - 1) * 7); return d.toISOString().slice(0, 10); };
   const sAtual = semanaDoPlano(p.inicio), fAtual = fase(sAtual);
@@ -355,7 +361,8 @@ async function telaMeuPlano() {
     <div class="card destaque"><b>${n1(m.peso)} kg → ${n1(p.meta_kg)} kg</b><small>Faltam ${n1(m.peso - p.meta_kg)} kg. Última pesagem em ${dataBR(data0)} · IMC ${n1(imc)} (${imcClasse(imc)}).</small></div>
     <h2>Todo dia</h2>
     <div class="card"><div class="tres peq"><div><b>${n0(kcal)}</b><small>kcal por dia</small></div><div><b>${pMin}–${pMax} g</b><small>de proteína</small></div><div><b>${n1(agua / 1000)} L</b><small>de água</small></div></div>
-      <p class="nota">Proteína pelo nível de treino do perfil (${TREINO[nivelTreino(p)].curto}). As calorias nunca ficam abaixo de ${n0(piso(p, m.peso, m.gordura))} kcal, e os treinos gastam a mais.</p></div>
+      <p class="nota">Proteína pelo nível de treino do perfil (${TREINO[nivelTreino(p)].curto})${dt.d.proteinaAlta ? `; na sua dieta, mire perto de ${pMax} g` : ''}. As calorias nunca ficam abaixo de ${n0(piso(p, m.peso, m.gordura))} kcal, e os treinos gastam a mais.</p></div>
+    ${cardDieta(dt)}
     <h2>Ritmo e data</h2>
     <div class="card">
       <p>Para chegar em ${dataBR(p.data_meta)} seria preciso perder <b class="in">${n1(a.precisa)} kg por semana</b>. O limite seguro fica em 0,5 a 1 kg por semana, até cerca de 1% do peso (${n1(a.seguro)} kg agora).</p>
@@ -368,16 +375,13 @@ async function telaMeuPlano() {
     <p class="nota legenda"><span class="l1"></span> pesagens <span class="l2"></span> projeção do plano</p>
     ${medico ? `<div class="card alerta"><b>Vale ter um médico ou nutricionista junto</b><p>${ultBal && visceralAlta(ultBal.visceral) ? `A gordura visceral da balança (${n0(ultBal.visceral)}) está acima da faixa de referência` : `O IMC está acima de 35`}. Uma consulta ajuda a acompanhar o plano com segurança e a pedir exames de sangue (glicemia, colesterol, fígado).</p></div>` : ''}
     <h2>Alimentação no seu dia</h2>
-    <p class="nota">Exemplo com ~${n0(c.total)} kcal e ${c.prot} g de proteína. Troque por alimentos parecidos e confira o total na tela Comida.</p>
+    <p class="nota">Exemplo ${dt.escolhida ? `da dieta ${esc(dt.d.nome)} ` : ''}com ~${n0(c.total)} kcal e ${c.prot} g de proteína. Troque por alimentos parecidos e confira o total na tela Comida.</p>
     ${c.refeicoes.map(([r, hora, l], k) => l.length ? `<div class="card"><b>${r} <small class="in">· ${hora} · ${n0(l.reduce((t, i) => t + i.kcal, 0))} kcal · ${n0(l.reduce((t, i) => t + i.prot, 0))} g prot.</small></b>
       ${l.map(i => `<p class="linha">${qtdTxt(i.qtd)} × ${esc(i.medida)} de ${esc(i.nome)} <small>(${n0(i.kcal)} kcal)</small></p>`).join('')}
       <button class="mini sec" data-comi="${k}">Comi isso hoje</button><p class="nota" id="ok${k}"></p></div>` : '').join('')}
-    <div class="card"><b>Para o plano dar certo</b><ul>
-      <li>Não pule refeições para compensar um exagero; volte ao plano na refeição seguinte.</li>
-      <li>Saindo cedo, deixe o café da manhã e o lanche prontos na véspera.</li>
-      <li>Almoço às 14h: não pule o lanche da manhã, para não chegar com muita fome.</li>
-      <li>Se der fome à noite, o iogurte da ceia segura até o café.</li>
-      <li>Refrigerante, doce, fritura e lanches de rua ficam para momentos pontuais.</li></ul></div>
+    <div class="card"><b>Para o plano dar certo</b>${listaHtml(dt.d.dicas || ['Não pule refeições para compensar um exagero; volte ao plano na refeição seguinte.',
+      'Saindo cedo, deixe o café da manhã e o lanche prontos na véspera.', 'Almoço às 14h: não pule o lanche da manhã, para não chegar com muita fome.',
+      'Se der fome à noite, o iogurte da ceia segura até o café.', 'Refrigerante, doce, fritura e lanches de rua ficam para momentos pontuais.'])}</div>
     <h2>Treinos até a meta</h2>
     <p class="nota">Você está na semana ${sAtual} do plano.</p>
     ${fases.map(([f, s0, s1, nome, txt]) => `<div class="card ${f === fAtual ? 'destaque-borda' : ''}"><b>${nome} ${f === fAtual ? '· agora' : ''}</b>
@@ -402,4 +406,48 @@ async function telaMeuPlano() {
       msg.className = 'nota ok'; msg.textContent = 'Anotado em Comida ✓';
     } catch (e) { msg.className = 'erro'; msg.textContent = 'Não salvou: ' + e.message; b.disabled = false; }
   });
+}
+
+// ---------- Tipos de dieta: lista, detalhes e escolha (dados em dietas.js) ----------
+const listaHtml = l => `<ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+// Cartão da dieta atual, usado no Meu plano, na Indicação, na Comida e no Perfil.
+const cardDieta = dt => `<a class="card menu ${dt.escolhida ? 'destaque-borda' : ''}" href="#/dietas${dt.escolhida ? '/' + dt.d.id : ''}"><b>🥗 Dieta: ${esc(dt.d.nome)}</b>
+  <small>${esc(dt.d.dicaComida)} ${dt.escolhida ? 'Toque para ver ou trocar.' : 'Toque para conhecer outras dietas, como mediterrânea, low carb e jejum intermitente.'}</small></a>`;
+async function telaDietas(id) {
+  if (id && dieta(id)) return telaDietaInfo(id);
+  carregando();
+  let dt; try { dt = await minhaDieta(); } catch (e) { return falhou(e, '/dieta'); }
+  $('#app').innerHTML = `${cabecalho('Tipos de dieta', '/dieta', 'As mais usadas e o que os estudos dizem de cada uma. Escolha uma para o app montar o seu dia com ela.')}
+    <div class="card destaque"><b>Qual emagrece mais?</b><small>Nos estudos, as dietas emagrecem parecido quando as calorias são as mesmas. A melhor é a que você consegue manter por meses. Por isso, aqui a dieta muda o que e quando comer, e a sua meta de calorias continua a mesma, nunca abaixo do mínimo seguro.</small></div>
+    ${DIETAS.map(d => `<a class="card menu ${d.id === dt.d.id ? 'destaque-borda' : ''}" href="#/dietas/${d.id}"><b>${esc(d.nome)}${d.id === dt.d.id ? ' · a sua' : ''}</b><small>${esc(d.resumo)}</small></a>`).join('')}
+    ${AVISO}`;
+}
+async function telaDietaInfo(id) {
+  const d = dieta(id);
+  carregando();
+  let m, dt; try { [m, dt] = await Promise.all([meusDados(), minhaDieta()]); } catch (e) { return falhou(e, '/dietas'); }
+  const p = m.perfil, temMeta = p && m.peso, kcal = temMeta ? metaKcal(p, m.peso, m.gordura) : 1800, prot = temMeta ? metaProteina(p, m.peso) : null;
+  const c = cardapioDieta(d, kcal), sua = dt.d.id === id, refs = c.refeicoes; // o Guia Alimentar usa o cardápio do Meu plano
+  $('#app').innerHTML = `${cabecalho(esc(d.nome), '/dietas', esc(d.resumo))}
+    ${sua ? `<div class="card destaque"><b>Esta é a sua dieta${dt.desde ? ` desde ${dataBR(dt.desde)}` : ''}</b><small>O Meu plano, a Indicação de dieta e a Comida já seguem ela.</small></div>` : ''}
+    <div class="card"><b>O que é</b><p class="nota">${esc(d.oque)}</p></div>
+    <div class="card"><b>O que dizem os estudos</b><p class="nota">${esc(d.ciencia)}</p></div>
+    <div class="card"><b>Regras principais</b>${listaHtml(d.regras)}</div>
+    <div class="card"><b>Coma à vontade ou com frequência</b>${listaHtml(d.comer)}<b>Evite ou reduza</b>${listaHtml(d.evitar)}</div>
+    <h2>Exemplo de dia (~${n0(c.total)} kcal · ${c.prot} g de proteína)</h2>
+    <p class="nota">${temMeta ? `Montado na sua meta de ~${n0(kcal)} kcal${prot ? (d.proteinaAlta ? `, com proteína perto do topo da sua faixa (~${prot[1]} g)` : ` e ${prot[0]} a ${prot[1]} g de proteína`) : ''}.` : 'Exemplo para 1.800 kcal. Complete o perfil para ver na sua meta.'} Troque por alimentos parecidos à vontade.</p>
+    ${refs.map(([r, hora, l]) => l.length ? `<div class="card"><b>${r} <small class="in">${hora ? '· ' + esc(hora) + ' ' : ''}· ${n0(l.reduce((t, i) => t + i.kcal, 0))} kcal · ${n0(l.reduce((t, i) => t + i.prot, 0))} g prot.</small></b>
+      ${l.map(i => `<p class="linha">${qtdTxt(i.qtd)} × ${esc(i.medida)} de ${esc(i.nome)} <small>(${n0(i.kcal)} kcal)</small></p>`).join('')}</div>` : '').join('')}
+    <div class="card"><b>Cuidados</b>${listaHtml(d.cuidados)}</div>
+    <div class="card alerta"><b>Não é indicada para</b>${listaHtml(d.naoIndicada)}<p class="nota">Se algo disso vale para você, converse com o seu médico ou nutricionista antes de começar.</p></div>
+    ${sua ? (id === 'padrao' ? '' : '<button class="sec" id="padrao">Voltar para o Guia Alimentar</button>') : `<button id="seguir">Seguir esta dieta</button>`}<p id="msg" class="nota"></p>
+    ${sua ? '<a class="botao sec2" href="#/meuplano">Ver meu plano com esta dieta</a>' : ''}
+    <div class="card fontes"><b>Fontes</b><ul>${d.fontes.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></div>
+    ${AVISO}`;
+  const trocar = (nova, botao) => {
+    if (nova.alerta && !confirm(`Antes de seguir: ${nova.nome}\n\nNão é indicada para:\n- ${nova.naoIndicada.join('\n- ')}\n\nSe algo disso vale para você, converse com o seu médico ou nutricionista antes. Seguir esta dieta?`)) return;
+    salvando(botao, $('#msg'), () => escolherDieta(nova), () => telaDietaInfo(nova.id));
+  };
+  if ($('#seguir')) $('#seguir').onclick = () => trocar(d, $('#seguir'));
+  if ($('#padrao')) $('#padrao').onclick = () => trocar(dieta('padrao'), $('#padrao'));
 }

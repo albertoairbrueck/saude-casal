@@ -12,7 +12,8 @@ const itemRefeicao = (a, u, q, data, refeicao) => ({ data, refeicao, alimento: a
 async function telaDieta(dia) {
   dia = /^\d{4}-\d{2}-\d{2}$/.test(dia || '') ? dia : hoje();
   carregando();
-  let m, refs, meus; try { [m, refs, meus] = await Promise.all([meusDados(), DADOS.ler('Refeicoes'), DADOS.ler('Alimentos')]); } catch (e) { return falhou(e); }
+  let m, refs, meus, dt; try { [m, refs, meus, dt] = await Promise.all([meusDados(), DADOS.ler('Refeicoes'), DADOS.ler('Alimentos'), minhaDieta()]); } catch (e) { return falhou(e); }
+  const dd = dt.d; // dieta escolhida: marca os alimentos que combinam ou que ela pede para evitar
   const doDia = refs.filter(r => r.data === dia), total = doDia.reduce((t, r) => t + (r.kcal || 0), 0), prot = doDia.reduce((t, r) => t + (r.prot || 0), 0);
   const meta = m.perfil && m.peso ? metaKcal(m.perfil, m.peso, m.gordura) : 0, pMeta = m.perfil && m.peso ? metaProteina(m.perfil, m.peso) : null;
   const lista = [...meus.map(alimentoMeu), ...ALIMENTOS_BASE];
@@ -28,22 +29,26 @@ async function telaDieta(dia) {
       ${meta ? `<small>de ~${n0(meta)} kcal da sua meta · ${total <= meta ? `restam ${n0(meta - total)}` : `${n0(total - meta)} acima`}</small>
       <div class="barra"><i style="width:${Math.min(total / meta * 100, 100)}%;${total > meta ? 'background:var(--alerta)' : ''}"></i></div>
       <small>Proteína: ${n0(prot)} g (meta ${pMeta[0]} a ${pMeta[1]} g)</small>` : '<small><a href="#/perfil">Complete o perfil</a> para ver sua meta do dia.</small>'}</div>
+    ${cardDieta(dt)}
     <div class="card form" id="addcard"><b>Adicionar alimento</b>
       <input id="busca" type="search" placeholder="Buscar: arroz, frango, iogurte…" autocomplete="off" enterkeyhint="search">
       <select id="grupo" aria-label="Ver por grupo"><option value="">ou escolha por grupo…</option>${[...(meus.length ? ['Meus alimentos'] : []), ...Object.values(G)].map(g => `<option>${esc(g)}</option>`).join('')}</select>
-      <div id="res">${recentes.length ? `<p class="rotulo-p">Usados há pouco</p>${recentes.slice(0, 8).map((r, i) => `<button class="item" data-rec="${i}"><span>${esc(r.a.nome)}</span><small>${esc(medidaTxt(r.a.unidades[r.u], r.q))}</small></button>`).join('')}` : ''}</div>
+      <div id="res">${recentes.length ? `<p class="rotulo-p">Usados há pouco</p>${recentes.slice(0, 8).map((r, i) => `<button class="item" data-rec="${i}"><span>${esc(r.a.nome)}${marcaHtml(dd, r.a)}</span><small>${esc(medidaTxt(r.a.unidades[r.u], r.q))}</small></button>`).join('')}` : ''}</div>
       <button class="sec" id="outro">Não achei: cadastrar um alimento</button></div>
     ${REFEICOES.map(r => { const l = doDia.filter(x => refDe(x) === r); return l.length ? `<h2>${r} · ${n0(l.reduce((t, x) => t + (x.kcal || 0), 0))} kcal</h2>${l.map(x => `
       <div class="card linha-ex"><span>${esc(x.alimento || x.descricao)}<small class="bl">${x.alimento ? esc(String(x.descricao).split(' · ').slice(1).join(' · ')) + ' · ' : ''}${n0(x.kcal)} kcal${x.prot ? ` · ${n1(x.prot)} g prot.` : ''}</small></span>${btnApagar(x.id)}</div>`).join('')}` : ''; }).join('')}
     ${doDia.length ? '' : '<p class="nota">Nada anotado neste dia.</p>'}
     ${REFEICOES.filter(r => ontem.some(x => refDe(x) === r) && !doDia.some(x => refDe(x) === r)).map(r => `<button class="sec" data-repetir="${r}">Repetir ${r.toLowerCase()} do dia anterior</button>`).join('')}
     <a class="botao sec2" href="#/indicacao">Ver indicação de dieta e exemplo de dia</a>
+    <a class="botao sec2" href="#/dietas">Tipos de dieta (mediterrânea, low carb, jejum…)</a>
     <p class="nota">Calorias aproximadas (Tabela TACO e rótulos comuns). Marca, preparo e tamanho da porção mudam o valor.</p>`;
 
   const escolher = (a, ini = {}) => {
     let u = ini.u ?? 0, q = ini.q ?? (a.unidades[u].gramas ? 100 : 1);
     const chips = () => a.unidades[u].gramas ? [50, 100, 150, 200, 300] : [0.5, 1, 1.5, 2, 3, 4];
+    const mk = marcaDieta(dd, a);
     $('#res').innerHTML = `<div class="escolha"><b>${esc(a.nome)}</b>
+      ${mk ? `<small class="${mk === 'bom' ? 'ok' : 'erro'}">${esc(dd.nome)}: ${mk === 'bom' ? 'combina com a sua dieta' : 'a sua dieta pede para evitar ou reduzir'}.</small>` : ''}
       <small>${a.meu ? `${esc(a.unidades[0].nome)} = ${n0(a.k100)} kcal` : `${n0(a.k100)} kcal e ${n1(a.p100)} g de proteína em 100 ${a.base}`}</small>
       <label>Medida<select id="uni">${a.unidades.map((x, i) => `<option value="${i}" ${i === u ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
       <label>Quantidade<input id="qtd" inputmode="decimal" value="${qtdTxt(q)}"></label><div class="chips" id="chips"></div>
@@ -71,7 +76,7 @@ async function telaDieta(dia) {
     $('#addcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const mostrar = achados => {
-    $('#res').innerHTML = achados.map((a, i) => `<button class="item" data-i="${i}"><span>${esc(a.nome)}</span><small>${a.meu ? esc(a.unidades[0].nome) : `${n0(a.k100)} kcal · ${n1(a.p100)} g prot./100 ${a.base}`}</small></button>`).join('');
+    $('#res').innerHTML = achados.map((a, i) => `<button class="item" data-i="${i}"><span>${esc(a.nome)}${marcaHtml(dd, a)}</span><small>${a.meu ? esc(a.unidades[0].nome) : `${n0(a.k100)} kcal · ${n1(a.p100)} g prot./100 ${a.base}`}</small></button>`).join('');
     document.querySelectorAll('#res .item').forEach(b => b.onclick = () => escolher(achados[b.dataset.i]));
   };
   const recentesHtml = $('#res').innerHTML;
@@ -160,6 +165,7 @@ const TIPOS_SAUDE = {
   'Exame de sangue': { campos: [['valor1', 'Resultado', '', 0, 100000]], texto: { rotulo: 'Exame', opcoes: ['Glicose em jejum', 'Hemoglobina glicada (HbA1c)', 'Colesterol total', 'LDL', 'HDL', 'Triglicerídeos', 'TGO', 'TGP', 'Creatinina', 'Ácido úrico', 'TSH', 'Vitamina D', 'Ferritina', 'Vitamina B12', 'Insulina', 'Outro'] },
     obs: 'Unidade e valor de referência do laudo', resumo: s => `${esc(s.texto || '')}: ${n1(s.valor1)}${s.obs ? ' ' + esc(s.obs) : ''}` },
   'Anotação': { obs: 'O que quer lembrar (consulta, dieta, como se sentiu…)', resumo: s => esc(s.obs || '') },
+  'Dieta escolhida': { oculto: true, resumo: s => esc(s.obs || s.texto || '') },
   'Orientação da IA': { oculto: true, resumo: s => esc(String(s.obs || '').slice(0, 140)) + (String(s.obs || '').length > 140 ? '…' : '') }
 };
 async function telaSaude(tipo) {
@@ -168,7 +174,7 @@ async function telaSaude(tipo) {
   carregando();
   let saude; try { saude = await DADOS.ler('Saude'); } catch (e) { return falhou(e, '/progresso'); }
   const t = TIPOS_SAUDE[tipo], doTipo = saude.filter(s => s.tipo === tipo).sort((a, b) => (a.data + (a.hora || '')) < (b.data + (b.hora || '')) ? 1 : -1);
-  const outros = [...saude].filter(s => s.tipo !== tipo).sort((a, b) => a.data < b.data ? 1 : -1).slice(0, 8);
+  const outros = [...saude].filter(s => s.tipo !== tipo && !(TIPOS_SAUDE[s.tipo] || {}).oculto).sort((a, b) => a.data < b.data ? 1 : -1).slice(0, 8);
   const dores = doresAtivas(saude);
   const agora = new Date().toTimeString().slice(0, 5);
   $('#app').innerHTML = `${cabecalho('Saúde', '/progresso', 'Pressão, glicemia, sono, dores, remédios e exames, para você e para o médico.')}

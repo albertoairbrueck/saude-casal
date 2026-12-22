@@ -112,6 +112,8 @@ function textoRelatorio(d, m, dias) {
     L.push('', 'PERFIL', `Sexo: ${p.sexo === 'F' ? 'feminino' : 'masculino'} · Idade: ${p.idade} anos · Altura: ${String(p.altura_m).replace('.', ',')} m · Rotina: ${ATIV_TXT[p.atividade] || '-'} · Treinos: ${TREINO[nivelTreino(p)].curto}`);
     L.push(`Meta: ${n1(p.meta_kg)} kg até ${dataBR(p.data_meta)}${m.peso ? ` · Calorias por dia: ~${n0(metaKcal(p, m.peso, m.gordura))} kcal (${p.kcal_meta >= 1000 ? 'definida pela pessoa' : 'calculada pelo app'}) · Proteína por dia: ${metaProteina(p, m.peso).join(' a ')} g` : ''}`);
   }
+  const dtR = dietaDe(d.Saude || []);
+  if (dtR.escolhida) L.push(`Dieta escolhida no app: ${dtR.d.nome} (desde ${dataBR(dtR.desde)}). As calorias seguem a meta acima.`);
   const med = no(m.medidas);
   if (m.peso) {
     const imc = p ? m.peso / p.altura_m ** 2 : 0;
@@ -275,6 +277,7 @@ function telaSobre() {
     <div class="card"><b>Exercícios</b><p class="nota">kcal = MET × peso × horas, com MET do Compêndio de Atividades Físicas. Vídeos incluem pausas, então o gasto real pode ser menor.</p></div>
     <div class="card"><b>Metas</b><p class="nota">Ritmo seguro de até cerca de 1% do peso por semana. A projeção simula dia a dia o gasto, os treinos do plano e as calorias da meta, com 7.700 kcal ≈ 1 kg.</p></div>
     <div class="card"><b>Comida</b><p class="nota">${ALIMENTOS_BASE.length} alimentos com calorias e proteína da Tabela TACO (Unicamp) e rótulos comuns, com medidas caseiras convertidas em gramas.</p></div>
+    <div class="card"><b>Tipos de dieta</b><p class="nota">${DIETAS.length} dietas com regras, alimentos, cuidados e fontes (NEJM, JAMA, Harvard, NHLBI e outras). A dieta muda o que e quando comer; as calorias continuam as da meta, nunca abaixo do mínimo seguro.</p></div>
     <div class="card"><b>Proteína</b><p class="nota">Meta por kg de peso, conforme o treino marcado no perfil: não treina 0,8 a 1,0 g (recomendação diária para adultos); treino leve 1,2 a 1,6 g (ACSM e associações de nutrição dos EUA e Canadá, 2016); treino pesado 1,6 a 2,0 g (Sociedade Internacional de Nutrição Esportiva, 2017). Para quem está acima do peso, a conta usa o peso de IMC 25 ou a meta.</p></div>
     <div class="card"><b>Índices</b><p class="nota">IMC (OMS), cintura (OMS/ABESO), cintura ÷ altura, cintura ÷ quadril, % de gordura pela fita (Marinha dos EUA), pressão (Diretriz Brasileira de Hipertensão 2020) e glicemia (Sociedade Brasileira de Diabetes).</p></div>
     <div class="card"><b>Seus dados</b><p class="nota">Ficam na planilha do Google de vocês. Cada chave só lê e grava as linhas da própria pessoa. No modo demonstração, ficam só neste aparelho.</p></div>
@@ -286,6 +289,7 @@ function telaMais() {
   const p = localStorage.getItem('perfil');
   $('#app').innerHTML = `<h1>Mais</h1><p class="sub">${esc(p)}${online() ? '' : ' · demonstração, dados só neste aparelho'}</p>
     <a class="card menu" href="#/perfil"><b>👤 Meu perfil</b><small>Idade, altura, meta, ritmo e calorias</small></a>
+    <a class="card menu" href="#/dietas"><b>🥗 Tipos de dieta</b><small>Mediterrânea, DASH, low carb, jejum intermitente e outras</small></a>
     <a class="card menu" href="#/ia"><b>🤖 Assistente de IA</b><small>Peça para sua IA revisar dieta, treinos e saúde</small></a>
     <a class="card menu" href="#/relatorio"><b>📄 Relatório para médico</b><small>Copiar, compartilhar, planilha ou PDF</small></a>
     <a class="card menu" href="#/instalar"><b>📲 Instalar no celular</b><small>Android e iPhone</small></a>
