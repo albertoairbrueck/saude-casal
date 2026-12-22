@@ -7,7 +7,7 @@ const G = {
   cafe: 'Café da manhã e lanches', pao: 'Pães, bolos e biscoitos', arroz: 'Arroz, massas e grãos', feijao: 'Feijão e outros grãos',
   raiz: 'Batata, mandioca e milho', verdura: 'Verduras e legumes', carne: 'Carnes', frango: 'Frango', peixe: 'Peixes e frutos do mar',
   ovo: 'Ovos e frios', leite: 'Leite e iogurte', queijo: 'Queijos e cremes', fruta: 'Frutas', castanha: 'Castanhas e sementes',
-  gordura: 'Óleos, molhos e açúcar', bebida: 'Bebidas', prato: 'Pratos prontos', lanche: 'Lanches e salgados', doce: 'Doces e sobremesas'
+  gordura: 'Óleos, molhos e açúcar', bebida: 'Bebidas', prato: 'Pratos prontos', lanche: 'Lanches e salgados', doce: 'Doces e sobremesas', barra: 'Barras de proteína'
 };
 const CS = ['colher de sopa', 25], CSV = ['colher de servir', 45], ESC = ['escumadeira', 80];
 const ALIMENTOS_BASE = [
@@ -138,7 +138,7 @@ const ALIMENTOS_BASE = [
   [G.cafe, 'Tapioca com queijo', 250, 7, 'g', [['unidade', 100]]],
   [G.cafe, 'Crepioca', 167, 8, 'g', [['unidade (1 ovo)', 90]]],
   [G.cafe, 'Barra de cereal', 390, 5, 'g', [['unidade', 22]]],
-  [G.cafe, 'Barra de proteína', 378, 33, 'g', [['unidade', 45]]],
+  [G.barra, 'Barra de proteína (média)', 378, 33, 'g', [['1 barra', 45], ['1/2 barra', 22.5]], 'barrinha proteica whey'],
   [G.cafe, 'Cuscuz com ovo', 140, 6, 'g', [['prato', 200]]],
   // Frutas
   [G.fruta, 'Banana prata', 98, 1.3, 'g', [['unidade', 70]]],
@@ -306,7 +306,11 @@ const ALIMENTOS_BASE = [
   [G.doce, 'Chocottone Bauducco recheio de pistache com cobertura', 548, 10.4, 'g', [['fatia', 80], ['1/2 do chocotone de 450 g', 225], ['1/4 do chocotone de 450 g', 112], ['1/8 do chocotone de 450 g', 56]], 'chocotone panetone natal pistache'],
   [G.doce, 'Mini Chocottone Bauducco', 415, 8.4, 'g', [['unidade', 80], ['1/2 unidade', 40]], 'chocotone panetone natal'],
   [G.doce, 'Chocotonne Brigadeiro Cacau Show', 399, 6.1, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62]], 'chocotone chocottone panetone natal'],
-  [G.doce, 'Chocotone (outras marcas, média)', 400, 7, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62], ['1/2 do chocotone de 400 g', 200], ['1/4 do chocotone de 400 g', 100], ['1/8 do chocotone de 400 g', 50]], 'chocottone panetone natal']
+  [G.doce, 'Chocotone (outras marcas, média)', 400, 7, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62], ['1/2 do chocotone de 400 g', 200], ['1/4 do chocotone de 400 g', 100], ['1/8 do chocotone de 400 g', 50]], 'chocottone panetone natal'],
+  // Barras de proteína: valores do rótulo (porção de 1 barra convertida para 100 g)
+  [G.barra, 'Barra Nutrata Havanna (brownie de chocolate e dulce de leche)', 392.5, 27.5, 'g', [['1 barra', 40], ['1/2 barra', 20]], 'barrinha proteica nutrata'],
+  [G.barra, 'Barra Bold Thin (caramelo e amendoim)', 430, 30, 'g', [['1 barra', 40], ['1/2 barra', 20]], 'barrinha proteica bold'],
+  [G.barra, 'Barra Integralmedica Protein Crisp (doce de coco)', 387, 31.1, 'g', [['1 barra', 45], ['1/2 barra', 22.5]], 'barrinha proteica crisp']
 ].map(([grupo, nome, k100, p100, base, unidades, outros]) => ({ grupo, nome, k100, p100, base, outros: outros || '',
   unidades: [...unidades.map(([n, g]) => ({ nome: `${n} (${g} ${base})`, g })), { nome: base === 'ml' ? 'mililitros (ml)' : 'gramas (g)', g: 1, gramas: true }] }));
 
