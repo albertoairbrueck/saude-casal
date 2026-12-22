@@ -119,16 +119,20 @@ const FASES = {
   2: 'Semanas 3 a 8: 5 aulas de iniciante e 1 caminhada',
   3: 'Semana 9 em diante: 5 aulas de intermediário e 1 caminhada (se o iniciante ainda estiver puxado, continue nele)'
 };
-// Uma sessão = aquecimento + aula do tema + alongamento. Troca a aula a cada semana (Dia 1 a 5).
-function sessao(categoria, nivel, semana) {
+// Uma sessão = alongamento de início + aquecimento + aula do tema + alongamento final. Troca a aula a cada semana (Dia 1 a 5).
+// rot = 'A' ou 'B': os dias de aula alternam entre as duas rotinas de alongamento, para não repetir.
+function sessao(categoria, nivel, semana, rot = 'A') {
   const n = ((semana - 1) % 5) + 1, p = PREF[categoria];
   const itens = [`va-${p}-aqu1`, `va-${p}-${nivel === 'Iniciante' ? 'ini' : 'int'}${n}`].map(va).filter(Boolean);
-  return categoria === 'pilates' ? itens : [...itens, ALONGAMENTO_POS]; // as aulas de Pilates já terminam alongando
+  if (categoria === 'pilates') return itens; // as aulas de Pilates já começam e terminam alongando
+  const r = ALONGAMENTOS[rot] || ALONGAMENTOS.A;
+  return [r.inicio, ...itens, r.final];
 }
 function planoSemana(semana) {
   const f = fase(semana), nivel = f === 3 ? 'Intermediário' : 'Iniciante';
   const caminhada = min => ({ caminhada: true, nome: `Caminhada em ritmo moderado (${min} min)`, minutos: min, categoria: 'todos', nivel: 'Caminhada' });
-  const aula = c => ({ categoria: c, itens: sessao(c, nivel, semana) });
+  let k = semana; // alterna A e B a cada dia de aula (e de uma semana para a outra)
+  const aula = c => ({ categoria: c, itens: sessao(c, nivel, semana, c === 'pilates' ? 'A' : (k++ % 2 ? 'A' : 'B')) });
   if (f === 1) return { 1: aula('calistenia'), 2: caminhada(20), 3: aula('pilates'), 4: caminhada(20), 5: aula('boxe') };
   return { 1: aula('calistenia'), 2: aula('pilates'), 3: aula('boxe'), 4: aula('yoga'), 5: aula('muaythai'), 6: caminhada(30) };
 }

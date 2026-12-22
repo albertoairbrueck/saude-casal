@@ -11,6 +11,15 @@ const CATEGORIAS = [
 
 // id, categoria, nome, segundos, kcal por minuto (estimativa), passos, video
 const EXERCICIOS = [
+  // Pilates no tapete (exercícios avulsos, além das aulas completas do YouTube)
+  ['pil-hundred', 'pilates', 'Hundred (cem)', 40, 4, ['Deite de costas e tire cabeça e ombros do chão.', 'Pernas dobradas no ar (ou esticadas, se for fácil).', 'Bombeie os braços para cima e para baixo, inspirando em 5 e soltando o ar em 5.']],
+  ['pil-rollup', 'pilates', 'Roll up (enrolar a coluna)', 40, 4, ['Deite com as pernas esticadas e os braços acima da cabeça.', 'Suba enrolando a coluna, vértebra por vértebra, até alcançar os pés.', 'Desça devagar do mesmo jeito.']],
+  ['pil-circulo', 'pilates', 'Círculo com uma perna', 40, 3, ['Deite de costas com uma perna esticada para o teto.', 'Faça círculos pequenos com a perna, sem mexer o quadril.', 'Troque o sentido e depois a perna, na metade.']],
+  ['pil-ponte', 'pilates', 'Ponte', 40, 4, ['Deite de costas com os joelhos dobrados e os pés no chão.', 'Suba o quadril até o corpo ficar em linha dos ombros aos joelhos.', 'Desça devagar, apoiando a coluna aos poucos.']],
+  ['pil-tesoura', 'pilates', 'Alongamento de uma perna (tesoura)', 40, 5, ['Deite de costas com cabeça e ombros fora do chão.', 'Puxe um joelho ao peito e estique a outra perna no ar.', 'Troque as pernas num ritmo constante.']],
+  ['pil-natacao', 'pilates', 'Natação', 40, 5, ['De barriga para baixo, braços esticados à frente.', 'Tire braços, peito e pernas do chão.', 'Bata braços e pernas alternados, como se nadasse.']],
+  ['pil-prancha-perna', 'pilates', 'Prancha com elevação de perna', 40, 5, ['Em prancha com os braços esticados, corpo reto.', 'Suba uma perna esticada, sem deixar o quadril cair.', 'Desça e troque de perna.']],
+  ['pil-bola', 'pilates', 'Rolando como uma bola', 40, 4, ['Sente segurando as canelas, joelhos junto ao peito e pés fora do chão.', 'Role para trás até os ombros, sem apoiar a cabeça.', 'Volte rolando e equilibre-se de novo.']],
   // Yoga
   ['yog-montanha', 'yoga', 'Montanha (Tadasana)', 30, 2, ['Em pé, pés juntos ou na largura do quadril.', 'Braços ao lado do corpo, ombros relaxados.', 'Cresça pelo topo da cabeça e respire fundo.']],
   ['yog-gatovaca', 'yoga', 'Gato-vaca', 45, 3, ['Em quatro apoios.', 'Inspire afundando a coluna e olhando para frente (vaca).', 'Solte o ar arredondando as costas (gato).']],
@@ -54,11 +63,38 @@ const EXERCICIOS = [
   ['alo-quadriceps', 'alongamento', 'Quadríceps em pé', 40, 2, ['Em pé, dobre um joelho levando o calcanhar ao glúteo.', 'Segure o tornozelo, com os joelhos juntos.', 'Use o outro braço ou uma parede para se equilibrar. Troque de perna na metade.'], 'videos/alo-quadriceps.mp4?v=2'],
   ['alo-posterior', 'alongamento', 'Posterior da coxa sentado', 40, 2, ['Sente com as pernas esticadas à frente.', 'Incline o tronco à frente a partir do quadril, com as costas retas.', 'Leve as mãos em direção aos pés, sem forçar.'], 'videos/alo-posterior.mp4?v=2'],
   ['alo-panturrilha', 'alongamento', 'Panturrilha em afundo', 40, 2, ['Dê um passo à frente e dobre o joelho da frente.', 'Perna de trás esticada, com o calcanhar no chão.', 'Mãos no joelho da frente. Troque de perna na metade.'], 'videos/alo-panturrilha.mp4?v=2'],
-  ['alo-joelho', 'alongamento', 'Joelho ao peito deitado', 40, 2, ['Deite de costas com as pernas esticadas.', 'Abrace um joelho e puxe em direção ao peito.', 'Respire fundo. Troque de perna na metade.'], 'videos/alo-joelho.mp4?v=2']
+  ['alo-joelho', 'alongamento', 'Joelho ao peito deitado', 40, 2, ['Deite de costas com as pernas esticadas.', 'Abrace um joelho e puxe em direção ao peito.', 'Respire fundo. Troque de perna na metade.'], 'videos/alo-joelho.mp4?v=2'],
+  // Alongamento final B
+  ['fin-peitoral', 'alongamento', 'Peitoral com mãos atrás', 40, 2, ['Entrelace as mãos atrás das costas.', 'Estique os braços e abra o peito.', 'Olhe um pouco para cima, sem forçar o pescoço.']],
+  ['fin-antebraco', 'alongamento', 'Antebraço e punho', 40, 2, ['Estique um braço à frente, palma para baixo.', 'Com a outra mão, puxe os dedos para baixo e para trás.', 'Troque de braço na metade.']],
+  ['fin-borboleta', 'alongamento', 'Borboleta sentado', 40, 2, ['Sente e junte as solas dos pés.', 'Segure os pés e deixe os joelhos descerem para os lados.', 'Coluna reta, respire fundo.']],
+  ['fin-gluteo', 'alongamento', 'Glúteo sentado (abraçar o joelho)', 40, 2, ['Sente com uma perna esticada.', 'Dobre a outra e abrace o joelho, puxando para o peito.', 'Troque de perna na metade.']],
+  ['fin-lombar', 'alongamento', 'Lombar: joelhos ao peito', 40, 2, ['Deite de costas.', 'Abrace os dois joelhos junto ao peito.', 'Balance devagar para relaxar a lombar.']],
+  ['fin-adutor', 'alongamento', 'Adutor com agachamento lateral', 40, 2, ['Pés bem afastados.', 'Dobre um joelho levando o peso para esse lado, com a outra perna esticada.', 'Segure e troque de lado na metade.']],
+  ['fin-flexor', 'alongamento', 'Flexor do quadril ajoelhado', 40, 2, ['Ajoelhe com uma perna à frente, joelho a 90°.', 'Leve o quadril à frente e os braços para cima.', 'Troque de perna na metade.']],
+  ['fin-corpo', 'alongamento', 'Alongamento do corpo todo deitado', 40, 2, ['Deite de costas.', 'Leve os braços por cima da cabeça e estique as pontas dos pés.', 'Cresça, como se puxassem suas mãos e seus pés.']],
+  // Alongamento de início A (com movimento, para aquecer)
+  ['ini-bracos', 'alongamento', 'Círculos com os braços', 40, 3, ['Em pé, braços esticados.', 'Faça círculos grandes para frente, passando os braços perto das orelhas.', 'Na metade do tempo, troque o sentido (para trás).']],
+  ['ini-quadril', 'alongamento', 'Círculos com o quadril', 40, 3, ['Pés um pouco afastados, mãos na cintura.', 'Desenhe círculos com o quadril, devagar.', 'Na metade, troque o sentido.']],
+  ['ini-marcha', 'alongamento', 'Marcha com joelho alto', 40, 4, ['Marche no lugar subindo bem os joelhos.', 'Braços dobrados acompanhando, como numa corrida.', 'Mantenha o tronco reto.']],
+  ['ini-balanco', 'alongamento', 'Balanço de perna', 40, 3, ['Em pé, apoie a mão numa parede se precisar.', 'Balance uma perna para frente e para trás, sem forçar.', 'Troque de perna na metade.']],
+  ['ini-lateral', 'alongamento', 'Inclinação lateral alternada', 40, 3, ['Pés afastados.', 'Leve um braço por cima da cabeça e incline para o lado.', 'Alterne os lados num ritmo tranquilo.']],
+  ['ini-tronco', 'alongamento', 'Giro do tronco', 40, 3, ['Pés afastados, joelhos soltos.', 'Gire o tronco de um lado para o outro, com os braços soltos.', 'Olhe para o lado do giro.']],
+  // Alongamento de início B
+  ['inib-abraco', 'alongamento', 'Abrir e fechar os braços', 40, 3, ['Abra os braços na altura dos ombros.', 'Feche cruzando os braços, como num abraço.', 'Alterne qual braço fica por cima.']],
+  ['inib-calcanhar', 'alongamento', 'Calcanhar ao glúteo', 40, 5, ['Corra no lugar levando os calcanhares em direção ao glúteo.', 'Braços acompanhando.', 'Ritmo leve.']],
+  ['inib-afundo', 'alongamento', 'Afundo com braços para cima', 40, 4, ['Um pé à frente e outro atrás.', 'Desça dobrando os joelhos e leve os braços para cima.', 'Suba e repita. Troque de perna na metade.']],
+  ['inib-bomdia', 'alongamento', 'Inclinação com quadril (bom dia)', 40, 3, ['Mãos na cintura, joelhos levemente dobrados.', 'Leve o quadril para trás e incline o tronco à frente, com as costas retas.', 'Volte devagar.']],
+  ['inib-alcance', 'alongamento', 'Alcance alternado para cima', 40, 3, ['Em pé, braços ao lado do corpo.', 'Estique um braço bem alto, como se fosse pegar algo.', 'Alterne os braços.']],
+  ['inib-panturrilha', 'alongamento', 'Ponta dos pés com braços para cima', 40, 3, ['Em pé, pés na largura do quadril.', 'Suba na ponta dos pés levando os braços para cima.', 'Desça devagar e repita.']]
 ].map(([id, categoria, nome, segundos, kcal_min, passos, video]) => ({ id, categoria, nome, segundos, kcal_min, passos, video: video || '' }));
+// Todos os exercícios têm animação própria em loop (pasta videos/). A coluna "video" da planilha, quando preenchida, ainda substitui.
+EXERCICIOS.forEach(e => { if (!e.video) e.video = `videos/${e.id}.mp4?v=3`; });
 
 // Aulas em sequência (aula guiada): exercícios com descanso entre eles, repetidos em "voltas".
 const AULAS = [
+  { id: 'pil-tapete', categoria: 'pilates', nome: 'Pilates no tapete', nivel: 'Iniciante', descanso: 15, voltas: 1,
+    itens: ['pil-hundred', 'pil-rollup', 'pil-circulo', 'pil-ponte', 'pil-tesoura', 'pil-natacao', 'pil-prancha-perna', 'pil-bola'] },
   { id: 'yog-manha', categoria: 'yoga', nome: 'Yoga para acordar', nivel: 'Iniciante', descanso: 5, voltas: 2,
     itens: ['yog-montanha', 'yog-gatovaca', 'yog-cao', 'yog-guerreiro1', 'yog-guerreiro2', 'yog-arvore', 'yog-crianca'] },
   { id: 'yog-relax', categoria: 'yoga', nome: 'Yoga para relaxar', nivel: 'Iniciante', descanso: 5, voltas: 2,
@@ -75,17 +111,26 @@ const AULAS = [
     itens: ['mt-guarda', 'mt-teep', 'mt-circular', 'mt-joelhada', 'mt-cotovelada'] },
   { id: 'mt-cardio', categoria: 'muaythai', nome: 'Muay Thai cardio', nivel: 'Intermediário', descanso: 15, voltas: 2,
     itens: ['mt-guarda', 'mt-combo', 'mt-joelhada', 'mt-shadow', 'mt-combo', 'mt-shadow'] },
-  { id: 'alo-pos', categoria: 'alongamento', nome: 'Alongamento pós-treino', nivel: 'Alongamento', descanso: 5, voltas: 1,
-    itens: ['alo-pescoco', 'alo-ombro', 'alo-triceps', 'alo-lateral', 'alo-quadriceps', 'alo-posterior', 'alo-panturrilha', 'alo-joelho'] }
+  // Alongamentos: dois dias diferentes (A e B) que se alternam no plano, cada um com início e final
+  { id: 'alo-ini-a', categoria: 'alongamento', nome: 'Alongamento de início A', nivel: 'Alongamento', descanso: 5, voltas: 1,
+    itens: ['ini-bracos', 'ini-quadril', 'ini-marcha', 'ini-balanco', 'ini-lateral', 'ini-tronco'] },
+  { id: 'alo-pos', categoria: 'alongamento', nome: 'Alongamento final A', nivel: 'Alongamento', descanso: 5, voltas: 1,
+    itens: ['alo-pescoco', 'alo-ombro', 'alo-triceps', 'alo-lateral', 'alo-quadriceps', 'alo-posterior', 'alo-panturrilha', 'alo-joelho'] },
+  { id: 'alo-ini-b', categoria: 'alongamento', nome: 'Alongamento de início B', nivel: 'Alongamento', descanso: 5, voltas: 1,
+    itens: ['inib-abraco', 'inib-calcanhar', 'inib-afundo', 'inib-bomdia', 'inib-alcance', 'inib-panturrilha'] },
+  { id: 'alo-pos-b', categoria: 'alongamento', nome: 'Alongamento final B', nivel: 'Alongamento', descanso: 5, voltas: 1,
+    itens: ['fin-peitoral', 'fin-antebraco', 'fin-borboleta', 'fin-gluteo', 'fin-lombar', 'fin-adutor', 'fin-flexor', 'fin-corpo'] }
 ];
 AULAS.forEach(a => { a.sequencia = Array(a.voltas || 1).fill(a.itens).flat(); });
 
-// O alongamento do fim de cada aula do plano é a aula guiada acima (vídeos próprios), no lugar dos vídeos do YouTube.
-const ALONGAMENTO_POS = (() => {
-  const a = AULAS.find(x => x.id === 'alo-pos');
+// O alongamento de início e o final de cada aula do plano são as aulas guiadas acima (vídeos próprios), no lugar do YouTube.
+// Cada uma vira um item do plano, com a duração somada dos exercícios e descansos.
+const itemAlongamento = id => {
+  const a = AULAS.find(x => x.id === id);
   const seg = a.sequencia.reduce((t, i) => t + EXERCICIOS.find(e => e.id === i).segundos, 0) + a.descanso * (a.sequencia.length - 1);
   return { id: a.id, categoria: a.categoria, nome: a.nome, canal: 'Better Every Day', minutos: Math.round(seg / 60), nivel: 'Alongamento', kcal_min: 2, video: '', aulaGuiada: true };
-})();
+};
+const ALONGAMENTOS = { A: { inicio: itemAlongamento('alo-ini-a'), final: itemAlongamento('alo-pos') }, B: { inicio: itemAlongamento('alo-ini-b'), final: itemAlongamento('alo-pos-b') } };
 
 // Aulas completas do YouTube para fazer junto (em casa, sem equipamento), até ~30 min, aprovadas em 16/12/2026.
 // Cada tema tem 5 aulas por nível (uma por dia, 5 dias por semana), mais uma de aquecimento. O alongamento final é a aula guiada 'alo-pos'.

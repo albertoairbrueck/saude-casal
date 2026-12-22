@@ -93,9 +93,9 @@ function telaCategoria(id) {
       <a class="card aula" href="#/video/${v.id}" style="--cor:${c.cor}"><b>▶ ${niveis.length > 1 ? '' : `Dia ${i + 1}: `}${esc(v.nome)}</b>
       <small>${esc(v.nivel)} · ${v.minutos} min · ${kcalTxt(ESTADO.peso && kcalVideo(v, ESTADO.peso))} · ${esc(v.canal)}</small></a>`).join('')}` : '';
     }).join('')}
-    ${id !== 'alongamento' && id !== 'pilates' ? `<h3>Alongamento (depois da aula)</h3>
-      <a class="card aula" href="#/aula/alo-pos" style="--cor:${cat('alongamento').cor}"><b>▶ ${esc(ALONGAMENTO_POS.nome)}</b>
-      <small>${ALONGAMENTO_POS.minutos} min · aula guiada com vídeo de cada alongamento</small></a>` : ''}
+    ${id !== 'alongamento' && id !== 'pilates' ? `<h3>Alongamento (antes e depois da aula)</h3>
+      <a class="card aula" href="#/cat/alongamento" style="--cor:${cat('alongamento').cor}"><b>▶ Alongamentos de início e final</b>
+      <small>Dois dias diferentes (A e B), com vídeo de cada alongamento</small></a>` : ''}
     ${aulas.length ? '<h2>Aulas guiadas</h2>' : ''}${aulas.map(a => `
       <a class="card aula" href="#/aula/${a.id}" style="--cor:${c.cor}"><b>${esc(a.nome)}</b>
       <small>${a.nivel} · ${Math.round(duracaoAula(a) / 60)} min · ${kcalTxt(kcalAula(a))} · ${a.itens.length} exercícios × ${a.voltas} voltas</small></a>`).join('')}

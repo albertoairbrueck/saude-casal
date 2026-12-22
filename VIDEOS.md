@@ -13,9 +13,17 @@ Também serve o link direto de um arquivo de vídeo (.mp4), por exemplo um víde
 
 Dica: na busca, prefira vídeos com o filtro "Menos de 4 minutos".
 
-## Alongamento com vídeos próprios (21/12/2026)
+## Vídeos próprios: alongamentos e exercícios (21 e 22/12/2026)
 
-O alongamento do fim das aulas não usa mais vídeos do YouTube. É a aula guiada **Alongamento pós-treino** (`alo-pos`, categoria Alongamento): 8 alongamentos de 40 segundos, cada um com uma animação curta em loop, sem som, que fica na pasta `videos/` do app (`alo-pescoco.mp4`, `alo-ombro.mp4`, `alo-triceps.mp4`, `alo-lateral.mp4`, `alo-quadriceps.mp4`, `alo-posterior.mp4`, `alo-panturrilha.mp4`, `alo-joelho.mp4`). O plano da semana coloca essa aula no fim de cada dia de Yoga, Calistenia, Boxe e Muay Thai.
+Todos os exercícios do app têm uma animação curta em loop, sem som, na pasta `videos/` (o nome do arquivo é o **id** do exercício). Se a coluna **video** da planilha estiver preenchida, ela continua valendo no lugar da animação.
+
+O alongamento não usa mais o YouTube. São duas rotinas diferentes, A e B, que se alternam a cada dia de aula do plano (Yoga, Calistenia, Boxe e Muay Thai), cada uma com início e final:
+- **Alongamento de início A** (`alo-ini-a`): círculos com os braços, círculos com o quadril, marcha com joelho alto, balanço de perna, inclinação lateral alternada e giro do tronco.
+- **Alongamento final A** (`alo-pos`): pescoço, ombro, tríceps, inclinação lateral, quadríceps, posterior da coxa, panturrilha e joelho ao peito.
+- **Alongamento de início B** (`alo-ini-b`): abrir e fechar os braços, calcanhar ao glúteo, afundo com braços para cima, bom dia, alcance alternado e ponta dos pés.
+- **Alongamento final B** (`alo-pos-b`): peitoral, antebraço, borboleta, glúteo, lombar, adutor, flexor do quadril e corpo todo deitado.
+
+Os dias de Pilates do plano seguem só com a aula da Madeleine Abeid, que já começa e termina alongando. Na categoria Pilates também há 8 exercícios de tapete com animação própria e a aula guiada **Pilates no tapete** (`pil-tapete`).
 
 ## Aulas completas do YouTube (aprovadas em 16/12/2026)
 
