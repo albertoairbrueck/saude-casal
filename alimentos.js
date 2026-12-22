@@ -310,7 +310,9 @@ const ALIMENTOS_BASE = [
   // Barras de proteína: valores do rótulo (porção de 1 barra convertida para 100 g)
   [G.barra, 'Barra Nutrata Havanna (brownie de chocolate e dulce de leche)', 392.5, 27.5, 'g', [['1 barra', 40], ['1/2 barra', 20]], 'barrinha proteica nutrata'],
   [G.barra, 'Barra Bold Thin (caramelo e amendoim)', 430, 30, 'g', [['1 barra', 40], ['1/2 barra', 20]], 'barrinha proteica bold'],
-  [G.barra, 'Barra Integralmedica Protein Crisp (doce de coco)', 387, 31.1, 'g', [['1 barra', 45], ['1/2 barra', 22.5]], 'barrinha proteica crisp']
+  [G.barra, 'Barra Integralmedica Protein Crisp (doce de coco)', 387, 31.1, 'g', [['1 barra', 45], ['1/2 barra', 22.5]], 'barrinha proteica crisp'],
+  // Bebidas com rótulo (lata de 290 ml = 120 kcal pelo rótulo; 100 ml = 42 kcal arredondado)
+  [G.bebida, 'Suco Del Valle sabor maracujá (lata)', 41.4, 0, 'ml', [['1 lata', 290], ['copo', 200]], 'néctar refresco del valle']
 ].map(([grupo, nome, k100, p100, base, unidades, outros]) => ({ grupo, nome, k100, p100, base, outros: outros || '',
   unidades: [...unidades.map(([n, g]) => ({ nome: `${n} (${g} ${base})`, g })), { nome: base === 'ml' ? 'mililitros (ml)' : 'gramas (g)', g: 1, gramas: true }] }));
 

@@ -1,4 +1,4 @@
-const V = 'v24', ARQ = ['./', 'index.html', 'style.css', 'api.js', 'exercicios.js', 'alimentos.js', 'saude.js', 'dietas.js', 'telas-saude.js', 'telas-dia.js', 'telas-mais.js', 'app.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const V = 'v25', ARQ = ['./', 'index.html', 'style.css', 'api.js', 'exercicios.js', 'alimentos.js', 'saude.js', 'dietas.js', 'telas-saude.js', 'telas-dia.js', 'telas-mais.js', 'app.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(ARQ))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Rede primeiro (sempre a versão mais nova); sem internet, usa a cópia guardada. Chamadas ao servidor (POST) não passam por aqui.
