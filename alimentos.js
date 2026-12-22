@@ -296,7 +296,17 @@ const ALIMENTOS_BASE = [
   [G.castanha, 'Amêndoa torrada', 581, 18.6, 'g', [['unidade', 1.2], ['punhado', 30]]],
   [G.castanha, 'Gergelim', 584, 21.2, 'g', [['colher de sopa', 10]]],
   [G.doce, 'Cocada branca', 449, 1.1, 'g', [['pedaço', 30]]],
-  [G.doce, 'Goiabada', 269, 0.6, 'g', [['fatia', 40]], 'doce de goiaba romeu e julieta']
+  [G.doce, 'Goiabada', 269, 0.6, 'g', [['fatia', 40]], 'doce de goiaba romeu e julieta'],
+  // Chocotones e panetones com gotas de chocolate: valores do rótulo de cada marca (porção de 80 g convertida para 100 g).
+  // A fração usa o peso da embalagem; se o seu for de outro tamanho, escolha gramas.
+  [G.doce, 'Panetone Santa Edwiges recheado de pistache com gotas de chocolate', 361, 5.6, 'g', [['fatia', 80], ['1/2 do panetone de 500 g', 250], ['1/4 do panetone de 500 g', 125], ['1/8 do panetone de 500 g', 62], ['1/2 do panetone de 800 g', 400], ['1/4 do panetone de 800 g', 200], ['1/8 do panetone de 800 g', 100]], 'chocotone chocottone pistache natal'],
+  [G.doce, 'Chocotone Santa Edwiges (gotas de chocolate)', 407, 7, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62]], 'chocottone panetone natal'],
+  [G.doce, 'Chocottone Bauducco', 380, 8, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62], ['1/2 do chocotone de 400 g', 200], ['1/4 do chocotone de 400 g', 100], ['1/8 do chocotone de 400 g', 50]], 'chocotone panetone natal'],
+  [G.doce, 'Chocottone Maxi Bauducco', 416, 6.1, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62]], 'chocotone panetone natal'],
+  [G.doce, 'Chocottone Bauducco recheio de pistache com cobertura', 548, 10.4, 'g', [['fatia', 80], ['1/2 do chocotone de 450 g', 225], ['1/4 do chocotone de 450 g', 112], ['1/8 do chocotone de 450 g', 56]], 'chocotone panetone natal pistache'],
+  [G.doce, 'Mini Chocottone Bauducco', 415, 8.4, 'g', [['unidade', 80], ['1/2 unidade', 40]], 'chocotone panetone natal'],
+  [G.doce, 'Chocotonne Brigadeiro Cacau Show', 399, 6.1, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62]], 'chocotone chocottone panetone natal'],
+  [G.doce, 'Chocotone (outras marcas, média)', 400, 7, 'g', [['fatia', 80], ['1/2 do chocotone de 500 g', 250], ['1/4 do chocotone de 500 g', 125], ['1/8 do chocotone de 500 g', 62], ['1/2 do chocotone de 400 g', 200], ['1/4 do chocotone de 400 g', 100], ['1/8 do chocotone de 400 g', 50]], 'chocottone panetone natal']
 ].map(([grupo, nome, k100, p100, base, unidades, outros]) => ({ grupo, nome, k100, p100, base, outros: outros || '',
   unidades: [...unidades.map(([n, g]) => ({ nome: `${n} (${g} ${base})`, g })), { nome: base === 'ml' ? 'mililitros (ml)' : 'gramas (g)', g: 1, gramas: true }] }));
 

@@ -114,6 +114,18 @@ async function telaDieta(dia) {
     try { await DADOS.addVarios('Refeicoes', itens); telaDieta(dia); } catch (e) { b.disabled = false; b.textContent = 'Tentar de novo'; alert('Não salvou: ' + e.message); }
   });
   ligarApagar('Refeicoes', () => telaDieta(dia), 'Apagar este alimento do dia?');
+  // Link que já abre um alimento escolhido: #/dieta?comer=<nome>&medida=<nome da medida>&qtd=1&refeicao=Lanche da tarde
+  const pre = paramsHash();
+  if (pre.comer) {
+    history.replaceState(null, '', '#/dieta' + (dia === hoje() ? '' : '/' + dia));
+    const a = lista.find(x => semAcento(x.nome) === semAcento(pre.comer));
+    if (a) {
+      const u = Math.max(0, pre.medida ? a.unidades.findIndex(x => semAcento(x.nome).startsWith(semAcento(pre.medida))) : 0), q = num(pre.qtd) > 0 ? num(pre.qtd) : undefined;
+      escolher(a, { u, q });
+      if (pre.refeicao && REFEICOES.includes(pre.refeicao)) $('#ref').value = pre.refeicao;
+      $('#addcard').scrollIntoView({ block: 'start' });
+    }
+  }
 }
 
 // ---------- Atividades (caminhada, bicicleta, corrida…) ----------
