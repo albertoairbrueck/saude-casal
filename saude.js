@@ -282,8 +282,8 @@ function doresAtivas(saude) {
 // Peso de referência: o peso atual, mas sem passar do peso de IMC 25 (ou da meta, se for maior), para não inflar a meta de quem está acima do peso.
 const TREINO = {
   nenhum: { txt: 'Não treino (ou quase nunca)', curto: 'não treina', g: [0.8, 1.0] },
-  leve: { txt: 'Treino leve ou moderado (até 3 vezes por semana, como as aulas do app)', curto: 'treino leve ou moderado', g: [1.2, 1.6] },
-  pesado: { txt: 'Treino pesado (4 vezes ou mais por semana, bem puxado)', curto: 'treino pesado', g: [1.6, 2.0] }
+  leve: { txt: 'Treino leve (até 3 vezes por semana)', curto: 'treino leve ou moderado', g: [1.2, 1.6] },
+  pesado: { txt: 'Treino pesado (4 vezes ou mais, puxado)', curto: 'treino pesado', g: [1.6, 2.0] }
 };
 const nivelTreino = p => TREINO[p && p.nivel] ? p.nivel : 'leve';
 const pesoRefProteina = (p, peso) => Math.min(peso, Math.max(p.meta_kg || peso, 25 * p.altura_m ** 2));
