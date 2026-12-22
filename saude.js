@@ -275,4 +275,16 @@ function doresAtivas(saude) {
     .forEach(s => { ult[semAcento(s.texto || 'sem local')] = s; });
   return Object.values(ult).filter(s => s.valor1 >= 3 && s.data >= diasAtras(14));
 }
-const metaProteina = (p, peso) => { const ref = Math.min(peso, Math.max(p.meta_kg || peso, 25 * p.altura_m ** 2)); return [Math.round(ref * 1.2), Math.round(ref * 1.6)]; };
+// Proteína por dia em g por kg, pelo nível de treino marcado no perfil (coluna "nivel" da aba Perfis).
+// Não treina: 0,8 g/kg é a recomendação diária para adultos saudáveis (RDA), até 1,0.
+// Treino leve: 1,2 a 1,6 g/kg, faixa de baixo para quem se exercita (ACSM, Academy of Nutrition and Dietetics e Dietitians of Canada, 2016; ISSN, 2018).
+// Treino pesado: 1,6 a 2,0 g/kg (ISSN, posição sobre proteína e exercício, 2017).
+// Peso de referência: o peso atual, mas sem passar do peso de IMC 25 (ou da meta, se for maior), para não inflar a meta de quem está acima do peso.
+const TREINO = {
+  nenhum: { txt: 'Não treino (ou quase nunca)', curto: 'não treina', g: [0.8, 1.0] },
+  leve: { txt: 'Treino leve ou moderado (até 3 vezes por semana, como as aulas do app)', curto: 'treino leve ou moderado', g: [1.2, 1.6] },
+  pesado: { txt: 'Treino pesado (4 vezes ou mais por semana, bem puxado)', curto: 'treino pesado', g: [1.6, 2.0] }
+};
+const nivelTreino = p => TREINO[p && p.nivel] ? p.nivel : 'leve';
+const pesoRefProteina = (p, peso) => Math.min(peso, Math.max(p.meta_kg || peso, 25 * p.altura_m ** 2));
+const metaProteina = (p, peso) => { const ref = pesoRefProteina(p, peso), [a, b] = TREINO[nivelTreino(p)].g; return [Math.round(ref * a), Math.round(ref * b)]; };

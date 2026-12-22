@@ -59,14 +59,21 @@ async function telaPerfil() {
       <div class="duas"><label>Peso da meta (kg)<input id="meta" inputmode="decimal" value="${p.meta_kg ? String(p.meta_kg).replace('.', ',') : ''}"></label>
       <label>Até quando<input id="dmeta" type="date" value="${esc(p.data_meta || '2027-03-31')}"></label></div>
       <label>Seu dia a dia, sem contar os treinos<select id="ativ">${op('sedentario', 'Sentado a maior parte do dia', p.atividade)}${op('leve', 'Anda um pouco (trabalho em pé, a pé)', p.atividade)}${op('moderado', 'Bastante ativo (trabalho braçal)', p.atividade)}</select></label>
+      <label>Seus treinos<select id="treino">${Object.entries(TREINO).map(([v, t]) => op(v, t.txt, nivelTreino(p))).join('')}</select></label>
+      <p class="nota" id="protNota"></p>
       <label>Ritmo para perder peso<select id="ritmo">${op('leve', 'Leve (cerca de 300 kcal a menos por dia)', p.ritmo)}${op('moderado', 'Moderado (cerca de 500 kcal a menos)', p.ritmo)}${op('rapido', 'Mais rápido (cerca de 750 kcal a menos, com piso seguro)', p.ritmo)}</select></label>
       <details ${p.kcal_meta ? 'open' : ''}><summary>Meta de calorias própria (opcional)</summary>
         <label>Calorias por dia que o nutricionista, o médico ou a IA indicou<input id="kmeta" inputmode="numeric" placeholder="deixe vazio para o app calcular" value="${p.kcal_meta || ''}"></label>
         <p class="nota">Se preencher, o app usa esse número no lugar do cálculo dele.</p></details>
       <button id="salvar">Salvar perfil</button><p id="msg" class="nota"></p></div>`;
+  // Mostra na hora a meta de proteína do nível escolhido.
+  const notaProt = () => { const [a, b] = TREINO[$('#treino').value].g, alt = num($('#altura').value), alt_m = alt > 3 ? alt / 100 : alt, w = m.peso || num($('#peso') && $('#peso').value);
+    const g = `${a.toFixed(1).replace('.', ',')} a ${b.toFixed(1).replace('.', ',')} g de proteína por kg`;
+    $('#protNota').textContent = w >= 30 && alt_m >= 1.2 ? (([x, y]) => `Meta de proteína: cerca de ${x} a ${y} g por dia (${g}).`)(metaProteina({ nivel: $('#treino').value, altura_m: alt_m, meta_kg: num($('#meta').value) }, w)) : `Meta de proteína: ${g}.`; };
+  ['#treino', '#altura', '#meta', '#peso'].forEach(s => $(s) && ($(s).oninput = $(s).onchange = notaProt)); notaProt();
   $('#salvar').onclick = () => {
     const item = { sexo: $('#sexo').value, idade: num($('#idade').value), altura_m: num($('#altura').value), meta_kg: num($('#meta').value),
-      data_meta: $('#dmeta').value, atividade: $('#ativ').value, ritmo: $('#ritmo').value, peso_kg: m.peso || num($('#peso') && $('#peso').value),
+      data_meta: $('#dmeta').value, atividade: $('#ativ').value, nivel: $('#treino').value, ritmo: $('#ritmo').value, peso_kg: m.peso || num($('#peso') && $('#peso').value),
       kcal_meta: vazio($('#kmeta').value) ? '' : num($('#kmeta').value), data: hoje() };
     if (item.altura_m > 3) item.altura_m /= 100; // digitou em cm
     const erro = !item.sexo ? 'Escolha o sexo.' : !(item.idade >= 14 && item.idade <= 100) ? 'Confira a idade.' :
@@ -187,7 +194,7 @@ async function telaIndicacao() {
       <small>${p.kcal_meta >= 1000 ? 'Meta que você definiu no perfil.' : `Seu gasto estimado sem treino é ${n0(gasto)} kcal. Os treinos gastam a mais, e essa diferença é o que faz o peso baixar. O app nunca sugere menos de ${n0(piso(p, m.peso, m.gordura))} kcal.`}</small></div>
     <div class="card"><b>Como montar o dia</b><ul>
       <li>Metade do prato com verduras e legumes, 1/4 com arroz, feijão, batata ou mandioca e 1/4 com carne, frango, peixe ou ovo.</li>
-      <li>Proteína: cerca de ${pMin} a ${pMax} g por dia, espalhada nas refeições (ajuda a manter o músculo enquanto perde gordura).</li>
+      <li>Proteína: cerca de ${pMin} a ${pMax} g por dia (${TREINO[nivelTreino(p)].curto}), espalhada nas refeições. Ajuda a manter o músculo enquanto perde gordura. Para mudar o nível de treino, use o <a href="#/perfil">perfil</a>.</li>
       <li>Água: cerca de ${n1(aguaMetaMl(m.peso) / 1000)} litros por dia, mais nos dias de treino e de calor.</li>
       <li>Sai cedo? Deixe o café pronto na véspera (pão com queijo, fruta, iogurte) ou leve na bolsa.</li>
       <li>Almoço às 14h: um lanche pequeno às 10h (fruta ou castanhas) evita chegar com muita fome.</li>

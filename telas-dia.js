@@ -71,7 +71,7 @@ async function telaDieta(dia) {
     $('#addcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const mostrar = achados => {
-    $('#res').innerHTML = achados.map((a, i) => `<button class="item" data-i="${i}"><span>${esc(a.nome)}</span><small>${a.meu ? esc(a.unidades[0].nome) : `${n0(a.k100)} kcal/100 ${a.base}`}</small></button>`).join('');
+    $('#res').innerHTML = achados.map((a, i) => `<button class="item" data-i="${i}"><span>${esc(a.nome)}</span><small>${a.meu ? esc(a.unidades[0].nome) : `${n0(a.k100)} kcal · ${n1(a.p100)} g prot./100 ${a.base}`}</small></button>`).join('');
     document.querySelectorAll('#res .item').forEach(b => b.onclick = () => escolher(achados[b.dataset.i]));
   };
   const recentesHtml = $('#res').innerHTML;

@@ -23,6 +23,7 @@ async function telaHoje() {
   try { [m, refs, feitos, agua, saude] = await Promise.all([meusDados(), DADOS.ler('Refeicoes'), DADOS.ler('Feitos'), DADOS.ler('Agua'), DADOS.ler('Saude')]); } catch (e) { return falhou(e); }
   const dia = hoje(), nome = localStorage.getItem('perfil');
   const comido = somaDia(refs, dia, 'kcal'), gasto = somaDia(feitos, dia, 'kcal'), minutos = somaDia(feitos, dia, 'minutos');
+  const protDia = somaDia(refs, dia, 'prot'), pMeta = m.perfil && m.peso ? metaProteina(m.perfil, m.peso) : null;
   const ml = somaDia(agua, dia, 'ml'), metaAgua = aguaMetaMl(m.peso), meta = m.perfil && m.peso ? metaKcal(m.perfil, m.peso, m.gordura) : 0;
   const s = semanaDoPlano(m.perfil && m.perfil.inicio), dPlano = planoSemana(s)[new Date(dia + 'T12:00').getDay()];
   const feitosHoje = feitos.filter(f => f.data === dia);
@@ -44,6 +45,8 @@ async function telaHoje() {
       <div class="tres"><div><b>${n0(comido)}</b><small>comeu</small></div><div><b>${n0(gasto)}</b><small>gastou treinando</small></div>
       <div><b class="${meta && comido > meta ? 'erro' : ''}">${meta ? n0(Math.abs(meta - comido)) : '–'}</b><small>${meta ? comido > meta ? 'acima da meta' : 'restam' : 'meta: complete o perfil'}</small></div></div>
       ${meta ? `<div class="barra"><i style="width:${Math.min(comido / meta * 100, 100)}%;${comido > meta ? 'background:var(--alerta)' : ''}"></i></div><small>Meta do dia: ~${n0(meta)} kcal</small>` : ''}
+      ${pMeta ? `<p class="prot-linha"><b>Proteína: ${n0(protDia)} g</b> <small>de ${pMeta[0]} a ${pMeta[1]} g${protDia >= pMeta[0] ? ' · meta batida ✓' : ` · faltam ${n0(pMeta[0] - protDia)} g`}</small></p>
+      <div class="barra"><i style="width:${Math.min(protDia / pMeta[0] * 100, 100)}%;background:var(--proteina)"></i></div>` : ''}
       <a class="botao" href="#/dieta">+ Anotar comida</a></div>
     <h2>Treino de hoje · semana ${s}</h2><div class="card">${treino}</div>
     ${feitosHoje.length ? `<p class="nota">Hoje: ${feitosHoje.length} ${feitosHoje.length > 1 ? 'atividades' : 'atividade'}, ${n0(minutos)} min.</p>` : ''}
@@ -104,8 +107,8 @@ function textoRelatorio(d, m, dias) {
   L.push(`RESUMO DE SAÚDE · ${localStorage.getItem('perfil')} · ${dias ? `últimos ${dias} dias (${dataBR(desde)} a ${dataBR(hoje())})` : `todo o histórico até ${dataBR(hoje())}`}`);
   L.push('Dados anotados pela própria pessoa no app Better Every Day. Calorias de comida e de exercício são estimativas.');
   if (p) {
-    L.push('', 'PERFIL', `Sexo: ${p.sexo === 'F' ? 'feminino' : 'masculino'} · Idade: ${p.idade} anos · Altura: ${String(p.altura_m).replace('.', ',')} m · Rotina: ${ATIV_TXT[p.atividade] || '-'}`);
-    L.push(`Meta: ${n1(p.meta_kg)} kg até ${dataBR(p.data_meta)}${m.peso ? ` · Calorias por dia: ~${n0(metaKcal(p, m.peso, m.gordura))} kcal (${p.kcal_meta >= 1000 ? 'definida pela pessoa' : 'calculada pelo app'})` : ''}`);
+    L.push('', 'PERFIL', `Sexo: ${p.sexo === 'F' ? 'feminino' : 'masculino'} · Idade: ${p.idade} anos · Altura: ${String(p.altura_m).replace('.', ',')} m · Rotina: ${ATIV_TXT[p.atividade] || '-'} · Treinos: ${TREINO[nivelTreino(p)].curto}`);
+    L.push(`Meta: ${n1(p.meta_kg)} kg até ${dataBR(p.data_meta)}${m.peso ? ` · Calorias por dia: ~${n0(metaKcal(p, m.peso, m.gordura))} kcal (${p.kcal_meta >= 1000 ? 'definida pela pessoa' : 'calculada pelo app'}) · Proteína por dia: ${metaProteina(p, m.peso).join(' a ')} g` : ''}`);
   }
   const med = no(m.medidas);
   if (m.peso) {
@@ -270,6 +273,7 @@ function telaSobre() {
     <div class="card"><b>Exercícios</b><p class="nota">kcal = MET × peso × horas, com MET do Compêndio de Atividades Físicas. Vídeos incluem pausas, então o gasto real pode ser menor.</p></div>
     <div class="card"><b>Metas</b><p class="nota">Ritmo seguro de até cerca de 1% do peso por semana. A projeção simula dia a dia o gasto, os treinos do plano e as calorias da meta, com 7.700 kcal ≈ 1 kg.</p></div>
     <div class="card"><b>Comida</b><p class="nota">${ALIMENTOS_BASE.length} alimentos com calorias e proteína da Tabela TACO (Unicamp) e rótulos comuns, com medidas caseiras convertidas em gramas.</p></div>
+    <div class="card"><b>Proteína</b><p class="nota">Meta por kg de peso, conforme o treino marcado no perfil: não treina 0,8 a 1,0 g (recomendação diária para adultos); treino leve 1,2 a 1,6 g (ACSM e associações de nutrição dos EUA e Canadá, 2016); treino pesado 1,6 a 2,0 g (Sociedade Internacional de Nutrição Esportiva, 2017). Para quem está acima do peso, a conta usa o peso de IMC 25 ou a meta.</p></div>
     <div class="card"><b>Índices</b><p class="nota">IMC (OMS), cintura (OMS/ABESO), cintura ÷ altura, cintura ÷ quadril, % de gordura pela fita (Marinha dos EUA), pressão (Diretriz Brasileira de Hipertensão 2020) e glicemia (Sociedade Brasileira de Diabetes).</p></div>
     <div class="card"><b>Seus dados</b><p class="nota">Ficam na planilha do Google de vocês. Cada chave só lê e grava as linhas da própria pessoa. No modo demonstração, ficam só neste aparelho.</p></div>
     ${AVISO}`;

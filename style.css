@@ -2,7 +2,7 @@
 :root{
   /* Cores do app: troque aqui para mudar o visual inteiro */
   /* --fundo é o marrom bem claro, quase branco (cor principal); --primaria é o marrom escuro dos botões e textos, para dar leitura */
-  --fundo:#f5eee6;--primaria:#7b5b43;--primaria2:#ebdfd1;
+  --fundo:#f5eee6;--primaria:#7b5b43;--primaria2:#ebdfd1;--proteina:#b8875c;
   --texto:#2f241c;--cinza:#6e5f53;--linha:#e6dccf;--borda:#d6c8b8;
   --sucesso:#2e7d4f;--alerta:#c4552f;--erro:#b3261e;--aviso:#b08a1e;--agua:#1c8fc4;--projecao:#7a6bc4;
   --abas:64px
@@ -131,3 +131,4 @@ details pre.relatorio{max-height:40vh;box-shadow:none;background:var(--fundo)}
 #abas a.on{color:var(--primaria)}
 @media (min-width:600px){h1{font-size:30px}}
 @media print{#abas,.voltar,button,a.botao,.segmento,.sub,.nota{display:none!important}body{background:#fff}main{padding:0;max-width:none}pre.relatorio{max-height:none;overflow:visible;box-shadow:none;font-size:11px}}
+.prot-linha{margin:10px 0 0}.prot-linha small{color:var(--cinza)}

@@ -5,7 +5,7 @@ Nenhum dado pessoal fica neste repositório: peso, metas e refeições ficam só
 
 ## Telas
 - **Hoje** (tela inicial): quanto comeu, quanto gastou treinando e quanto resta da meta do dia; treino de hoje com o botão para começar a próxima aula; água (+200/+300/+500 ml e desfazer); atalhos; aviso quando há dor registrada.
-- **Comida**: busca em 210 alimentos (base Tabela TACO e rótulos comuns) em 19 grupos, com medidas caseiras de cada um (colher de sopa, concha, fatia, pedaço, pote, unidade) ou gramas/ml. Escolhe a refeição (café, lanche da manhã, almoço, lanche da tarde, jantar, ceia; vem sugerida pela hora), mostra kcal e proteína na hora, lembra os itens usados há pouco, repete as refeições do dia anterior e guarda "Meus alimentos".
+- **Comida**: busca em 266 alimentos (base Tabela TACO e rótulos comuns) em 19 grupos, com medidas caseiras de cada um (colher de sopa, concha, fatia, pedaço, pote, unidade) ou gramas/ml. Escolhe a refeição (café, lanche da manhã, almoço, lanche da tarde, jantar, ceia; vem sugerida pela hora), mostra kcal e proteína na hora, lembra os itens usados há pouco, repete as refeições do dia anterior e guarda "Meus alimentos".
 - **Atividades fora das aulas**: caminhada, bicicleta ergométrica, corrida, natação, dança, musculação e outras (21), com intensidade e minutos; resumo dos 7 dias contra a referência de 150 min por semana.
 - **Peso e balança**: peso com confirmação e, opcional, os números da balança de bioimpedância (gordura, músculo, gordura visceral, água, massa óssea, basal, idade metabólica).
 - **Medidas do corpo**: cintura, quadril, pescoço, abdômen, braço e coxa; mostra IMC, risco pela cintura, relação cintura/altura, cintura/quadril e % de gordura pela fita (Marinha dos EUA).
@@ -21,7 +21,7 @@ Nenhum dado pessoal fica neste repositório: peso, metas e refeições ficam só
 - Aulas: kcal = MET × peso × horas. MET (Compêndio de Atividades Físicas 2024, aproximado):
   Pilates 3,0 / 3,5 / 4,0 · Yoga 2,5 / 3,0 / 4,0 · Calistenia 3,8 / 5,0 / 8,0 · Boxe 5,5 / 7,0 / 7,8 · Muay Thai 5,3 / 7,0 / 8,0 (iniciante / intermediário / avançado) · Aquecimento 3,5 · Alongamento 2,3 · Caminhada moderada 3,5.
 - Atividades: o mesmo cálculo de MET, com valores por intensidade (ex.: bicicleta ergométrica 3,5 / 6,8 / 8,8).
-- Proteína: 1,2 a 1,6 g por kg de um peso de referência. Água: ~30 ml por kg (até 3,5 L).
+- Proteína por kg de um peso de referência, pelo nível de treino do perfil (coluna nivel da aba Perfis): não treina 0,8 a 1,0 g (RDA); treino leve 1,2 a 1,6 g (ACSM/AND/DC 2016; ISSN 2018); treino pesado 1,6 a 2,0 g (ISSN 2017). Perfis antigos sem nível contam como treino leve. Água: ~30 ml por kg (até 3,5 L).
 - Índices: IMC (OMS), cintura (risco a partir de 94/80 cm e alto a partir de 102/88 cm), cintura/altura acima de 0,5, pressão pelas faixas da Sociedade Brasileira de Cardiologia, glicemia em jejum 100 e 126 mg/dL.
 - Projeção do peso: dia a dia, (gasto do dia + treinos do plano − calorias sugeridas) ÷ 7.700 kcal por kg.
 
