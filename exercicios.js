@@ -56,14 +56,14 @@ const EXERCICIOS = [
   ['mt-combo', 'muaythai', 'Combinação jab-direto-chute', 60, 10, ['Jab, direto e chute circular com a perna de trás.', 'Volte à guarda.', 'Repita trocando o lado do chute na metade.']],
   ['mt-shadow', 'muaythai', 'Shadow livre de Muay Thai', 60, 10, ['Mova-se na base.', 'Misture socos, chutes, joelhadas e cotoveladas.', 'Ritmo constante, sem prender a respiração.']],
   // Alongamento (vídeos próprios em videos/, animação em loop de cada movimento)
-  ['alo-pescoco', 'alongamento', 'Pescoço para os lados', 40, 2, ['Em pé, ombros relaxados.', 'Incline a cabeça levando a orelha em direção ao ombro.', 'Segure, volte ao centro e faça para o outro lado.'], 'videos/alo-pescoco.mp4?v=2'],
-  ['alo-ombro', 'alongamento', 'Ombro com braço cruzado', 40, 2, ['Leve um braço esticado na frente do peito.', 'Com a outra mão, puxe o braço perto do cotovelo.', 'Ombros baixos. Troque de lado na metade.'], 'videos/alo-ombro.mp4?v=2'],
-  ['alo-triceps', 'alongamento', 'Tríceps atrás da cabeça', 40, 2, ['Levante um braço e dobre o cotovelo, com a mão atrás da cabeça.', 'Com a outra mão, puxe o cotovelo de leve.', 'Troque de lado na metade.'], 'videos/alo-triceps.mp4?v=2'],
-  ['alo-lateral', 'alongamento', 'Inclinação lateral do tronco', 40, 2, ['Pés na largura do quadril.', 'Leve um braço por cima da cabeça e incline o tronco para o lado.', 'Volte ao centro e faça para o outro lado.'], 'videos/alo-lateral.mp4?v=2'],
-  ['alo-quadriceps', 'alongamento', 'Quadríceps em pé', 40, 2, ['Em pé, dobre um joelho levando o calcanhar ao glúteo.', 'Segure o tornozelo, com os joelhos juntos.', 'Use o outro braço ou uma parede para se equilibrar. Troque de perna na metade.'], 'videos/alo-quadriceps.mp4?v=2'],
-  ['alo-posterior', 'alongamento', 'Posterior da coxa sentado', 40, 2, ['Sente com as pernas esticadas à frente.', 'Incline o tronco à frente a partir do quadril, com as costas retas.', 'Leve as mãos em direção aos pés, sem forçar.'], 'videos/alo-posterior.mp4?v=2'],
-  ['alo-panturrilha', 'alongamento', 'Panturrilha em afundo', 40, 2, ['Dê um passo à frente e dobre o joelho da frente.', 'Perna de trás esticada, com o calcanhar no chão.', 'Mãos no joelho da frente. Troque de perna na metade.'], 'videos/alo-panturrilha.mp4?v=2'],
-  ['alo-joelho', 'alongamento', 'Joelho ao peito deitado', 40, 2, ['Deite de costas com as pernas esticadas.', 'Abrace um joelho e puxe em direção ao peito.', 'Respire fundo. Troque de perna na metade.'], 'videos/alo-joelho.mp4?v=2'],
+  ['alo-pescoco', 'alongamento', 'Pescoço para os lados', 40, 2, ['Em pé, ombros relaxados.', 'Incline a cabeça levando a orelha em direção ao ombro.', 'Segure, volte ao centro e faça para o outro lado.'], 'videos/alo-pescoco.mp4?v=4'],
+  ['alo-ombro', 'alongamento', 'Ombro com braço cruzado', 40, 2, ['Leve um braço esticado na frente do peito.', 'Com a outra mão, puxe o braço perto do cotovelo.', 'Ombros baixos. Troque de lado na metade.'], 'videos/alo-ombro.mp4?v=4'],
+  ['alo-triceps', 'alongamento', 'Tríceps atrás da cabeça', 40, 2, ['Levante um braço e dobre o cotovelo, com a mão atrás da cabeça.', 'Com a outra mão, puxe o cotovelo de leve.', 'Troque de lado na metade.'], 'videos/alo-triceps.mp4?v=4'],
+  ['alo-lateral', 'alongamento', 'Inclinação lateral do tronco', 40, 2, ['Pés na largura do quadril.', 'Leve um braço por cima da cabeça e incline o tronco para o lado.', 'Volte ao centro e faça para o outro lado.'], 'videos/alo-lateral.mp4?v=4'],
+  ['alo-quadriceps', 'alongamento', 'Quadríceps em pé', 40, 2, ['Em pé, dobre um joelho levando o calcanhar ao glúteo.', 'Segure o tornozelo, com os joelhos juntos.', 'Use o outro braço ou uma parede para se equilibrar. Troque de perna na metade.'], 'videos/alo-quadriceps.mp4?v=4'],
+  ['alo-posterior', 'alongamento', 'Posterior da coxa sentado', 40, 2, ['Sente com as pernas esticadas à frente.', 'Incline o tronco à frente a partir do quadril, com as costas retas.', 'Leve as mãos em direção aos pés, sem forçar.'], 'videos/alo-posterior.mp4?v=4'],
+  ['alo-panturrilha', 'alongamento', 'Panturrilha em afundo', 40, 2, ['Dê um passo à frente e dobre o joelho da frente.', 'Perna de trás esticada, com o calcanhar no chão.', 'Mãos no joelho da frente. Troque de perna na metade.'], 'videos/alo-panturrilha.mp4?v=4'],
+  ['alo-joelho', 'alongamento', 'Joelho ao peito deitado', 40, 2, ['Deite de costas com as pernas esticadas.', 'Abrace um joelho e puxe em direção ao peito.', 'Respire fundo. Troque de perna na metade.'], 'videos/alo-joelho.mp4?v=4'],
   // Alongamento final B
   ['fin-peitoral', 'alongamento', 'Peitoral com mãos atrás', 40, 2, ['Entrelace as mãos atrás das costas.', 'Estique os braços e abra o peito.', 'Olhe um pouco para cima, sem forçar o pescoço.']],
   ['fin-antebraco', 'alongamento', 'Antebraço e punho', 40, 2, ['Estique um braço à frente, palma para baixo.', 'Com a outra mão, puxe os dedos para baixo e para trás.', 'Troque de braço na metade.']],
@@ -89,7 +89,7 @@ const EXERCICIOS = [
   ['inib-panturrilha', 'alongamento', 'Ponta dos pés com braços para cima', 40, 3, ['Em pé, pés na largura do quadril.', 'Suba na ponta dos pés levando os braços para cima.', 'Desça devagar e repita.']]
 ].map(([id, categoria, nome, segundos, kcal_min, passos, video]) => ({ id, categoria, nome, segundos, kcal_min, passos, video: video || '' }));
 // Todos os exercícios têm animação própria em loop (pasta videos/). A coluna "video" da planilha, quando preenchida, ainda substitui.
-EXERCICIOS.forEach(e => { if (!e.video) e.video = `videos/${e.id}.mp4?v=3`; });
+EXERCICIOS.forEach(e => { if (!e.video) e.video = `videos/${e.id}.mp4?v=4`; });
 
 // Aulas em sequência (aula guiada): exercícios com descanso entre eles, repetidos em "voltas".
 const AULAS = [

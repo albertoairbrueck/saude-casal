@@ -265,7 +265,7 @@ async function telaPlano(sem) {
         ${dia.itens.map(v => `<a class="linha" href="#/video/${v.id}">${feito(v.nome) ? '✓' : '▶'} ${esc(v.nome)} <small>(${v.minutos} min${peso ? ` · ~${n0(kcalVideo(v, peso))} kcal` : ''})</small></a>`).join('')}${ext}</div>`;
     }).join('')}
     <a class="botao sec2" href="#/atividade">Registrar caminhada, bicicleta, corrida…</a>
-    <p class="nota">Cada dia de aula é aquecimento + aula + alongamento. Ao terminar cada vídeo, toque em "Marcar aula como feita". Se faltar um dia, siga a semana normalmente.</p>
+    <p class="nota">Cada dia de aula é alongamento de início + aquecimento + aula + alongamento final, e os alongamentos alternam entre as rotinas A e B. Ao terminar cada vídeo, toque em "Marcar aula como feita". Se faltar um dia, siga a semana normalmente.</p>
     <p class="nota">Calorias = MET da atividade × seu peso × duração. A duração dos vídeos inclui pausas e explicações, então o gasto real pode ser menor.</p>
     ${AVISO}`;
   document.querySelectorAll('[data-cam]').forEach(b => b.onclick = async () => {
