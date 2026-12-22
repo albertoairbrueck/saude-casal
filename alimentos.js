@@ -312,7 +312,9 @@ const ALIMENTOS_BASE = [
   [G.barra, 'Barra Bold Thin (caramelo e amendoim)', 430, 30, 'g', [['1 barra', 40], ['1/2 barra', 20]], 'barrinha proteica bold'],
   [G.barra, 'Barra Integralmedica Protein Crisp (doce de coco)', 387, 31.1, 'g', [['1 barra', 45], ['1/2 barra', 22.5]], 'barrinha proteica crisp'],
   // Bebidas com rótulo (lata de 290 ml = 120 kcal pelo rótulo; 100 ml = 42 kcal arredondado)
-  [G.bebida, 'Suco Del Valle sabor maracujá (lata)', 41.4, 0, 'ml', [['1 lata', 290], ['copo', 200]], 'néctar refresco del valle']
+  [G.bebida, 'Suco Del Valle sabor maracujá (lata)', 41.4, 0, 'ml', [['1 lata', 290], ['copo', 200]], 'néctar refresco del valle'],
+  // KFC Crunch Salad: 1 lanche (242 g) = 595 kcal e 24,9 g de proteína (fatsecret Brasil; tabela oficial da KFC não consultada)
+  [G.lanche, 'KFC Crunch Salad (sanduíche)', 245.9, 10.3, 'g', [['1 lanche', 242], ['1/2 lanche', 121]], 'kfc salad sanduíche frango crocante']
 ].map(([grupo, nome, k100, p100, base, unidades, outros]) => ({ grupo, nome, k100, p100, base, outros: outros || '',
   unidades: [...unidades.map(([n, g]) => ({ nome: `${n} (${g} ${base})`, g })), { nome: base === 'ml' ? 'mililitros (ml)' : 'gramas (g)', g: 1, gramas: true }] }));
 
