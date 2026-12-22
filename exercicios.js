@@ -89,7 +89,8 @@ const EXERCICIOS = [
   ['inib-panturrilha', 'alongamento', 'Ponta dos pés com braços para cima', 40, 3, ['Em pé, pés na largura do quadril.', 'Suba na ponta dos pés levando os braços para cima.', 'Desça devagar e repita.']]
 ].map(([id, categoria, nome, segundos, kcal_min, passos, video]) => ({ id, categoria, nome, segundos, kcal_min, passos, video: video || '' }));
 // Todos os exercícios têm animação própria em loop (pasta videos/). A coluna "video" da planilha, quando preenchida, ainda substitui.
-EXERCICIOS.forEach(e => { if (!e.video) e.video = `videos/${e.id}.mp4?v=4`; });
+const VER_VIDEO = { 'box-jab': 5, 'box-direto': 5, 'box-gancho': 5 };
+EXERCICIOS.forEach(e => { if (!e.video) e.video = `videos/${e.id}.mp4?v=${VER_VIDEO[e.id] || 4}`; });
 
 // Aulas em sequência (aula guiada): exercícios com descanso entre eles, repetidos em "voltas".
 const AULAS = [
