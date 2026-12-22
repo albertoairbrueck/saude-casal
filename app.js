@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = 'Demonstração';
-const VERSAO = '2026.12.21';
+const VERSAO = '2026.12.22';
 const ex = id => EXERCICIOS.find(e => e.id === id);
 const va = id => VIDEOAULAS.find(v => v.id === id);
 const GRUPOS_VA = [['Aquecimento (antes da aula)', ['Aquecimento']], ['Iniciante', ['Iniciante']], ['Intermediário', ['Intermediário']], ['Avançado', ['Avançado']]];
@@ -61,7 +61,7 @@ function telaChave(msg = '') {
       localStorage.setItem('perfil', r.perfil);
       DADOS.cache = {}; await DADOS.tudo(); await carregarVideos();
       await meusDados().catch(() => {});
-      ir('');
+      location.hash.replace(/^#\/?/, '') ? render() : ir(''); // se veio por um link (ex.: #/peso?…), abre a tela do link
     } catch { localStorage.removeItem('chave'); localStorage.removeItem('perfil'); telaChave('Chave inválida ou sem conexão.'); }
   };
   $('#ok').onclick = entrar;
@@ -189,14 +189,14 @@ function ir(rota) { location.hash.replace(/^#/, '') === rota ? render() : (locat
 const TELAS = {
   '': telaHoje, treinos: telaTreinos, cat: telaCategoria, ex: telaExercicio, aula: telaAula, video: telaVideoAula,
   plano: telaPlano, atividade: telaAtividade, dieta: telaDieta, indicacao: telaIndicacao,
-  progresso: telaProgresso, peso: telaPeso, corpo: telaCorpo, metas: telaMetas, saude: telaSaude, relatorio: telaRelatorio,
+  progresso: telaProgresso, meuplano: telaMeuPlano, peso: telaPeso, corpo: telaCorpo, metas: telaMetas, saude: telaSaude, relatorio: telaRelatorio,
   mais: telaMais, perfil: telaPerfil, ia: telaIA, instalar: telaInstalar, sobre: telaSobre
 };
 // Barra de baixo: cada tela pertence a uma aba.
 const ABAS = [['', 'Início', 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z', ['']],
   ['treinos', 'Treinos', 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12', ['treinos', 'cat', 'ex', 'aula', 'video', 'plano', 'atividade']],
   ['dieta', 'Comida', 'M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10', ['dieta', 'indicacao']],
-  ['progresso', 'Progresso', 'M4 19h16M6 15l4-4 3 3 5-6', ['progresso', 'peso', 'corpo', 'metas', 'saude', 'relatorio']],
+  ['progresso', 'Progresso', 'M4 19h16M6 15l4-4 3 3 5-6', ['progresso', 'meuplano', 'peso', 'corpo', 'metas', 'saude', 'relatorio']],
   ['mais', 'Mais', 'M5 12h.01M12 12h.01M19 12h.01', ['mais', 'perfil', 'ia', 'instalar', 'sobre']]];
 function mostrarAbas(rota) {
   const nav = document.getElementById('abas');
@@ -209,7 +209,7 @@ function render() {
   clearInterval(timer);
   const p = localStorage.getItem('perfil');
   if (!p) { mostrarAbas(false); return telaChave(); }
-  let [, rota = '', id] = location.hash.replace(/^#/, '').split('/');
+  let [, rota = '', id] = location.hash.replace(/^#/, '').split('?')[0].split('/'); // o que vem depois de ? são números de um link
   if (!TELAS[rota]) rota = '';
   mostrarAbas(rota);
   TELAS[rota](id);

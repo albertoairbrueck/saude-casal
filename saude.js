@@ -79,7 +79,7 @@ async function meusDados() {
   const peso = ultima ? ultima.peso_kg : perfil && perfil.peso_kg;
   const gordura = [...ord].reverse().find(m => m.gordura_pct > 0)?.gordura_pct || 0;
   ESTADO.peso = peso || null;
-  return { perfil, medidas: ord, peso, gordura, dataPeso: ultima ? ultima.data : perfil && perfil.data };
+  return { perfil, perfis, medidas: ord, peso, gordura, dataPeso: ultima ? ultima.data : perfil && perfil.data };
 }
 const ESTADO = { peso: null };
 
@@ -108,7 +108,7 @@ function tmb(p, peso, gordura) { // taxa metabólica basal
 const gastoDia = (p, peso, gordura) => tmb(p, peso, gordura) * (FATOR[p.atividade] || 1.2); // sem os treinos
 const piso = (p, peso, gordura) => Math.max(p.sexo === 'F' ? 1200 : 1500, tmb(p, peso, gordura) * 0.85);
 // Se a pessoa definiu uma meta de calorias (dela, do nutricionista ou da IA), vale a dela.
-const metaKcal = (p, peso, gordura) => p.kcal_meta >= 1000 ? p.kcal_meta : arred50(Math.max(gastoDia(p, peso, gordura) - (RITMO[p.ritmo] || 500), piso(p, peso, gordura)));
+const metaKcal = (p, peso, gordura) => p.kcal_meta >= 1000 ? p.kcal_meta : Math.max(arred50(gastoDia(p, peso, gordura) - (RITMO[p.ritmo] || 500)), Math.ceil(piso(p, peso, gordura) / 50) * 50);
 
 // ---------- plano de atividades ----------
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -288,3 +288,61 @@ const TREINO = {
 const nivelTreino = p => TREINO[p && p.nivel] ? p.nivel : 'leve';
 const pesoRefProteina = (p, peso) => Math.min(peso, Math.max(p.meta_kg || peso, 25 * p.altura_m ** 2));
 const metaProteina = (p, peso) => { const ref = pesoRefProteina(p, peso), [a, b] = TREINO[nivelTreino(p)].g; return [Math.round(ref * a), Math.round(ref * b)]; };
+
+// ---------- números vindos de um link ou colados (ex.: #/peso?peso=98,4&gordura=30) ----------
+// Os dados ficam só no link ou no texto, nunca no código. A pessoa confere e salva.
+function lerPares(txt) {
+  const o = {};
+  let t = String(txt || '');
+  if (/^[^=\n]*\?/.test(t)) t = t.slice(t.indexOf('?') + 1); // link inteiro: fica só a parte depois do ?
+  t.split(/[&;\n]+/).forEach(par => {
+    const m = par.match(/^\s*([a-z_]+)\s*[=:]\s*(.+?)\s*$/i);
+    if (!m) return;
+    let v = m[2].replace(/\+/g, ' ');
+    try { v = decodeURIComponent(v); } catch {}
+    o[semAcento(m[1])] = v;
+  });
+  return o;
+}
+const paramsHash = () => { const h = location.hash, i = h.indexOf('?'); return i < 0 ? {} : lerPares(h.slice(i + 1)); };
+
+// ---------- Meu plano: rotina de quem acorda cedo e sai para trabalhar ----------
+// [refeição, horário, parte das calorias do dia]
+const ROTINA = [['Café da manhã', 'ao acordar, antes de sair', 0.2], ['Lanche da manhã', 'entre 9h e 10h', 0.1],
+  ['Almoço', '12h no trabalho ou 14h em casa', 0.3], ['Lanche da tarde', 'entre 16h e 17h (ou ao chegar em casa)', 0.1],
+  ['Jantar', 'entre 19h e 20h', 0.22], ['Ceia', 'antes de dormir, se der fome', 0.08]];
+// Cardápio com mais proteína e sem café (troque à vontade). [refeição, alimento, medida, quantidade]
+const CARDAPIO_PLANO = [
+  ['Café da manhã', 'Pão francês', 0, 1], ['Café da manhã', 'Ovo mexido', 0, 2], ['Café da manhã', 'Banana prata', 0, 1],
+  ['Lanche da manhã', 'Iogurte natural desnatado', 0, 1],
+  ['Almoço', 'Arroz branco cozido', 0, 4], ['Almoço', 'Feijão carioca cozido', 0, 1], ['Almoço', 'Peito de frango grelhado', 1, 1],
+  ['Almoço', 'Salada de folhas (alface, rúcula, agrião)', 1, 1], ['Almoço', 'Legumes cozidos (abobrinha, chuchu, vagem)', 0, 3], ['Almoço', 'Azeite ou óleo', 1, 1],
+  ['Lanche da tarde', 'Maçã', 0, 1], ['Lanche da tarde', 'Queijo minas frescal', 0, 1],
+  ['Jantar', 'Arroz branco cozido', 0, 3], ['Jantar', 'Feijão preto cozido', 1, 1], ['Jantar', 'Patinho grelhado', 1, 1], ['Jantar', 'Salada de folhas (alface, rúcula, agrião)', 1, 1],
+  ['Jantar', 'Brócolis cozido', 1, 1],
+  ['Ceia', 'Iogurte natural desnatado', 0, 1]
+];
+// Primeiro o que sobe a proteína, depois o resto, até chegar perto da meta de calorias.
+const EXTRAS_PLANO = [['Lanche da tarde', 'Frango desfiado', 0, 3], ['Café da manhã', 'Queijo minas frescal', 0, 1], ['Ceia', 'Aveia em flocos', 0, 2],
+  ['Almoço', 'Arroz branco cozido', 0, 2], ['Lanche da tarde', 'Pão de forma integral', 0, 2], ['Jantar', 'Batata-doce cozida', 0, 1],
+  ['Lanche da manhã', 'Banana prata', 0, 1], ['Café da manhã', 'Pão francês', 0, 1], ['Jantar', 'Arroz branco cozido', 0, 2], ['Lanche da manhã', 'Castanha-do-pará', 0, 2]];
+function cardapioPlano(alvo) {
+  const itens = CARDAPIO_PLANO.map(([r, n, u, q]) => ({ r, a: alimento(n), u, q })).filter(i => i.a);
+  const kc = i => kcalDe(i.a, i.a.unidades[i.u], i.q), total = () => itens.reduce((t, i) => t + kc(i), 0);
+  for (const [r, n, u, q] of EXTRAS_PLANO) {
+    const novo = { r, a: alimento(n), u, q };
+    if (!novo.a || total() + kc(novo) > alvo + 30) continue;
+    const ja = itens.find(i => i.r === r && i.a.nome === n && i.u === u);
+    ja ? (ja.q += q) : itens.push(novo);
+  }
+  const refeicoes = ROTINA.map(([r, hora]) => [r, hora, itens.filter(i => i.r === r).map(i => ({ nome: i.a.nome, medida: i.a.unidades[i.u].nome, qtd: i.q,
+    kcal: kc(i), prot: protDe(i.a, i.a.unidades[i.u], i.q) }))]);
+  return { refeicoes, total: Math.round(total()), prot: Math.round(itens.reduce((t, i) => t + protDe(i.a, i.a.unidades[i.u], i.q), 0)) };
+}
+// Início da meta atual: a primeira vez que o perfil foi salvo com esta meta e esta data.
+function inicioDaMeta(perfis, p) {
+  const igual = perfis.filter(x => Number(x.meta_kg) === Number(p.meta_kg) && x.data_meta === p.data_meta);
+  return (igual[0] || p).data || hoje();
+}
+// Referências comuns das balanças de bioimpedância (nível 1 a 12 é o normal, 13 ou mais é alto).
+const visceralAlta = v => v >= 13;

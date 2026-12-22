@@ -132,3 +132,7 @@ details pre.relatorio{max-height:40vh;box-shadow:none;background:var(--fundo)}
 @media (min-width:600px){h1{font-size:30px}}
 @media print{#abas,.voltar,button,a.botao,.segmento,.sub,.nota{display:none!important}body{background:#fff}main{padding:0;max-width:none}pre.relatorio{max-height:none;overflow:visible;box-shadow:none;font-size:11px}}
 .prot-linha{margin:10px 0 0}.prot-linha small{color:var(--cinza)}
+.tres.peq b{font-size:19px}
+.tabela{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tabela th{text-align:left;color:var(--cinza);font-weight:600;font-size:12px;padding:4px 2px;border-bottom:1px solid var(--linha)}
+.tabela td{padding:6px 2px;border-bottom:1px solid var(--linha)}

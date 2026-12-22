@@ -48,6 +48,7 @@ async function telaHoje() {
       ${pMeta ? `<p class="prot-linha"><b>Proteína: ${n0(protDia)} g</b> <small>de ${pMeta[0]} a ${pMeta[1]} g${protDia >= pMeta[0] ? ' · meta batida ✓' : ` · faltam ${n0(pMeta[0] - protDia)} g`}</small></p>
       <div class="barra"><i style="width:${Math.min(protDia / pMeta[0] * 100, 100)}%;background:var(--proteina)"></i></div>` : ''}
       <a class="botao" href="#/dieta">+ Anotar comida</a></div>
+    ${m.perfil && m.peso ? `<a class="card menu destaque-borda" href="#/meuplano"><b>🎯 Meu plano até ${n1(m.perfil.meta_kg)} kg</b><small>Calorias, proteína, refeições do dia, treinos e pesagens</small></a>` : ''}
     <h2>Treino de hoje · semana ${s}</h2><div class="card">${treino}</div>
     ${feitosHoje.length ? `<p class="nota">Hoje: ${feitosHoje.length} ${feitosHoje.length > 1 ? 'atividades' : 'atividade'}, ${n0(minutos)} min.</p>` : ''}
     <h2>Água</h2><div class="card agua"><b>${n1(ml / 1000)} de ${n1(metaAgua / 1000)} litros</b>
@@ -85,6 +86,7 @@ async function telaProgresso() {
       <div><b>${n0(sem.reduce((t, f) => t + (f.kcal || 0), 0))}</b><small>kcal gastas</small></div>
       <div><b>${mediaKcal ? n0(mediaKcal) : '–'}</b><small>kcal comidas por dia${diasComida.length ? ` (${diasComida.length} dia${diasComida.length > 1 ? 's' : ''})` : ''}</small></div></div></div>
     ${grafico(m.medidas.map(x => ({ data: x.data, peso: x.peso_kg })), [], m.perfil && m.perfil.meta_kg)}
+    <a class="card menu destaque-borda" href="#/meuplano"><b>🎯 Meu plano</b><small>${m.perfil ? `Rumo a ${n1(m.perfil.meta_kg)} kg: metas do dia, ritmo, refeições, treinos e pesagens` : 'Complete o perfil para montar o plano'}</small></a>
     <a class="card menu" href="#/peso"><b>⚖️ Peso e balança</b><small>${m.peso ? `${n1(m.peso)} kg em ${dataBR(m.dataPeso)}${prim && m.medidas.length > 1 ? ` · ${m.peso - prim.peso_kg <= 0 ? '' : '+'}${n1(m.peso - prim.peso_kg)} kg desde o início` : ''}` : 'Registre o peso, % de gordura, músculo…'}</small></a>
     <a class="card menu" href="#/metas"><b>🎯 Metas</b><small>${m.perfil ? `${n1(m.perfil.meta_kg)} kg até ${dataBR(m.perfil.data_meta)} · ritmo seguro e data realista` : 'Defina a meta no perfil'}</small></a>
     <a class="card menu" href="#/corpo"><b>📏 Medidas do corpo</b><small>${ultCorpo ? `Última em ${dataBR(ultCorpo.data)}${ultCorpo.cintura_cm ? ` · cintura ${n1(ultCorpo.cintura_cm)} cm` : ''}` : 'Cintura, quadril, braço… com IMC, RCE e RCQ'}</small></a>

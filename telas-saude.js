@@ -47,9 +47,17 @@ function grafico(pontos, proj = [], meta, rotulo = 'Evolução do peso') {
 async function telaPerfil() {
   carregando();
   let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/mais'); }
-  const p = m.perfil || { data_meta: '2027-03-31', atividade: 'sedentario', ritmo: 'moderado' };
+  const pre = paramsHash(), dePre = {};
+  if (location.hash.includes('?')) history.replaceState(null, '', '#/perfil');
+  if (num(pre.meta) >= 30) dePre.meta_kg = num(pre.meta);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(pre.ate || '')) dePre.data_meta = pre.ate;
+  if (RITMO[pre.ritmo]) dePre.ritmo = pre.ritmo;
+  if (TREINO[pre.treino]) dePre.nivel = pre.treino;
+  if (FATOR[pre.ativ]) dePre.atividade = pre.ativ;
+  const p = { ...(m.perfil || { data_meta: '2027-03-31', atividade: 'sedentario', ritmo: 'moderado' }), ...dePre };
   const op = (v, t, atual) => `<option value="${v}" ${String(atual) === v ? 'selected' : ''}>${t}</option>`;
   $('#app').innerHTML = `${cabecalho('Meu perfil', m.perfil ? '/mais' : '', 'Usado para calcular calorias, metas e o gasto de cada aula.')}
+    ${Object.keys(dePre).length ? '<div class="card destaque-borda"><b>Valores do link já preenchidos</b><small>Confira e toque em "Salvar perfil".</small></div>' : ''}
     <div class="card form">
       <label>Sexo (para a fórmula de gasto)<select id="sexo">${op('', 'Escolha', p.sexo)}${op('M', 'Masculino', p.sexo)}${op('F', 'Feminino', p.sexo)}</select></label>
       <div class="duas"><label>Idade (anos)<input id="idade" inputmode="numeric" value="${esc(p.idade ?? '')}"></label>
@@ -85,15 +93,25 @@ async function telaPerfil() {
       await DADOS.add('Perfis', item);
       if (!m.peso) await DADOS.add('Medidas', { data: hoje(), peso_kg: item.peso_kg, gordura_pct: '' });
       await meusDados();
-    }, () => ir('/metas'));
+    }, () => ir('/meuplano'));
   };
 }
 
 // ---------- Peso e balança ----------
 const BALANCA = [['gordura_pct', '% de gordura', '%', 3, 70], ['musculo_kg', 'Massa muscular', 'kg', 10, 120], ['visceral', 'Gordura visceral (nível)', '', 1, 60],
   ['agua_pct', '% de água', '%', 20, 80], ['ossea_kg', 'Massa óssea', 'kg', 0.5, 8], ['tmb_kcal', 'Metabolismo basal (TMB)', 'kcal', 800, 4500], ['idade_metabolica', 'Idade metabólica', 'anos', 10, 100]];
-const balancaTxt = x => BALANCA.filter(([c]) => x[c] > 0).map(([c, nome, u]) => `${nome.replace('(nível)', '').trim()} ${n1(x[c])}${u === '%' ? '%' : u ? ' ' + u : ''}`).join(' · ');
+// Massa magra e massa de gordura saem do peso e do % de gordura (massa magra = peso × (1 − gordura)).
+const massas = x => x.peso_kg > 0 && x.gordura_pct > 0 ? { magra: x.peso_kg * (1 - x.gordura_pct / 100), gorda: x.peso_kg * x.gordura_pct / 100 } : null;
+const balancaTxt = x => [...BALANCA.filter(([c]) => x[c] > 0).map(([c, nome, u]) => `${nome.replace('(nível)', '').trim()} ${n1(x[c])}${u === '%' ? '%' : u ? ' ' + u : ''}`),
+  ...(massas(x) ? [`massa magra ${n1(massas(x).magra)} kg`, `massa de gordura ${n1(massas(x).gorda)} kg`] : [])].join(' · ');
+// Nomes aceitos no link ou no texto colado para cada campo.
+const CAMPO_LINK = { peso: ['peso', 'peso_kg'], data: ['data'], gordura_pct: ['gordura', 'gordura_pct'], musculo_kg: ['musculo', 'musculo_kg'],
+  visceral: ['visceral'], agua_pct: ['agua', 'agua_pct'], ossea_kg: ['ossea', 'ossos', 'ossea_kg'], tmb_kcal: ['tmb', 'basal', 'metabolismo', 'tmb_kcal'],
+  idade_metabolica: ['idade_metabolica', 'idademet'] };
 async function telaPeso() {
+  // Números vindos de um link (#/peso?peso=…): guarda e limpa o endereço, para não preencher de novo depois de salvar.
+  const pre = paramsHash();
+  if (location.hash.includes('?')) history.replaceState(null, '', '#/peso');
   carregando();
   let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/progresso'); }
   const imc = m.perfil && m.peso ? m.peso / m.perfil.altura_m ** 2 : 0;
@@ -103,16 +121,31 @@ async function telaPeso() {
       ${prim && m.medidas.length > 1 ? `<br>${m.peso - prim.peso_kg <= 0 ? '' : '+'}${n1(m.peso - prim.peso_kg)} kg desde ${dataBR(prim.data)}` : ''}</small>
       ${ult && balancaTxt(ult) ? `<p class="nota">${esc(balancaTxt(ult))}</p>` : ''}</div>` : ''}
     ${grafico(m.medidas.map(x => ({ data: x.data, peso: x.peso_kg })), [], m.perfil && m.perfil.meta_kg)}
+    ${Object.keys(pre).length ? '<div class="card destaque-borda"><b>Números do link já preenchidos</b><small>Confira abaixo e toque em "Conferir e salvar".</small></div>' : ''}
     <div class="card form" id="form"><b>Novo registro</b>
       <div class="duas"><label>Peso (kg)<input id="peso" inputmode="decimal" placeholder="ex.: 98,4"></label>
       <label>Data<input id="data" type="date" value="${hoje()}" max="${hoje()}"></label></div>
       <details><summary>Mais dados da balança (opcional)</summary><div class="duas">
         ${BALANCA.map(([c, nome, u]) => `<label>${nome}${u ? ` (${u})` : ''}<input id="b_${c}" inputmode="decimal"></label>`).join('')}</div>
         <p class="nota">Balanças de bioimpedância mostram esses números. Preencha só os que a sua mostrar.</p></details>
+      <details><summary>Colar números de uma mensagem</summary>
+        <textarea id="colar" rows="3" placeholder="peso=98,4; gordura=30,1; visceral=12"></textarea>
+        <button class="sec" id="usar">Preencher com o texto colado</button></details>
       <button id="conferir">Conferir e salvar</button><p id="msg" class="nota"></p></div>
     <h2>Histórico</h2>${m.medidas.length ? [...m.medidas].reverse().map(x => `
       <div class="card linha-ex"><span>${dataBR(x.data)} · <b class="in">${n1(x.peso_kg)} kg</b>${balancaTxt(x) ? `<small class="bl">${esc(balancaTxt(x))}</small>` : ''}</span>${btnApagar(x.id)}</div>`).join('') : '<p class="nota">Nenhum registro ainda.</p>'}
     <p class="nota">Pese sempre no mesmo horário (de manhã, em jejum, depois do banheiro). O % de gordura da balança varia com a hidratação; olhe a tendência, não um dia.</p>`;
+  // Preenche o formulário (nada é salvo sem a pessoa conferir).
+  const preencher = o => {
+    const v = k => (CAMPO_LINK[k] || []).map(n => o[n]).find(x => !vazio(x));
+    if (!vazio(v('peso'))) $('#peso').value = v('peso');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v('data') || '') && v('data') <= hoje()) $('#data').value = v('data');
+    let algum = false;
+    BALANCA.forEach(([c]) => { const x = v(c); if (!vazio(x)) { $('#b_' + c).value = x; algum = true; } });
+    if (algum) $('#form details').open = true;
+  };
+  if (Object.keys(pre).length) preencher(pre);
+  $('#usar').onclick = () => preencher(lerPares($('#colar').value));
   $('#conferir').onclick = () => {
     const peso = num($('#peso').value), data = $('#data').value, extra = {};
     if (!(peso >= 30 && peso <= 300)) return ($('#msg').className = 'erro', $('#msg').textContent = 'Digite um peso entre 30 e 300 kg.');
@@ -237,7 +270,7 @@ async function telaMetas() {
       <p class="nota">No começo o peso costuma cair mais rápido (água e intestino) e depois desacelera. A conta usa 7.700 kcal ≈ 1 kg de gordura.</p></div>
     ${grafico(m.medidas.map(x => ({ data: x.data, peso: x.peso_kg })), ate(a.proj), p.meta_kg)}
     <p class="nota legenda"><span class="l1"></span> registrado <span class="l2"></span> projeção do plano</p>
-    <a class="botao" href="#/plano">Ver plano de atividades</a><a class="botao sec2" href="#/indicacao">Ver indicação de dieta</a>
+    <a class="botao" href="#/meuplano">Ver meu plano completo</a><a class="botao sec2" href="#/plano">Ver plano de atividades</a><a class="botao sec2" href="#/indicacao">Ver indicação de dieta</a>
     <a class="botao sec2" href="#/perfil">Mudar meta, data ou ritmo</a>
     ${AVISO}`;
 }
@@ -280,5 +313,93 @@ async function telaPlano(sem) {
     b.disabled = true; b.textContent = 'Salvando…';
     try { await registrarFeito({ data: b.dataset.cam, tipo: 'extra', treino: dia.nome, minutos: dia.minutos, kcal: peso ? kcalDiaPlano(dia, peso) : '' }); telaPlano(s); }
     catch (e) { b.disabled = false; b.textContent = 'Tentar de novo'; alert('Não salvou: ' + e.message); }
+  });
+}
+
+// ---------- Meu plano: metas do dia, ritmo, dieta na rotina, treinos até a meta e pesagens ----------
+const RITMO_TXT = { leve: 'leve', moderado: 'moderado', rapido: 'mais rápido' };
+const pesoEm = (proj, data) => { // peso da projeção numa data (interpolado entre as semanas)
+  const t = new Date(data).getTime(), i = proj.findIndex(x => new Date(x.data).getTime() >= t);
+  if (i <= 0) return proj[Math.max(i, 0)].peso;
+  const a = proj[i - 1], b = proj[i], ta = new Date(a.data).getTime(), tb = new Date(b.data).getTime();
+  return a.peso + (b.peso - a.peso) * (t - ta) / (tb - ta);
+};
+async function telaMeuPlano() {
+  carregando();
+  let m; try { m = await meusDados(); } catch (e) { return falhou(e, '/progresso'); }
+  if (!m.perfil || !m.peso) return ($('#app').innerHTML = cabecalho('Meu plano', '/progresso') + precisaPerfil());
+  const p = m.perfil, data0 = m.dataPeso || hoje();
+  if (m.peso <= p.meta_kg) return ($('#app').innerHTML = `${cabecalho('Meu plano', '/progresso')}<div class="card destaque"><b>Meta atingida! 🎉</b><small>Você está com ${n1(m.peso)} kg e a meta era ${n1(p.meta_kg)} kg. Defina a próxima no <a href="#/perfil">perfil</a>.</small></div>`);
+  const kcal = metaKcal(p, m.peso, m.gordura), [pMin, pMax] = metaProteina(p, m.peso), agua = aguaMetaMl(m.peso);
+  const a = analisarMeta(p, m.peso, m.gordura, data0), imc = m.peso / p.altura_m ** 2;
+  // Acompanhamento: projeção feita a partir da primeira pesagem desta meta, comparada com a pesagem mais recente.
+  const ini = inicioDaMeta(m.perfis || [], p), desde = m.medidas.filter(x => x.data >= ini), base = desde[0];
+  let acomp = '';
+  if (base && desde.length > 1 && data0 > base.data) {
+    const g = base.gordura_pct || m.gordura, pb = projetar(p, base.peso_kg, g, base.data, metaKcal(p, base.peso_kg, g), semanaDoPlano(p.inicio, base.data), 400);
+    const esp = pesoEm(pb, data0), dif = m.peso - esp;
+    acomp = `<p>Desde ${dataBR(base.data)}: <b class="in">${n1(m.peso - base.peso_kg)} kg</b>. O plano previa cerca de ${n1(esp - base.peso_kg)} kg até ${dataBR(data0)}.</p>
+      <p class="${dif <= 0.3 ? 'ok' : 'nota'}">${dif <= -0.3 ? `Você está ${n1(-dif)} kg à frente do previsto.` : dif <= 0.3 ? 'Você está no ritmo previsto.' : `Está ${n1(dif)} kg acima do previsto. Normal oscilar; confira as calorias anotadas e os treinos da semana.`}</p>`;
+  }
+  const ultBal = [...m.medidas].reverse().find(x => x.visceral > 0);
+  const medico = (ultBal && visceralAlta(ultBal.visceral)) || imc >= 35;
+  const c = cardapioPlano(kcal), lim = a.chega && a.chega > p.data_meta ? a.chega : p.data_meta;
+  // Fases do plano de treinos com as datas de cada uma.
+  const inicioPlano = p.inicio || hoje(), dataSem = s => { const d = new Date(inicioPlano + 'T12:00'); d.setDate(d.getDate() + (s - 1) * 7); return d.toISOString().slice(0, 10); };
+  const sAtual = semanaDoPlano(p.inicio), fAtual = fase(sAtual);
+  const fases = [[1, 1, 2, 'Começo leve', '3 aulas de iniciante (calistenia, pilates e boxe) e 2 caminhadas de 20 min. O objetivo é criar o hábito sem dor no dia seguinte.'],
+    [2, 3, 8, 'Ritmo de verdade', '5 aulas de iniciante (calistenia, pilates, boxe, yoga e muay thai) e 1 caminhada de 30 min. Nos dias livres, se o corpo estiver bem, mais 20 a 30 min de caminhada ou bicicleta.'],
+    [3, 9, 0, 'Subindo o nível', 'As mesmas 5 aulas no intermediário, só quando o iniciante estiver confortável (dá para conversar durante a aula). Continue com a caminhada.']];
+  const linhaPeso = x => { const ms = massas(x); return `<tr><td>${dataBR(x.data)}</td><td>${n1(x.peso_kg)}</td><td>${x.gordura_pct ? n1(x.gordura_pct) + '%' : '–'}</td><td>${ms ? n1(ms.magra) : '–'}</td><td>${ms ? n1(ms.gorda) : '–'}</td></tr>`; };
+  $('#app').innerHTML = `${cabecalho('Meu plano', '/progresso', `Rumo a ${n1(p.meta_kg)} kg. Ritmo escolhido: ${RITMO_TXT[p.ritmo] || 'moderado'}.`)}
+    <div class="card destaque"><b>${n1(m.peso)} kg → ${n1(p.meta_kg)} kg</b><small>Faltam ${n1(m.peso - p.meta_kg)} kg. Última pesagem em ${dataBR(data0)} · IMC ${n1(imc)} (${imcClasse(imc)}).</small></div>
+    <h2>Todo dia</h2>
+    <div class="card"><div class="tres peq"><div><b>${n0(kcal)}</b><small>kcal por dia</small></div><div><b>${pMin}–${pMax} g</b><small>de proteína</small></div><div><b>${n1(agua / 1000)} L</b><small>de água</small></div></div>
+      <p class="nota">Proteína pelo nível de treino do perfil (${TREINO[nivelTreino(p)].curto}). As calorias nunca ficam abaixo de ${n0(piso(p, m.peso, m.gordura))} kcal, e os treinos gastam a mais.</p></div>
+    <h2>Ritmo e data</h2>
+    <div class="card">
+      <p>Para chegar em ${dataBR(p.data_meta)} seria preciso perder <b class="in">${n1(a.precisa)} kg por semana</b>. O limite seguro fica em 0,5 a 1 kg por semana, até cerca de 1% do peso (${n1(a.seguro)} kg agora).</p>
+      <ul><li>Neste plano: cerca de <b class="in">${n1(a.primeiraSemana)} kg por semana</b> agora, diminuindo aos poucos conforme o peso cai.</li>
+      <li>Em ${dataBR(p.data_meta)}: cerca de <b class="in">${n0(a.naData)} kg</b>${a.rapido ? `, e no máximo uns ${n0(Math.max(a.limiteNaData, p.meta_kg))} kg no limite seguro` : ''}.</li>
+      <li>${n1(p.meta_kg)} kg: por volta de <b class="in">${a.chega ? mesAno(a.chega) : 'mais de 2 anos'}</b>. A meta continua a mesma; o que se ajusta é a data.</li></ul>
+      ${acomp}
+      <p class="nota">Nas primeiras semanas o peso costuma cair mais rápido (água e intestino). Depois desacelera, e está tudo bem.</p></div>
+    ${grafico(desde.map(x => ({ data: x.data, peso: x.peso_kg })), a.proj.filter(x => x.data <= lim), p.meta_kg)}
+    <p class="nota legenda"><span class="l1"></span> pesagens <span class="l2"></span> projeção do plano</p>
+    ${medico ? `<div class="card alerta"><b>Vale ter um médico ou nutricionista junto</b><p>${ultBal && visceralAlta(ultBal.visceral) ? `A gordura visceral da balança (${n0(ultBal.visceral)}) está acima da faixa de referência` : `O IMC está acima de 35`}. Uma consulta ajuda a acompanhar o plano com segurança e a pedir exames de sangue (glicemia, colesterol, fígado).</p></div>` : ''}
+    <h2>Alimentação no seu dia</h2>
+    <p class="nota">Exemplo com ~${n0(c.total)} kcal e ${c.prot} g de proteína. Troque por alimentos parecidos e confira o total na tela Comida.</p>
+    ${c.refeicoes.map(([r, hora, l], k) => l.length ? `<div class="card"><b>${r} <small class="in">· ${hora} · ${n0(l.reduce((t, i) => t + i.kcal, 0))} kcal · ${n0(l.reduce((t, i) => t + i.prot, 0))} g prot.</small></b>
+      ${l.map(i => `<p class="linha">${qtdTxt(i.qtd)} × ${esc(i.medida)} de ${esc(i.nome)} <small>(${n0(i.kcal)} kcal)</small></p>`).join('')}
+      <button class="mini sec" data-comi="${k}">Comi isso hoje</button><p class="nota" id="ok${k}"></p></div>` : '').join('')}
+    <div class="card"><b>Para o plano dar certo</b><ul>
+      <li>Não pule refeições para compensar um exagero; volte ao plano na refeição seguinte.</li>
+      <li>Saindo cedo, deixe o café da manhã e o lanche prontos na véspera.</li>
+      <li>Almoço às 14h: não pule o lanche da manhã, para não chegar com muita fome.</li>
+      <li>Se der fome à noite, o iogurte da ceia segura até o café.</li>
+      <li>Refrigerante, doce, fritura e lanches de rua ficam para momentos pontuais.</li></ul></div>
+    <h2>Treinos até a meta</h2>
+    <p class="nota">Você está na semana ${sAtual} do plano.</p>
+    ${fases.map(([f, s0, s1, nome, txt]) => `<div class="card ${f === fAtual ? 'destaque-borda' : ''}"><b>${nome} ${f === fAtual ? '· agora' : ''}</b>
+      <small>Semana ${s0}${s1 ? ` a ${s1}` : ' em diante'} · a partir de ${dataBR(dataSem(s0))}</small><p class="nota">${txt}</p></div>`).join('')}
+    <div class="card"><b>Para começar bem com o peso de agora</b><ul>
+      <li>Prefira as versões sem impacto: marcha no lugar de pular, e sem saltos no boxe e no muay thai.</li>
+      <li>Se algo incomodar joelho, ombro ou costas, faça a versão mais leve ou pule o exercício e anote em Saúde.</li>
+      <li>A intensidade certa é cansar sem perder o fôlego para falar.</li></ul>
+      <a class="botao" href="#/plano">Ver o plano desta semana</a></div>
+    <h2>Pesagens</h2>
+    ${desde.length ? `<div class="card"><table class="tabela"><tr><th>Data</th><th>Peso</th><th>Gordura</th><th>Magra</th><th>Gorda</th></tr>${[...desde].reverse().slice(0, 10).map(linhaPeso).join('')}</table>
+      <p class="nota">Em kg. Massa magra = peso × (1 − % de gordura). O ideal é a massa de gordura cair e a magra ficar parecida.</p></div>` : '<p class="nota">Nenhuma pesagem desde que esta meta foi definida.</p>'}
+    <a class="botao" href="#/peso">Registrar pesagem</a>
+    <p class="nota">Pese 1 vez por semana, no mesmo dia, de manhã, em jejum e depois do banheiro.</p>
+    <a class="botao sec2" href="#/perfil">Mudar meta, data ou ritmo</a>
+    ${AVISO}`;
+  document.querySelectorAll('[data-comi]').forEach(b => b.onclick = async () => {
+    const [r, , l] = c.refeicoes[b.dataset.comi], msg = $('#ok' + b.dataset.comi);
+    b.disabled = true; msg.textContent = 'Salvando…';
+    try {
+      await DADOS.addVarios('Refeicoes', l.map(i => itemRefeicao(alimento(i.nome), alimento(i.nome).unidades.find(u => u.nome === i.medida), i.qtd, hoje(), r)));
+      msg.className = 'nota ok'; msg.textContent = 'Anotado em Comida ✓';
+    } catch (e) { msg.className = 'erro'; msg.textContent = 'Não salvou: ' + e.message; b.disabled = false; }
   });
 }
