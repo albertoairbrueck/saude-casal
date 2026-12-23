@@ -209,12 +209,17 @@ const totalEstrelas = () => Object.values(est.feitas).reduce((a, b) => a + b, 0)
 function proximaLicao() { for (const u of UNIDADES) for (let n = 1; n <= 3; n++) if (!est.feitas[`${u.id}-${n}`]) return [u, n]; return null; }
 
 function telaComecar() {
-  const aviso = (Voz.ok && !Voz.voz) ? el('p', { class: 'aviso' }, 'Este celular ainda não tem voz em português. Peça ajuda para instalar: Configurações > Idioma > Saída de texto para voz > Português (Brasil).') : null;
-  tela(el('div', { class: 'comecar' },
+  const caixa = el('div', { class: 'comecar' },
     el('div', { class: 'logo' }, 'Aa'),
     el('h1', {}, 'Ler e Escrever'),
-    el('button', { class: 'grande verde pulsar', onclick: () => { audioLiberado = true; Som.tocar([[1, 0.01]]); Voz.escolher(); telaInicio(true); } }, '👆 TOCAR AQUI'),
-    aviso));
+    el('button', { class: 'grande verde pulsar', onclick: () => {
+      audioLiberado = true; Som.tocar([[1, 0.01]]); Voz.escolher();
+      const m = /licao=([a-z0-9]+)-([123])/.exec(location.hash), u = m && UNIDADES.find(x => x.id === m[1]);
+      if (u) abrirLicao(u, +m[2]); else telaInicio(true);
+    } }, '👆 TOCAR AQUI'));
+  tela(caixa);
+  // as vozes do celular carregam aos poucos; só avisa se depois de um tempo ainda não houver português
+  setTimeout(() => { Voz.escolher(); if (Voz.ok && !Voz.voz && caixa.isConnected) caixa.append(el('p', { class: 'aviso' }, 'Este celular ainda não tem voz em português. Peça ajuda para instalar: Configurações > Idioma > Saída de texto para voz > Português (Brasil).')); }, 2500);
 }
 
 function telaInicio(saudar = false) {
