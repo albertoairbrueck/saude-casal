@@ -2,30 +2,26 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5eee6">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="B.E.D.">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Better Every Day</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
 </head>
-<body>
-<main id="app"></main>
-<nav id="abas" hidden></nav>
-<script src="api.js"></script>
-<script src="exercicios.js"></script>
-<script src="alimentos.js"></script>
-<script src="saude.js"></script>
-<script src="dietas.js"></script>
-<script src="telas-saude.js"></script>
-<script src="telas-dia.js"></script>
-<script src="telas-mais.js"></script>
-<script src="app.js"></script>
+<body style="font-family:system-ui,sans-serif;background:#f5eee6;color:#3b2a1e;padding:24px">
+<p>Abrindo o Better Every Day… <a href="bed/">toque aqui se não abrir</a>.</p>
+<script>
+// O Better Every Day mudou para a pasta bed/, para cada app da conta poder ser instalado sozinho.
+// Aqui só tiramos o service worker antigo desta pasta e levamos o link (com #/peso etc.) para o lugar novo.
+(function () {
+  var destino = 'bed/' + location.search + location.hash;
+  var ir = function () { location.replace(destino); };
+  if (!('serviceWorker' in navigator)) return ir();
+  var raiz = new URL('./', location.href).href;
+  var feito = false, fim = function () { if (!feito) { feito = true; ir(); } };
+  setTimeout(fim, 1500);
+  navigator.serviceWorker.getRegistrations().then(function (rs) {
+    return Promise.all(rs.filter(function (r) { return r.scope === raiz; }).map(function (r) { return r.unregister(); }));
+  }).then(fim, fim);
+})();
+</script>
 </body>
 </html>
