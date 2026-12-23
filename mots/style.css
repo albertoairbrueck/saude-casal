@@ -258,3 +258,5 @@ body.sem-abas #app{padding-bottom:calc(var(--sb) + 32px)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:700px){ h1{font-size:34px} .corpo{font-size:20px} }
+
+#quiz,#ret,#retp{scroll-margin-top:150px}

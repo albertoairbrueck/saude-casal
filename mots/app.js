@@ -3,7 +3,7 @@
 'use strict';
 
 /* ================= dados ================= */
-const TEXTOS = [...TEXTOS_FR, ...(window.TEXTOS_FR2 || (typeof TEXTOS_FR2 !== 'undefined' ? TEXTOS_FR2 : [])),
+const TEXTOS = [...TEXTOS_FR, ...(typeof TEXTOS_FR2 !== 'undefined' ? TEXTOS_FR2 : []),
   ...TEXTOS_EN, ...(typeof TEXTOS_EN2 !== 'undefined' ? TEXTOS_EN2 : [])];
 const POR_ID = Object.fromEntries(TEXTOS.map(t => [t.id, t]));
 const CATS = [
@@ -25,6 +25,20 @@ function linhas(s) {
 }
 TEMAS.forEach(t => { t.pal = linhas(t.p); t.fra = linhas(t.f); });
 const TEMA_ID = Object.fromEntries(TEMAS.map(t => [t.id, t]));
+// Dicionário reserva para palavras fora do glossário do texto: vocabulário dos ambientes e glossários dos outros textos.
+const DIC = { fr: {}, en: {} };
+function chaveDic(s) { return semAcento(String(s).toLowerCase()).replace(/[’]/g, "'").replace(/\(.*?\)/g, '').replace(/^(le|la|les|un|une|the|a|an|to)\s+/, '').replace(/^l'/, '').trim(); }
+TEMAS.forEach(t => t.pal.forEach(w => ['fr', 'en'].forEach(l => w[l].split(/[,\/]/).forEach(x => { const k = chaveDic(x); if (k && !DIC[l][k]) DIC[l][k] = w.pt; }))));
+TEXTOS.forEach(t => Object.entries(t.gloss).forEach(([k, v]) => { const c = chaveDic(k); if (c && !DIC[t.lang][c]) DIC[t.lang][c] = v; }));
+function procuraDic(lang, pal) {
+  const k = chaveDic(pal); const d = DIC[lang];
+  if (d[k]) return d[k];
+  // plural simples
+  if (k.endsWith('s') && d[k.slice(0, -1)]) return d[k.slice(0, -1)];
+  if (k.endsWith('x') && d[k.slice(0, -1)]) return d[k.slice(0, -1)];
+  if (lang === 'en' && k.endsWith('es') && d[k.slice(0, -2)]) return d[k.slice(0, -2)];
+  return '';
+}
 
 /* ================= estado salvo ================= */
 const CHAVE = 'mots-words-v1';
@@ -85,7 +99,7 @@ function confere(resp, aceitas) {
   const r = normaliza(resp); if (!r) return 'no';
   let quase = false;
   for (const a0 of aceitas) {
-    for (const a of String(a0).split(/[\/,]| ou /)) {
+    for (const a of String(a0).split(/\s*\/\s*|,\s+| ou /)) {
       const n = normaliza(a); if (!n) continue;
       if (n === r) return 'ok';
       if (n.length >= 5 && lev(n, r) <= 1) quase = true;
@@ -327,7 +341,7 @@ function marcaGlossario(frase, chaves) {
   }
   marcas.sort((a, b) => a[0] - b[0]);
   let html = '', pos = 0;
-  const palavras = s => esc(s).replace(/([\p{L}\p{N}][\p{L}\p{N}'’\-]*)/gu, '<span class="w">$1</span>');
+  const palavras = s => s.split(/([\p{L}\p{N}][\p{L}\p{N}'’\-]*)/u).map((x, i) => i % 2 ? `<span class="w">${esc(x)}</span>` : esc(x)).join('');
   for (const [a, b, k] of marcas) { html += palavras(frase.slice(pos, a)) + `<span class="g" data-k="${esc(k)}">${esc(frase.slice(a, b))}</span>`; pos = b; }
   return html + palavras(frase.slice(pos));
 }
@@ -418,17 +432,18 @@ document.addEventListener('click', ev => {
   const k = w.dataset.k; let pal = w.textContent.replace(/[’']$/, '');
   if (!k && t.lang === 'fr' && !achaGloss(t, pal)) pal = pal.replace(/^(jusqu|lorsqu|puisqu|qu|l|d|j|n|s|c|m|t)['’]/i, '');
   const trad = k ? t.gloss[k] : achaGloss(t, pal);
+  const reserva = !trad ? procuraDic(t.lang, pal) : '';
   const ck = chaveCartaoTexto(t, k || pal), on = !!E.cartoes[ck];
   abrirFolha(`<div class="pega"></div><div class="pal" lang="${t.lang}">${esc(k || pal)}</div>
-    ${trad ? `<div class="trd">${esc(trad)}</div>` : `<div class="sem">Esta palavra não está no glossário do texto.</div>`}
+    ${trad ? `<div class="trd">${esc(trad)}</div>` : reserva ? `<div class="trd">${esc(reserva)}</div><div class="sem">Tradução mais comum. Confira o sentido na frase.</div>` : `<div class="sem">Esta palavra não está no glossário. Use “Traduzir a frase” para ver o sentido.</div>`}
     ${frase ? `<div class="ctx">“${esc(frase.textContent.trim())}”</div>` : ''}
-    ${!trad ? `<input class="campo" id="minha-trad" placeholder="Sua tradução (opcional)" autocomplete="off">` : ''}
+    ${!trad && !reserva ? `<input class="campo" id="minha-trad" placeholder="Sua tradução (opcional)" autocomplete="off">` : ''}
     <div class="linha-bt">
       <button class="bt claro" data-a="ouvir" data-t="${esc(k || pal)}" data-l="${t.lang}">${I.som} Ouvir</button>
       ${frase ? `<button class="bt claro" data-a="lerDaqui" data-i="${frase.dataset.i}">Ler daqui</button>` : ''}
     </div>
     <div class="linha-bt">
-      <button class="bt ${on ? 'claro' : ''}" data-a="guardarPal" data-k="${esc(k || pal)}" data-tr="${esc(trad || '')}" data-ctx="${esc(frase ? frase.textContent.trim() : '')}" ${on ? 'disabled' : ''}>${on ? 'Já está na revisão' : 'Guardar para revisar'}</button>
+      <button class="bt ${on ? 'claro' : ''}" data-a="guardarPal" data-k="${esc(k || pal)}" data-tr="${esc(trad || reserva || '')}" data-ctx="${esc(frase ? frase.textContent.trim() : '')}" ${on ? 'disabled' : ''}>${on ? 'Já está na revisão' : 'Guardar para revisar'}</button>
       <a class="bt claro" href="https://translate.google.com/?sl=${t.lang}&tl=pt&text=${encodeURIComponent(frase ? frase.textContent.trim() : pal)}&op=translate" target="_blank" rel="noopener">Traduzir a frase</a>
     </div>`);
   falar(k || pal, t.lang);
