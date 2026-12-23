@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir mesmo sem internet. Rede primeiro, para pegar sempre a versão nova.
-const V = 'ler-v2', ARQ = ['./', 'index.html', 'style.css?v=2', 'dados.js?v=2', 'app.js?v=2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const V = 'ler-v3', ARQ = ['./', 'index.html', 'style.css?v=3', 'dados.js?v=3', 'app.js?v=3', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(ARQ))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ler-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

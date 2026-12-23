@@ -403,8 +403,9 @@ const RENDER = {
   tracar(ex, P) {
     const fala = () => Voz.falar(`Passe o dedo por cima da letra ${ex.fala}.`);
     setInstr(P.instr, 'Passe o dedo por cima da letra', fala);
-    const T = tracado(ex.l, async ok => {
+    const T = tracado(ex.l, async (ok, cob) => {
       if (ok) acertou(P.rodape);
+      else if (cob > 0.2 && ++ex.tentativas >= 3) acertou(P.rodape, 'Você passou o dedo na letra. Vamos para a próxima.');
       else { Som.erro(); await Voz.falar('Passe o dedo por toda a letra.'); }
     });
     P.corpo.append(T.caixa);
@@ -581,9 +582,9 @@ const RENDER = {
 function tracado(letra, aoConferir) {
   const tam = Math.min(window.innerWidth - 40, 340);
   const dpr = window.devicePixelRatio || 1;
-  const cv = el('canvas', { class: 'tela', width: tam * dpr, height: tam * dpr, style: `width:${tam}px;height:${tam}px` });
+  const cv = el('canvas', { class: 'tela', 'aria-label': `Letra ${letra} para traçar`, role: 'img', width: tam * dpr, height: tam * dpr, style: `width:${tam}px;height:${tam}px` });
   const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
-  const fonte = `900 ${Math.round(tam * 0.85)}px system-ui, Roboto, Arial, sans-serif`;
+  const fonte = `bold ${Math.round(tam * 0.85)}px Roboto, "Noto Sans", Arial, sans-serif`;
   // máscara da letra (para medir quanto foi coberto)
   const N = 85, passo = tam / N;
   const mk = document.createElement('canvas'); mk.width = mk.height = tam;
@@ -613,7 +614,7 @@ function tracado(letra, aoConferir) {
     return c / pontos.length;
   }
   let feito = false;
-  function conferir() { if (feito) return; const ok = cobertura() >= 0.6; if (ok) feito = true; aoConferir(ok); }
+  function conferir() { if (feito) return; const cob = cobertura(), ok = cob >= 0.6; if (ok) feito = true; aoConferir(ok, cob); }
   desenhar();
   return { caixa: el('div', { class: 'traco' }, cv), limpar: () => { tracos = []; desenhar(); }, conferir };
 }
