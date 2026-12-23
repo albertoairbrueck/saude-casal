@@ -36,8 +36,11 @@ const PAL = {
 };
 
 // nome falado de cada letra e o som das vogais
-const NOME_LETRA = {A:'á',E:'é',I:'í',O:'ó',U:'ú',B:'bê',C:'cê',D:'dê',F:'éfe',G:'gê',J:'jóta',L:'éle',M:'ême',N:'êne',P:'pê',R:'érre',S:'ésse',T:'tê',V:'vê',Z:'zê',CH:'cê agá',NH:'êne agá',LH:'éle agá'};
-const SOM_VOGAL = {A:'á',E:'é',I:'í',O:'ó',U:'ú'};
+const NOME_LETRA = {A:'ah',E:'eh',I:'ih',O:'oh',U:'uh',B:'bê',C:'cê',D:'dê',F:'éfe',G:'gê',J:'jóta',L:'éle',M:'ême',N:'êne',P:'pê',R:'érre',S:'ésse',T:'tê',V:'vê',Z:'zê',CH:'cê agá',NH:'êne agá',LH:'éle agá'};
+const SOM_VOGAL = {A:'ah',E:'eh',I:'ih',O:'oh',U:'uh'};
+// letra sozinha com acento: a voz do Google lê o nome do acento ("i acento agudo"), então dizemos com palavras
+const LETRA_ACENTO = {'Á':'a com acento','É':'e com acento','Ê':'e com chapéu','Í':'i com acento','Ó':'o com acento','Ô':'o com chapéu','Ú':'u com acento','Ã':'a com til','Õ':'o com til'};
+const SOM_SOZINHO = {a:'ah',e:'eh',i:'ih',o:'oh',u:'uh','á':'ah','é':'eh','í':'ih','ó':'oh','ú':'uh','ê':'êh','ô':'ôh','â':'âh','ã':'an','õ':'on'};
 
 function familia(letra, vogais, falas){ return vogais.map((v,i)=>({t:letra+v, f:falas[i], l:letra, v})); }
 const FAM = (l, f) => familia(l, ['A','E','I','O','U'], f);
@@ -45,25 +48,25 @@ const FAM = (l, f) => familia(l, ['A','E','I','O','U'], f);
 // Trilha. tipo: vogais | familia | palavras | minusculas | frases | simnao | avisos
 const UNIDADES = [
   {id:'vog', tipo:'vogais', titulo:'A E I O U', nome:'As vogais', cor:'#d9480f'},
-  {id:'p', tipo:'familia', titulo:'PA PE PI PO PU', nome:'Letra P', cor:'#1c7ed6', sil:FAM('P',['pá','pé','pí','pó','pú']), pal:['PATO','PIPA','PÉ','PIPOCA']},
-  {id:'b', tipo:'familia', titulo:'BA BE BI BO BU', nome:'Letra B', cor:'#2b8a3e', sil:FAM('B',['bá','bé','bí','bó','bú']), pal:['BOLA','BOI','BEBÊ','BOLO','BONÉ']},
-  {id:'t', tipo:'familia', titulo:'TA TE TI TO TU', nome:'Letra T', cor:'#ae3ec9', sil:FAM('T',['tá','té','tí','tó','tú']), pal:['TOMATE','BOTA','BATATA','PATO']},
-  {id:'d', tipo:'familia', titulo:'DA DE DI DO DU', nome:'Letra D', cor:'#e8590c', sil:FAM('D',['dá','dé','dí','dó','dú']), pal:['DADO','DEDO','BODE']},
-  {id:'m', tipo:'familia', titulo:'MA ME MI MO MU', nome:'Letra M', cor:'#0c8599', sil:FAM('M',['má','mé','mí','mó','mú']), pal:['MALA','MOTO','MACACO','MÃO']},
-  {id:'n', tipo:'familia', titulo:'NA NE NI NO NU', nome:'Letra N', cor:'#5f3dc4', sil:FAM('N',['ná','né','ní','nó','nú']), pal:['NAVIO','NUVEM','BANANA','NOVE']},
-  {id:'l', tipo:'familia', titulo:'LA LE LI LO LU', nome:'Letra L', cor:'#c2255c', sil:FAM('L',['lá','lé','lí','ló','lú']), pal:['LUA','LOBO','LEÃO','LIMÃO']},
-  {id:'f', tipo:'familia', titulo:'FA FE FI FO FU', nome:'Letra F', cor:'#d9480f', sil:FAM('F',['fá','fé','fí','fó','fú']), pal:['FACA','FOGO','FADA','CAFÉ']},
-  {id:'v', tipo:'familia', titulo:'VA VE VI VO VU', nome:'Letra V', cor:'#1c7ed6', sil:FAM('V',['vá','vé','ví','vó','vú']), pal:['VACA','VELA','UVA','OVO']},
-  {id:'s', tipo:'familia', titulo:'SA SE SI SO SU', nome:'Letra S', cor:'#2b8a3e', sil:FAM('S',['sá','sé','sí','só','sú']), pal:['SAPO','SOFÁ','SINO','SUCO']},
-  {id:'r', tipo:'familia', titulo:'RA RE RI RO RU', nome:'Letra R', cor:'#ae3ec9', sil:FAM('R',['rá','ré','rí','ró','rú']), pal:['RATO','RAPOSA','REI','REMÉDIO']},
+  {id:'p', tipo:'familia', titulo:'PA PE PI PO PU', nome:'Letra P', cor:'#1c7ed6', sil:FAM('P',['pá','pé','pi','pó','pu']), pal:['PATO','PIPA','PÉ','PIPOCA']},
+  {id:'b', tipo:'familia', titulo:'BA BE BI BO BU', nome:'Letra B', cor:'#2b8a3e', sil:FAM('B',['bá','bé','bi','bó','bu']), pal:['BOLA','BOI','BEBÊ','BOLO','BONÉ']},
+  {id:'t', tipo:'familia', titulo:'TA TE TI TO TU', nome:'Letra T', cor:'#ae3ec9', sil:FAM('T',['tá','té','ti','tó','tu']), pal:['TOMATE','BOTA','BATATA','PATO']},
+  {id:'d', tipo:'familia', titulo:'DA DE DI DO DU', nome:'Letra D', cor:'#e8590c', sil:FAM('D',['dá','dé','di','dó','du']), pal:['DADO','DEDO','BODE']},
+  {id:'m', tipo:'familia', titulo:'MA ME MI MO MU', nome:'Letra M', cor:'#0c8599', sil:FAM('M',['má','mé','mi','mó','mu']), pal:['MALA','MOTO','MACACO','MÃO']},
+  {id:'n', tipo:'familia', titulo:'NA NE NI NO NU', nome:'Letra N', cor:'#5f3dc4', sil:FAM('N',['ná','né','ni','nó','nu']), pal:['NAVIO','NUVEM','BANANA','NOVE']},
+  {id:'l', tipo:'familia', titulo:'LA LE LI LO LU', nome:'Letra L', cor:'#c2255c', sil:FAM('L',['lá','lé','li','ló','lu']), pal:['LUA','LOBO','LEÃO','LIMÃO']},
+  {id:'f', tipo:'familia', titulo:'FA FE FI FO FU', nome:'Letra F', cor:'#d9480f', sil:FAM('F',['fá','fé','fi','fó','fu']), pal:['FACA','FOGO','FADA','CAFÉ']},
+  {id:'v', tipo:'familia', titulo:'VA VE VI VO VU', nome:'Letra V', cor:'#1c7ed6', sil:FAM('V',['vá','vé','vi','vó','vu']), pal:['VACA','VELA','UVA','OVO']},
+  {id:'s', tipo:'familia', titulo:'SA SE SI SO SU', nome:'Letra S', cor:'#2b8a3e', sil:FAM('S',['sá','sé','si','só','su']), pal:['SAPO','SOFÁ','SINO','SUCO']},
+  {id:'r', tipo:'familia', titulo:'RA RE RI RO RU', nome:'Letra R', cor:'#ae3ec9', sil:FAM('R',['rá','ré','ri','ró','ru']), pal:['RATO','RAPOSA','REI','REMÉDIO']},
   {id:'c', tipo:'familia', titulo:'CA CO', nome:'Letra C', cor:'#e8590c', sil:familia('C',['A','O'],['cá','có']), pal:['CASA','COPO','CAMA','CAVALO']},
-  {id:'g', tipo:'familia', titulo:'GA GO GU', nome:'Letra G', cor:'#0c8599', sil:familia('G',['A','O','U'],['gá','gó','gú']), pal:['GATO','GALO','GOTA','GORILA']},
-  {id:'j', tipo:'familia', titulo:'JA JE JI JO JU', nome:'Letra J', cor:'#5f3dc4', sil:FAM('J',['já','jé','jí','jó','jú']), pal:['JACARÉ','JOIA','JABUTI','JUDÔ']},
-  {id:'z', tipo:'familia', titulo:'ZA ZE ZI ZO ZU', nome:'Letra Z', cor:'#c2255c', sil:FAM('Z',['zá','zé','zí','zó','zú']), pal:['ZEBRA','ZERO','AZUL']},
-  {id:'ch', tipo:'familia', titulo:'CHA CHE CHI', nome:'C com H', cor:'#d9480f', sil:FAM('CH',['xá','xé','xí','xó','xú']), pal:['CHAVE','CHUVA','CHÁ','CHAPÉU']},
-  {id:'nh', tipo:'familia', titulo:'NHA NHE NHO', nome:'N com H', cor:'#1c7ed6', sil:FAM('NH',['nhá','nhé','nhí','nhó','nhú']), pal:['GALINHA','VINHO','BANHO','DINHEIRO']},
-  {id:'lh', tipo:'familia', titulo:'LHA LHE LHO', nome:'L com H', cor:'#2b8a3e', sil:FAM('LH',['lhá','lhé','lhí','lhó','lhú']), pal:['FOLHA','MILHO','ABELHA','COELHO']},
-  {id:'ao', tipo:'palavras', titulo:'ÃO', nome:'O som ÃO', cor:'#ae3ec9', intro:{t:'ÃO', f:'ão. Como em mão, pão e cão.'}, pal:['MÃO','PÃO','CÃO','LIMÃO','AVIÃO','BALÃO']},
+  {id:'g', tipo:'familia', titulo:'GA GO GU', nome:'Letra G', cor:'#0c8599', sil:familia('G',['A','O','U'],['gá','gó','gu']), pal:['GATO','GALO','GOTA','GORILA']},
+  {id:'j', tipo:'familia', titulo:'JA JE JI JO JU', nome:'Letra J', cor:'#5f3dc4', sil:FAM('J',['já','jé','ji','jó','ju']), pal:['JACARÉ','JOIA','JABUTI','JUDÔ']},
+  {id:'z', tipo:'familia', titulo:'ZA ZE ZI ZO ZU', nome:'Letra Z', cor:'#c2255c', sil:FAM('Z',['zá','zé','zi','zó','zu']), pal:['ZEBRA','ZERO','AZUL']},
+  {id:'ch', tipo:'familia', titulo:'CHA CHE CHI', nome:'C com H', cor:'#d9480f', sil:FAM('CH',['xá','xé','xi','xó','xu']), pal:['CHAVE','CHUVA','CHÁ','CHAPÉU']},
+  {id:'nh', tipo:'familia', titulo:'NHA NHE NHO', nome:'N com H', cor:'#1c7ed6', sil:FAM('NH',['nhá','nhé','nhi','nhó','nhu']), pal:['GALINHA','VINHO','BANHO','DINHEIRO']},
+  {id:'lh', tipo:'familia', titulo:'LHA LHE LHO', nome:'L com H', cor:'#2b8a3e', sil:FAM('LH',['lhá','lhé','lhi','lhó','lhu']), pal:['FOLHA','MILHO','ABELHA','COELHO']},
+  {id:'ao', tipo:'palavras', titulo:'ÃO', nome:'O som ÃO', cor:'#ae3ec9', intro:{t:'ÃO', f:'ão, como em mão, pão e cão.'}, pal:['MÃO','PÃO','CÃO','LIMÃO','AVIÃO','BALÃO']},
   {id:'casa', tipo:'palavras', titulo:'Em casa', nome:'Coisas de casa', cor:'#e8590c', pal:['CAMA','CADEIRA','PORTA','PRATO','CELULAR','RELÓGIO','ÓCULOS','CHAVE']},
   {id:'comida', tipo:'palavras', titulo:'Comida', nome:'Comida', cor:'#0c8599', pal:['ARROZ','LEITE','CARNE','PEIXE','QUEIJO','SALADA','ÁGUA','SOPA']},
   {id:'rua', tipo:'palavras', titulo:'Na rua', nome:'Lugares da cidade', cor:'#5f3dc4', pal:['IGREJA','ESCOLA','HOSPITAL','MERCADO','BANCO','ÔNIBUS']},

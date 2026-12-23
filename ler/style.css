@@ -153,3 +153,14 @@ button:disabled{cursor:default}
 
 @media (max-width:380px){html,body{font-size:17px}.bolinha{width:104px;height:104px}.letraGig{font-size:7.5rem}.silGig{font-size:6rem}.op{min-height:92px}}
 @media (max-height:700px){.fig{font-size:5rem}.figGrande{font-size:6rem}.alto{width:120px;height:120px;font-size:3.2rem}.corpo{gap:12px}}
+
+/* escolher voz */
+.botaoVoz{display:block;width:100%;min-height:60px;margin:4px 0 6px;border-radius:16px;background:#fff;border:3px solid var(--linha);font-size:1.3rem;font-weight:800;color:var(--azul)}
+.vozes .instr{margin-top:4px}
+.listaVoz{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.cartaoVoz{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;background:#fff;border:3px solid var(--linha);border-radius:20px;padding:12px 14px;box-shadow:0 5px 0 var(--linha);min-height:90px}
+.cartaoVoz.sel{border-color:var(--verde);background:#ebfbee;box-shadow:0 5px 0 var(--verde)}
+.numVoz{grid-row:1/3;font-size:2.2rem}
+.nomeVoz{font-size:1.7rem;font-weight:800}
+.tipoVoz{font-size:.95rem;color:var(--suave)}
+.vozes details{margin-top:12px}

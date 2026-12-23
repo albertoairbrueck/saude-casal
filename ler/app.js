@@ -17,6 +17,7 @@ const sortear = (a, n, fora = []) => embaralhar(a.filter(x => !fora.includes(x))
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const minusc = t => t.toLocaleLowerCase('pt-BR');
 const falaPal = p => (PAL[p] && PAL[p].f) || minusc(p);
+const falaSil = t => { const m = minusc(t); return m.length === 1 ? (SOM_SOZINHO[m] || m) : m; };
 
 // ===== dados guardados no celular
 const CHAVE = 'ler-escrever-v1';
@@ -27,10 +28,17 @@ const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); }
 // ===== voz (português do Brasil)
 const Voz = {
   ok: 'speechSynthesis' in window, voz: null, vez: 0,
+  // vozes em português que o celular oferece: Brasil primeiro, as de internet (mais naturais) antes
+  lista() {
+    if (!this.ok) return [];
+    const nota = v => (/pt[-_]BR/i.test(v.lang) ? 0 : 2) + (v.localService === false || /network|online|natural|neural/i.test(v.name) ? 0 : 1);
+    return speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)).sort((a, b) => nota(a) - nota(b) || a.name.localeCompare(b.name));
+  },
   escolher() {
     if (!this.ok) return;
-    const vs = speechSynthesis.getVoices();
-    this.voz = vs.find(v => /pt[-_]BR/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
+    const vs = this.lista();
+    this.voz = vs.find(v => v.voiceURI === est.voz) || vs[0] || null;
+    this.reserva = vs.find(v => v.localService !== false) || null;
   },
   parar() { this.vez++; if (this.ok) speechSynthesis.cancel(); },
   // devolve true se terminou de falar sem ser interrompida
@@ -38,12 +46,21 @@ const Voz = {
     return new Promise(res => {
       const vez = this.vez;
       if (!this.ok || !texto) return setTimeout(() => res(vez === this.vez), 400);
+      // letra com acento sozinha vira o som dela (senão a voz diz "i acento agudo")
+      texto = texto.replace(/(^|[\s:,.;!?])([áéíóúâêôãõ])(?=$|[\s:,.;!?])/gi, (m, a, c) => a + SOM_SOZINHO[c.toLowerCase()]);
       const u = new SpeechSynthesisUtterance(texto);
       u.lang = 'pt-BR'; if (this.voz) u.voice = this.voz;
       u.rate = rate * est.vel; u.pitch = 1;
       let fim = false;
       const acabou = () => { if (fim) return; fim = true; clearTimeout(t); res(vez === this.vez); };
-      u.onend = acabou; u.onerror = acabou;
+      u.onend = acabou;
+      u.onerror = e => {
+        // voz de internet sem conexão: fala de novo com uma voz do próprio celular
+        if (!fim && vez === this.vez && this.reserva && u.voice && u.voice !== this.reserva && e.error !== 'interrupted' && e.error !== 'canceled') {
+          fim = true; clearTimeout(t); const voz = this.voz; this.voz = this.reserva;
+          this.falar(texto, rate).then(r => { this.voz = voz; res(r); });
+        } else acabou();
+      };
       const t = setTimeout(acabou, 1800 + texto.length * 130 / est.vel);
       try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { acabou(); }
     });
@@ -250,6 +267,7 @@ function telaInicio(saudar = false) {
       el('div', { class: 'ola' }, ola),
       el('div', { class: 'pontos' }, `⭐ ${totalEstrelas()}`),
       botaoFalar(falarInicio)),
+    el('button', { class: 'botaoVoz', onclick: () => telaVozes() }, '🗣️ Escolher a voz'),
     prox ? el('button', { class: 'grande verde continuar', onclick: () => abrirLicao(prox[0], prox[1]) }, el('span', {}, '▶'), ' CONTINUAR') : el('div', { class: 'parabens' }, '🎉'),
     trilha,
     el('button', { class: 'ajustes', oncontextmenu: e => e.preventDefault(), onpointerdown: segurarAjustes, onpointerup: soltarAjustes, onpointerleave: soltarAjustes, onclick: e => e.preventDefault() }, '⚙️ Ajustes (segure)')));
@@ -259,7 +277,7 @@ function telaInicio(saudar = false) {
 }
 function falarUnidade(u) {
   if (u.tipo === 'familia') return Voz.varias([u.nome.replace('Letra', 'Letra'), u.sil.map(s => s.f).join(', ')]);
-  if (u.tipo === 'vogais') return Voz.varias(['As vogais:', 'á, é, í, ó, ú']);
+  if (u.tipo === 'vogais') return Voz.varias(['As vogais:', 'ah, eh, ih, oh, uh']);
   return Voz.falar(u.nome);
 }
 let timerAjustes = null;
@@ -354,7 +372,7 @@ async function lerPedacos(caixa, falas, inteira) {
   pds.forEach(x => x.classList.remove('luz'));
   return ok;
 }
-const lerPalavra = (caixa, p) => lerPedacos(caixa, PAL[p].s.map(minusc), falaPal(p));
+const lerPalavra = (caixa, p) => lerPedacos(caixa, PAL[p].s.map(falaSil), falaPal(p));
 function fraseEmPedacos(t) { return el('div', { class: 'frase' }, t.split(' ').map(w => el('span', { class: 'pd' }, w))); }
 const lerFrase = (caixa, t) => lerPedacos(caixa, t.split(' ').map(w => w.replace(/[.,!?]/g, '')), t);
 
@@ -471,7 +489,7 @@ const RENDER = {
       const b = el('button', { class: 'peca', onclick: () => {
         const i = conteudo.indexOf(null); if (i < 0) return;
         conteudo[i] = b; casas[i].textContent = t; casas[i].classList.add('cheia'); b.classList.add('usada'); b.disabled = true;
-        Voz.parar(); Voz.falar(minusc(t), 0.85);
+        Voz.parar(); Voz.falar(falaSil(t), 0.85);
         if (!conteudo.includes(null)) conferir();
       } }, t);
       return b;
@@ -514,7 +532,7 @@ const RENDER = {
         Som.erro(); L.erros += ex.erroContado ? 0 : 1; ex.erroContado = true;
         if (!L.errados.has(ex)) { L.errados.add(ex); }
         ex.tentativas++;
-        await Voz.falar(ex.tentativas >= 3 ? `A próxima letra é ${NOME_LETRA[letras[pos]] || minusc(letras[pos])}.` : 'Essa não. Escute a palavra de novo.');
+        await Voz.falar(ex.tentativas >= 3 ? `A próxima letra é ${NOME_LETRA[letras[pos]] || LETRA_ACENTO[letras[pos]] || minusc(letras[pos])}.` : 'Essa não. Escute a palavra de novo.');
         if (ex.tentativas >= 3) teclado.querySelectorAll('.tecla').forEach(b => b.classList.toggle('dica', b.textContent === letras[pos]));
         else Voz.falar(falaPal(ex.p));
         return;
@@ -522,7 +540,7 @@ const RENDER = {
       casas[pos].textContent = t; casas[pos].classList.add('cheia'); pos++; marcar();
       teclado.querySelectorAll('.tecla').forEach(b => b.classList.remove('dica'));
       if (pos === letras.length) acertou(P.rodape, falaPal(ex.p));
-      else Voz.falar(NOME_LETRA[t] || minusc(t), 0.9);
+      else Voz.falar(NOME_LETRA[t] || LETRA_ACENTO[t] || minusc(t), 0.9);
     };
     embaralhar([...unicas, ...extras]).forEach(t => teclado.append(el('button', { class: 'tecla', onclick: () => escrever(t) }, t)));
     marcar();
@@ -619,6 +637,30 @@ function tracado(letra, aoConferir) {
   return { caixa: el('div', { class: 'traco' }, cv), limpar: () => { tracos = []; desenhar(); }, conferir };
 }
 
+// ===== escolher a voz
+function telaVozes(voltar = telaInicio) {
+  Voz.escolher();
+  const vs = Voz.lista();
+  const exemplo = 'Olá! Eu vou te ensinar a ler e a escrever.';
+  const cartoes = vs.map((v, i) => {
+    const sel = Voz.voz && v.voiceURI === Voz.voz.voiceURI;
+    const tipo = [/pt[-_]BR/i.test(v.lang) ? 'Brasil' : 'Portugal', v.localService === false ? 'precisa de internet' : null].filter(Boolean).join(' · ');
+    return el('button', { class: `cartaoVoz ${sel ? 'sel' : ''}`, onclick: () => {
+      est.voz = v.voiceURI; salvar(); Voz.escolher();
+      document.querySelectorAll('.cartaoVoz').forEach(b => b.classList.remove('sel')); cartoes[i].classList.add('sel');
+      Voz.parar(); Voz.falar(exemplo);
+    } }, el('span', { class: 'numVoz' }, sel ? '✔' : '🔊'), el('span', { class: 'nomeVoz' }, `VOZ ${i + 1}`), el('span', { class: 'tipoVoz' }, tipo));
+  });
+  const falar = () => Voz.falar(vs.length > 1 ? 'Toque em cada voz para ouvir. A última que você tocar fica escolhida. Depois toque no botão verde.' : 'Este celular tem só esta voz em português. Peça ajuda para instalar outras vozes.');
+  tela(el('div', { class: 'pagina vozes' },
+    el('div', { class: 'instr' }, botaoFalar(falar), el('p', {}, 'Escolha a voz')),
+    vs.length ? el('div', { class: 'listaVoz' }, cartoes) : el('p', { class: 'aviso' }, 'Este celular não tem voz em português. Instale em Configurações > Idioma > Saída de texto para voz.'),
+    el('button', { class: 'grande verde', onclick: () => voltar() }, 'PRONTO ✔'),
+    el('p', { class: 'nota' }, 'Para quem ajuda: as vozes vêm do próprio celular. Para ter vozes mais naturais, abra Configurações > Idioma (ou Acessibilidade) > Saída de texto para voz > Mecanismo do Google > engrenagem > Instalar dados de voz > Português (Brasil). Lá dá para baixar e escolher outras vozes. Depois feche e abra o app de novo.'),
+    el('details', { class: 'nota' }, el('summary', {}, 'Nomes técnicos das vozes'), el('ul', {}, vs.map((v, i) => el('li', {}, `Voz ${i + 1}: ${v.name} (${v.lang})`))))));
+  setTimeout(falar, 300);
+}
+
 // ===== ajustes e informações
 function telaAjustes() {
   const nome = el('input', { type: 'text', value: est.nome, placeholder: 'Ex.: Maria', maxlength: 20, autocomplete: 'off' });
@@ -633,7 +675,7 @@ function telaAjustes() {
     el('button', { class: 'medio', onclick: () => { est.nome = nome.value.trim(); salvar(); Voz.falar(est.nome ? `Olá, ${est.nome}!` : 'Olá!'); } }, 'Salvar nome'),
     el('label', {}, 'Velocidade da voz'), el('div', { class: 'linha3' }, vel(0.7), vel(0.85), vel(1)),
     el('p', { class: 'nota' }, vozInfo),
-    el('button', { class: 'medio', onclick: () => { Voz.escolher(); Voz.falar('Olá! Eu vou te ensinar a ler e a escrever.'); } }, '🔊 Testar a voz'),
+    el('button', { class: 'medio', onclick: () => { est.nome = nome.value.trim(); salvar(); telaVozes(telaAjustes); } }, '🗣️ Escolher e testar a voz'),
     el('h3', {}, 'Instalar na tela inicial'),
     el('p', { class: 'nota' }, 'No Chrome do Android: toque nos 3 pontinhos (⋮) no canto de cima e escolha "Adicionar à tela inicial" ou "Instalar app". Depois o app abre pelo ícone Aa, como os outros.'),
     el('h3', {}, 'Progresso'),
@@ -643,7 +685,7 @@ function telaAjustes() {
     el('p', { class: 'nota' }, 'Começa pelos sons das vogais, junta cada consoante com as vogais (PA, PE, PI...), forma palavras do dia a dia sempre com figura e voz, passa às letras pequenas e termina com frases e placas, perguntando o que querem dizer. Cada lição tem 3 partes: ouvir, ler e escrever. Errar não tira pontos: a pergunta volta no fim da lição.'),
     el('h3', {}, 'Fontes'),
     el('ul', { class: 'fontes' }, FONTES.map(f => el('li', {}, f.t, ' ', el('a', { href: f.u, target: '_blank', rel: 'noopener' }, 'Abrir')))),
-    el('p', { class: 'nota' }, 'Versão 2026.12.23')));
+    el('p', { class: 'nota' }, 'Versão 2026.12.23b')));
 }
 
 // ===== início
