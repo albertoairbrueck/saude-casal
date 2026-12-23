@@ -47,7 +47,7 @@ const Voz = {
       const vez = this.vez;
       if (!this.ok || !texto) return setTimeout(() => res(vez === this.vez), 400);
       // letra com acento sozinha vira o som dela (senão a voz diz "i acento agudo")
-      texto = texto.replace(/(^|[\s:,.;!?])([áéíóúâêôãõ])(?=$|[\s:,.;!?])/gi, (m, a, c) => a + SOM_SOZINHO[c.toLowerCase()]);
+      texto = texto.replace(/(^|[\s:,.;!?])([áíóúâêôãõ])(?=$|[\s:,.;!?])/gi, (m, a, c) => a + SOM_SOZINHO[c.toLowerCase()]);
       const u = new SpeechSynthesisUtterance(texto);
       u.lang = 'pt-BR'; if (this.voz) u.voice = this.voz;
       u.rate = rate * est.vel; u.pitch = 1;
