@@ -265,3 +265,4 @@ body.sem-abas #app{padding-bottom:calc(var(--sb) + 32px)}
 #folha .painel{position:relative}
 #folha .fechar{position:absolute;right:8px;top:6px;color:var(--sepia)}
 #folha .pal{padding-right:44px}
+#verso{width:100%}

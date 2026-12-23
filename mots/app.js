@@ -681,8 +681,8 @@ function telaRevisar(app) {
   if (!dev.length) {
     app.innerHTML = `<h1 style="margin:10px 0 4px">Revisar</h1>
       <div class="vazio"><h2>Tudo em dia</h2>
-      <p>${total ? `Você tem ${total} palavras guardadas. Elas voltam aqui no dia certo para não serem esquecidas.` : 'Pratique um ambiente ou guarde palavras dos textos, e elas aparecem aqui a partir do dia seguinte.'}</p></div>
-      ${total ? '<div class="linha-bt"><button class="bt claro cheio" data-a="revisarExtra">Revisar 10 palavras mesmo assim</button></div>' : `<div class="linha-bt"><button class="bt cheio" data-a="ir" data-h="#/tema/${temaDoDia().id}">Ver as palavras de hoje</button></div>`}`;
+      <p>${total ? `Você tem ${total} ${total === 1 ? 'palavra guardada. Ela volta' : 'palavras guardadas. Elas voltam'} aqui no dia certo para não ${total === 1 ? 'ser esquecida' : 'serem esquecidas'}.` : 'Pratique um ambiente ou guarde palavras dos textos, e elas aparecem aqui a partir do dia seguinte.'}</p></div>
+      ${total ? `<div class="linha-bt"><button class="bt claro cheio" data-a="revisarExtra">Revisar ${total >= 10 ? '10 palavras' : total === 1 ? 'a palavra' : 'as ' + total + ' palavras'} mesmo assim</button></div>` : `<div class="linha-bt"><button class="bt cheio" data-a="ir" data-h="#/tema/${temaDoDia().id}">Ver as palavras de hoje</button></div>`}`;
     return;
   }
   R = { fila: dev.map(([k]) => k), i: 0, ok: 0, extra: false };
@@ -711,8 +711,8 @@ function mostraR() {
   falar(semGenero(c.f), c.lang);
 }
 ACOES.virar = () => {
-  const c = E.cartoes[R.fila[R.i]];
-  $('#verso').innerHTML = `<div class="verso-c"><div class="pt">${c.pt ? esc(c.pt) : '<span class="sub">Sem tradução guardada</span>'}</div>
+  const c = E.cartoes[R.fila[R.i]]; const pt = c.pt || procuraDic(c.lang, c.f);
+  $('#verso').innerHTML = `<div class="verso-c"><div class="pt">${pt ? esc(pt) : '<span class="sub">Sem tradução guardada</span>'}</div>
     ${c.out ? `<div class="out">${c.lang === 'fr' ? 'Em inglês' : 'Em francês'}: ${esc(semGenero(c.out))}</div>` : ''}${c.de ? `<div class="out">De: ${esc(c.de)}</div>` : ''}</div>`;
   $('#rbts').innerHTML = `<button class="bt claro" data-a="notaR" data-v="0">Não lembrei</button><button class="bt" data-a="notaR" data-v="1">Lembrei</button>`;
 };

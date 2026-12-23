@@ -1,7 +1,7 @@
 // Guarda o app no aparelho para abrir sem internet. Arquivos do app: rede primeiro (pega a versão nova).
 // Fontes do Google: cópia guardada primeiro.
-const V = 'mots-v3';
-const ARQ = ['./', 'index.html', 'style.css?v=3', 'vocab.js?v=3', 'textos-fr.js?v=3', 'textos-fr-extra.js?v=3', 'textos-en.js?v=3', 'textos-en-extra.js?v=3', 'app.js?v=3', 'manifest.json', 'icon-192.png', 'icon-180.png', 'icon-512.png'];
+const V = 'mots-v4';
+const ARQ = ['./', 'index.html', 'style.css?v=4', 'vocab.js?v=4', 'textos-fr.js?v=4', 'textos-fr-extra.js?v=4', 'textos-en.js?v=4', 'textos-en-extra.js?v=4', 'app.js?v=4', 'manifest.json', 'icon-192.png', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(ARQ))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mots-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
