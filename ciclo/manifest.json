@@ -1,0 +1,17 @@
+{
+  "name": "Mon Quotidien",
+  "short_name": "Mon Quotidien",
+  "description": "Calendário menstrual do casal com previsões, frases e notificações.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ebded6",
+  "theme_color": "#e5c9be",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
