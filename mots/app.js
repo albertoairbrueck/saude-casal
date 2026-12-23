@@ -217,6 +217,7 @@ document.addEventListener('click', ev => {
   ev.preventDefault(); f(el, ev);
 });
 ACOES.ir = el => ir(el.dataset.h);
+ACOES.fechar = () => fecharFolha();
 ACOES.voltar = () => { if (history.length > 1) history.back(); else ir('#/'); };
 ACOES.ouvir = el => {
   el.classList.add('on'); falar(el.dataset.t, el.dataset.l, () => el.classList.remove('on'));
@@ -259,7 +260,7 @@ function telaHoje(app) {
       <h2>Leitura de hoje</h2>
       <button class="cartao toque" data-a="ir" data-h="#/texto/${tx.id}">
         <div class="leitura-dia">${selo(tx.lang)}
-          <div><div class="tt">${esc(tx.titulo)}</div><div class="au">${esc(tx.autor)}</div><div class="rs">${esc(tx.resumo)}</div></div>
+          <div><div class="tt">${esc(tipografia(tx.titulo, tx.lang))}</div><div class="au">${esc(autorDe(tx))}, ${NOME_CAT[tx.cat].toLowerCase()}, ${tx.nivel}</div><div class="rs">${esc(tx.resumo)}</div></div>
         </div>
       </button>
     </section>
@@ -267,7 +268,7 @@ function telaHoje(app) {
     <section class="bloco">
       <h2>Revisão</h2>
       <div class="cartao rev-linha">
-        <div class="n">${dev}</div>
+        ${dev ? `<div class="n">${dev}</div>` : ''}
         <div style="flex:1">${dev ? `${dev === 1 ? 'palavra espera' : 'palavras esperam'} por você hoje.` : 'Nada para revisar agora. As palavras que você praticar voltam aqui nos dias certos.'}</div>
       </div>
       ${dev ? '<div class="linha-bt"><button class="bt cheio" data-a="ir" data-h="#/revisar">Revisar agora</button></div>' : ''}
@@ -296,13 +297,15 @@ function telaLer(app) {
   const lista = TEXTOS.filter(t => t.lang === f.lang && (f.cat === 'todos' || t.cat === f.cat));
   const lidosN = TEXTOS.filter(t => t.lang === f.lang && E.lidos[t.id]).length;
   const totalN = TEXTOS.filter(t => t.lang === f.lang).length;
-  const itens = lista.map(t => {
+  const linha = t => {
     const l = E.lidos[t.id];
     return `<li><button class="item" data-a="ir" data-h="#/texto/${t.id}">
-      <div class="meio"><div class="tt">${esc(t.titulo)}</div><div class="au">${esc(t.autor)}${f.cat === 'todos' ? ', ' + NOME_CAT[t.cat].toLowerCase() : ''}</div></div>
+      <div class="meio"><div class="tt">${esc(tipografia(t.titulo, t.lang))}</div><div class="au">${esc(autorDe(t))}</div><div class="rs">${esc(t.resumo)}</div></div>
       <div class="fim"><span class="nivel">${t.nivel}</span>${l ? `<span class="feito">${I.ok}${l.nota}/${l.total}</span>` : ''}</div>
     </button></li>`;
-  }).join('');
+  };
+  const itens = f.cat !== 'todos' ? `<ul class="lista">${lista.map(linha).join('')}</ul>` :
+    CATS.slice(1).map(([k, n]) => { const g = lista.filter(t => t.cat === k); return g.length ? `<div class="grupo-t">${n}</div><ul class="lista">${g.map(linha).join('')}</ul>` : ''; }).join('');
   app.innerHTML = `
     <h1 style="margin:10px 0 4px">Ler</h1>
     <p class="sub">${lidosN} de ${totalN} textos em ${LINGUA[f.lang]} lidos. Toque numa palavra para ver a tradução.</p>
@@ -313,7 +316,7 @@ function telaLer(app) {
     <div class="chips" role="group" aria-label="Tipo de texto">
       ${CATS.filter(([k]) => k === 'todos' || TEXTOS.some(t => t.lang === f.lang && t.cat === k)).map(([k, n]) => `<button class="chip" data-a="filtroCat" data-v="${k}" aria-pressed="${f.cat === k}">${n}</button>`).join('')}
     </div>
-    <ul class="lista">${itens || '<li class="vazio">Nenhum texto aqui.</li>'}</ul>`;
+    ${itens || '<div class="vazio">Nenhum texto aqui.</div>'}`;
 }
 ACOES.filtroLang = el => { E.filtro.lang = el.dataset.v; salvar(); telaLer($('#app')); };
 ACOES.filtroCat = el => { E.filtro.cat = el.dataset.v; salvar(); const x = window.scrollY; telaLer($('#app')); window.scrollTo(0, x); };
@@ -361,7 +364,7 @@ function telaTexto(id) {
   app.innerHTML = `
     <div class="cab-texto">
       <h1>${esc(tipografia(t.titulo, t.lang))}</h1>
-      <div class="au">${esc(t.autor)}${t.obra ? `, <i>${esc(t.obra)}</i>` : ''}</div>
+      <div class="au">${t.fonte === 'proprio' ? esc(t.obra || '') : esc(t.autor) + (t.obra ? `, <i>${esc(t.obra)}</i>` : '')}</div>
       <div class="meta">${selo(t.lang)}<span class="nivel">${t.nivel}</span><span class="nivel">${NOME_CAT[t.cat]}</span>${lido ? `<span class="feito">${I.ok}lido, ${lido.nota}/${lido.total}</span>` : ''}</div>
       <div class="fonte" style="margin-top:8px">${FONTE[t.fonte] || ''}</div>
       <div class="resumo">${esc(t.resumo)}</div>
@@ -383,6 +386,7 @@ function telaTexto(id) {
     <div id="quiz"><div class="linha-bt"><button class="bt cheio" data-a="iniciarQuiz" data-id="${t.id}">Começar as perguntas</button></div></div>`;
   leitor = { t, frases: [...app.querySelectorAll('.fr-s')], i: 0, tocando: false };
 }
+function autorDe(t) { return t.fonte === 'proprio' ? (t.obra || '') : t.autor; }
 function chaveCartaoTexto(t, k) { return 't:' + t.lang + ':' + k.toLowerCase(); }
 function glosItem(t, k) {
   const ck = chaveCartaoTexto(t, k), on = !!E.cartoes[ck];
@@ -473,7 +477,7 @@ function atualizaEstrelas() {
 
 /* folha genérica */
 function abrirFolha(html) {
-  const f = $('#folha'); f.innerHTML = `<div class="painel" role="dialog" aria-modal="true">${html}</div>`; f.hidden = false;
+  const f = $('#folha'); f.innerHTML = `<div class="painel" role="dialog" aria-modal="true"><button class="ico fechar" data-a="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${html}</div>`; f.hidden = false;
 }
 function fecharFolha() { const f = $('#folha'); if (f) { f.hidden = true; f.innerHTML = ''; } document.querySelectorAll('.w.sel,.g.sel').forEach(x => x.classList.remove('sel')); }
 $('#folha').addEventListener('click', ev => { if (ev.target.id === 'folha') fecharFolha(); });
@@ -623,7 +627,8 @@ function mostraP() {
       <form data-form="respV" autocomplete="off"><input class="campo" id="respv" lang="${lang}" placeholder="Escreva aqui" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
       <div class="linha-bt"><button class="bt" type="submit">Conferir</button><button class="bt claro" type="button" data-a="naoSei">Não sei</button></div></form>`;
   box.innerHTML = h + '<div id="retp"></div>';
-  if (q.tipo === 'ouvir') setTimeout(() => falar(semGenero(q.alvo), lang), 250);
+  // fala direto, ainda dentro do toque, porque o Safari do iPhone só deixa falar a partir de um toque
+  if (q.tipo === 'ouvir') falar(semGenero(q.alvo), lang);
 }
 ACOES.ouvirP = () => { const q = P.qs[P.i]; falar(semGenero(q.alvo), P.lang); };
 ACOES.respP = el => {
