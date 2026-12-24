@@ -242,6 +242,9 @@ const ALIMENTOS_BASE = [
   [G.doce, 'Bombom', 500, 5, 'g', [['unidade', 20]]],
   [G.doce, 'Brigadeiro', 400, 4, 'g', [['unidade', 20]]],
   [G.doce, 'Sorvete', 200, 3.5, 'g', [['bola', 60], ['picolé', 60]]],
+  // Sorvete caseiro de Galak (receita do Alberto, sem leite): 160 g de Galak (~544 kcal e 6,4 g prot/100 g) + 500 ml de creme de leite fresco (~340 kcal e 2 g prot/100 g)
+  // + 1 lata de leite condensado 395 g (313 kcal e 7,7 g prot/100 g) = ~3.800 kcal e ~51 g de proteína em ~1.055 g de massa
+  [G.doce, 'Sorvete caseiro de Galak', 360, 4.8, 'g', [['bola', 60], ['bola pequena', 40], ['colher de sopa', 20]], 'sorvete artesanal chocolate branco galak natal'],
   [G.doce, 'Pudim de leite', 250, 5, 'g', [['fatia', 100]]],
   [G.doce, 'Brownie', 450, 5, 'g', [['unidade', 60]]],
   [G.doce, 'Paçoca', 500, 14, 'g', [['unidade', 20]]],
