@@ -22,6 +22,8 @@ const ALIMENTOS_BASE = [
   [G.arroz, 'Aveia em flocos', 394, 13.9, 'g', [['colher de sopa', 15]]],
   [G.arroz, 'Granola', 420, 9, 'g', [['colher de sopa', 10]]],
   [G.arroz, 'Farofa pronta', 406, 2.1, 'g', [['colher de sopa', 15]]],
+  // Farofa de banana com bacon caseira: ESTIMATIVA (~40% banana da terra, ~25% bacon frito, ~35% farinha torrada na gordura), ~280 kcal e ~8 g de proteína por 100 g
+  [G.arroz, 'Farofa de banana com bacon', 280, 8, 'g', [['colher de sopa', 20], ['colher de servir', 45]], 'farofa banana bacon natal'],
   [G.arroz, 'Farinha de mandioca', 361, 1.6, 'g', [['colher de sopa', 15]]],
   [G.arroz, 'Quinoa cozida', 120, 4.4, 'g', [CS]],
   // Feijão e outros grãos
@@ -51,6 +53,8 @@ const ALIMENTOS_BASE = [
   [G.verdura, 'Repolho cru', 17, 0.9, 'g', [CS, ['prato de sobremesa', 50]]],
   [G.verdura, 'Vinagrete', 30, 0.8, 'g', [CS]],
   [G.verdura, 'Salada de maionese (batata e legumes)', 160, 2, 'g', [CS, CSV]],
+  // Salpicão de frango (frango desfiado, cenoura, ervilha, maionese) com batata palha por cima: ESTIMATIVA, ~190 kcal/100 g do salpicão + batata palha ~15% do peso
+  [G.prato, 'Salpicão de frango com batata palha', 220, 10, 'g', [['colher de sopa', 25], ['colher de servir', 45]], 'salpicão frango maionese batata palha natal'],
   // Carnes
   [G.carne, 'Patinho grelhado', 219, 35.9, 'g', [['bife pequeno', 80], ['bife médio', 100], ['bife grande', 150]], 'carne bife'],
   [G.carne, 'Alcatra grelhada', 241, 31.9, 'g', [['bife médio', 100], ['bife grande', 150]], 'carne bife'],
