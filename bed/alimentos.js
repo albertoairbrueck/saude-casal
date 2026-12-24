@@ -315,6 +315,13 @@ const ALIMENTOS_BASE = [
   [G.bebida, 'Suco Del Valle sabor maracujá (lata)', 41.4, 0, 'ml', [['1 lata', 290], ['copo', 200]], 'néctar refresco del valle'],
   // KFC Crunch Salad: 1 lanche (242 g) = 595 kcal e 24,9 g de proteína (fatsecret Brasil; tabela oficial da KFC não consultada)
   [G.lanche, 'KFC Crunch Salad (sanduíche)', 245.9, 10.3, 'g', [['1 lanche', 242], ['1/2 lanche', 121]], 'kfc salad sanduíche frango crocante'],
+  // Espetinhos de churrasquinho: carne tipo alcatra e peito de frango grelhados (TACO); espetinho pronto ~90 g (estimativa, varia muito)
+  [G.carne, 'Espetinho de carne', 241, 31.9, 'g', [['espetinho', 90]], 'churrasco churrasquinho espeto alcatra'],
+  [G.frango, 'Espetinho de frango', 165, 30, 'g', [['espetinho', 90]], 'churrasco churrasquinho espeto peito'],
+  // Pão de alho Santa Massa tradicional (pacote 400 g): 305 kcal e 7,2 g de proteína por 100 g; porção do rótulo = 1/2 pão (40 g), então 1 pão ~80 g (Open Food Facts)
+  [G.pao, 'Pão de alho Santa Massa tradicional', 305, 7.2, 'g', [['unidade', 80], ['meia unidade', 40]], 'churrasco pão alho santa massa'],
+  // Xarope para diluir (Brazilian Drinks, rótulo: 20 ml = 69 kcal, sem proteína)
+  [G.bebida, 'Xarope para diluir em água', 345, 0, 'ml', [['dose de 20 ml', 20]], 'xarope refresco brazilian drinks'],
   // KFC Peito de Frango Crocante: 1 pedaço (118 g) = 323 kcal e 26 g de proteína (fatsecret Brasil)
   [G.frango, 'KFC Peito de frango crocante (pedaço)', 273.7, 22, 'g', [['1 pedaço', 118], ['1/2 pedaço', 59]], 'kfc frango frito crocante filé'],
   // Tropical Banana Onça Pintada (morango, amora e framboesa, base neutra com leite): ESTIMATIVA, a loja não publica tabela nem tamanho do copo.
