@@ -13,9 +13,11 @@ Também serve o link direto de um arquivo de vídeo (.mp4), por exemplo um víde
 
 Dica: na busca, prefira vídeos com o filtro "Menos de 4 minutos".
 
-## Vídeos próprios: alongamentos e exercícios (21 e 22/12/2026)
+## Vídeos próprios: alongamentos e exercícios (refeitos do zero em 24/12/2026)
 
 Todos os exercícios do app têm uma animação curta em loop, sem som, na pasta `videos/` (o nome do arquivo é o **id** do exercício). Se a coluna **video** da planilha estiver preenchida, ela continua valendo no lugar da animação.
+
+Em 24/12/2026 os 67 vídeos foram refeitos com uma pessoa em 3D (corpo, ossos e juntas de verdade), no lugar do boneco recortado: os pés e as mãos ficam apoiados, o quadril e a coluna acompanham o movimento, e a respiração aparece. Formato 16:9 (1280 x 720), 30 quadros por segundo, com o fundo na cor do app. Ao trocar um vídeo, aumente o número `?v=` em `exercicios.js` para o celular baixar a versão nova.
 
 O alongamento não usa mais o YouTube. São duas rotinas diferentes, A e B, que se alternam a cada dia de aula do plano (Yoga, Calistenia, Boxe e Muay Thai), cada uma com início e final:
 - **Alongamento de início A** (`alo-ini-a`): círculos com os braços, círculos com o quadril, marcha com joelho alto, balanço de perna, inclinação lateral alternada e giro do tronco.
