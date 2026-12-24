@@ -67,6 +67,8 @@ const EXERCICIOS = [
   // Alongamento final B
   ['fin-peitoral', 'alongamento', 'Peitoral com mãos atrás', 40, 2, ['Entrelace as mãos atrás das costas.', 'Estique os braços e abra o peito.', 'Olhe um pouco para cima, sem forçar o pescoço.']],
   ['fin-antebraco', 'alongamento', 'Antebraço e punho', 40, 2, ['Estique um braço à frente, palma para baixo.', 'Com a outra mão, puxe os dedos para baixo e para trás.', 'Troque de braço na metade.']],
+  ['fin-antebraco-sup', 'alongamento', 'Antebraço: palma para cima', 40, 2, ['Estique um braço à frente, palma para cima.', 'Com a outra mão, puxe os dedos para baixo.', 'Troque de braço na metade.']],
+  ['fin-antebraco-ext', 'alongamento', 'Antebraço: puxar a mão para trás', 40, 2, ['Estique um braço à frente, palma para baixo.', 'Com a outra mão, puxe os dedos para cima (mão para trás).', 'Troque de braço na metade.']],
   ['fin-borboleta', 'alongamento', 'Borboleta sentado', 40, 2, ['Sente e junte as solas dos pés.', 'Segure os pés e deixe os joelhos descerem para os lados.', 'Coluna reta, respire fundo.']],
   ['fin-gluteo', 'alongamento', 'Glúteo sentado (abraçar o joelho)', 40, 2, ['Sente com uma perna esticada.', 'Dobre a outra e abrace o joelho, puxando para o peito.', 'Troque de perna na metade.']],
   ['fin-lombar', 'alongamento', 'Lombar: joelhos ao peito', 40, 2, ['Deite de costas.', 'Abrace os dois joelhos junto ao peito.', 'Balance devagar para relaxar a lombar.']],
@@ -120,7 +122,7 @@ const AULAS = [
   { id: 'alo-ini-b', categoria: 'alongamento', nome: 'Alongamento de início B', nivel: 'Alongamento', descanso: 5, voltas: 1,
     itens: ['inib-abraco', 'inib-calcanhar', 'inib-afundo', 'inib-bomdia', 'inib-alcance', 'inib-panturrilha'] },
   { id: 'alo-pos-b', categoria: 'alongamento', nome: 'Alongamento final B', nivel: 'Alongamento', descanso: 5, voltas: 1,
-    itens: ['fin-peitoral', 'fin-antebraco', 'fin-borboleta', 'fin-gluteo', 'fin-lombar', 'fin-adutor', 'fin-flexor', 'fin-corpo'] }
+    itens: ['fin-peitoral', 'fin-antebraco', 'fin-antebraco-sup', 'fin-antebraco-ext', 'fin-borboleta', 'fin-gluteo', 'fin-lombar', 'fin-adutor', 'fin-flexor', 'fin-corpo'] }
 ];
 AULAS.forEach(a => { a.sequencia = Array(a.voltas || 1).fill(a.itens).flat(); });
 
