@@ -322,6 +322,8 @@ const ALIMENTOS_BASE = [
   [G.pao, 'Pão de alho Santa Massa tradicional', 305, 7.2, 'g', [['unidade', 80], ['meia unidade', 40]], 'churrasco pão alho santa massa'],
   // Xarope para diluir (Brazilian Drinks, rótulo: 20 ml = 69 kcal, sem proteína)
   [G.bebida, 'Xarope para diluir em água', 345, 0, 'ml', [['dose de 20 ml', 20]], 'xarope refresco brazilian drinks'],
+  // H2OH! Limoneto zero açúcar: lata de 350 ml = 3 kcal, sem proteína (rótulo na página do Pão de Açúcar)
+  [G.bebida, 'H2OH! Limoneto', 0.9, 0, 'ml', [['copo', 200], ['lata', 350], ['garrafa', 500]], 'h2o h2oh limão refrigerante zero água com gás'],
   // KFC Peito de Frango Crocante: 1 pedaço (118 g) = 323 kcal e 26 g de proteína (fatsecret Brasil)
   [G.frango, 'KFC Peito de frango crocante (pedaço)', 273.7, 22, 'g', [['1 pedaço', 118], ['1/2 pedaço', 59]], 'kfc frango frito crocante filé'],
   // Tropical Banana Onça Pintada (morango, amora e framboesa, base neutra com leite): ESTIMATIVA, a loja não publica tabela nem tamanho do copo.
