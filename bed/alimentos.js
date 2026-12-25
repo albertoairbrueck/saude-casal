@@ -167,6 +167,9 @@ const ALIMENTOS_BASE = [
   [G.fruta, 'Mirtilo', 57, 0.7, 'g', [['unidade', 1.5], ['punhado', 50]], 'blueberry mirtilo frutas vermelhas'],
   [G.fruta, 'Amora', 43, 1.4, 'g', [['unidade', 5], ['punhado', 50]], 'blackberry amora frutas vermelhas'],
   [G.fruta, 'Kiwi', 51, 1.3, 'g', [['unidade', 75]]],
+  // Damasco fresco e cereja fresca (USDA): damasco 48 kcal e 1,4 g prot/100 g, unidade ~35 g; cereja 63 kcal e 1,1 g prot/100 g, unidade sem caroço ~8 g
+  [G.fruta, 'Damasco fresco', 48, 1.4, 'g', [['unidade', 35]], 'damasco apricot'],
+  [G.fruta, 'Cereja fresca', 63, 1.1, 'g', [['unidade', 8], ['10 unidades', 80]], 'cereja cherry natal'],
   [G.fruta, 'Goiaba', 54, 1.1, 'g', [['unidade', 170]]],
   [G.fruta, 'Abacate', 96, 1.2, 'g', [['colher de sopa', 30]]],
   [G.fruta, 'Salada de frutas', 60, 0.8, 'g', [['taça', 150]]],
