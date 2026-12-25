@@ -90,7 +90,7 @@ function json(o) {
 // A chave fica só nas Propriedades do script (GEMINI_API_KEY), nunca no app. A foto vai para o Google,
 // que devolve os itens com a quantidade e as calorias estimadas. O app mostra e só salva o que a pessoa confirmar.
 // Para trocar o modelo, crie a propriedade MODELO_GEMINI (ex.: gemini-3.6-flash). Sem ela, tenta os da lista na ordem.
-const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite']; // o mais rápido primeiro
 
 function estimarFoto(d, chave, modelo) {
   if (!chave) return { erro: 'sem_chave' };
