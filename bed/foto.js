@@ -1,6 +1,8 @@
 // Comida pela foto: a pessoa tira (ou escolhe) uma foto do prato ou do rótulo, o Apps Script pergunta à IA do Google (Gemini)
 // e o app mostra os itens com a quantidade e as calorias estimadas. Nada é salvo antes de a pessoa conferir e tocar em Lançar.
-// A chave da IA fica só nas Propriedades do script (GEMINI_API_KEY), nunca aqui.
+// Dois jeitos de ligar a IA: (1) a pessoa cola a chave grátis do Gemini no próprio app e ela fica só neste aparelho
+// (localStorage 'gemini_chave'; nunca vai para a planilha nem para o código); o app chama o Gemini direto.
+// (2) Sem chave no aparelho, o app pede ao Apps Script, se lá houver GEMINI_API_KEY nas Propriedades do script.
 
 // Diminui a foto para no máximo 1024 px no lado maior (fica com ~150 KB e chega rápido ao servidor).
 function reduzirFoto(arquivo, lado = 1024) {
@@ -17,25 +19,69 @@ function reduzirFoto(arquivo, lado = 1024) {
   });
 }
 
+const MODELOS_IA = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const chaveIA = () => localStorage.getItem('gemini_chave') || '';
+const chaveMascarada = c => c.length > 8 ? c.slice(0, 4) + '••••' + c.slice(-4) : '••••';
+const urlIA = m => 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent';
+
+function promptFoto(nomes, dica) {
+  return [
+    'Você ajuda a anotar refeições num app brasileiro de contagem de calorias. Analise a foto.',
+    'Se for um prato, lanche ou bebida: liste cada alimento separado, com o peso (ou volume em ml) estimado pelo tamanho na foto, e as calorias e a proteína dessa quantidade. Use valores da Tabela TACO quando houver.',
+    'Se for o rótulo ou a tabela nutricional de uma embalagem: leia a tabela e devolva um item com o nome do produto (se aparecer), a porção do rótulo em gramas ou ml, e as calorias e proteína dessa porção, exatamente como no rótulo.',
+    'Para cada item, se ele for o mesmo alimento (mesmo preparo) de um nome da lista abaixo, copie esse nome exatamente no campo "base". Se não houver um igual, deixe "base" vazio.',
+    'Responda só com JSON neste formato: {"tipo":"prato" ou "rotulo","itens":[{"nome":"nome em português","base":"","gramas":0,"ml":false,"kcal":0,"prot":0,"confianca":"alta" ou "media" ou "baixa"}],"obs":"uma frase curta, se precisar"}.',
+    'Use "ml": true quando a quantidade for volume (bebidas). Se não houver comida na foto, devolva "itens": [] e explique em "obs".',
+    dica ? 'O que a pessoa disse sobre a foto: ' + dica : '',
+    'Lista de alimentos do app: ' + nomes.join(' | ')
+  ].filter(Boolean).join('\n');
+}
+// Mesma limpeza que o Code.gs faz: números dentro de limites e "base" só se existir na lista.
+function lerRespostaIA(texto, nomes) {
+  const o = JSON.parse(String(texto).replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+  const itens = (Array.isArray(o.itens) ? o.itens : []).slice(0, 20).map(i => ({
+    nome: String(i.nome || '').slice(0, 90), base: nomes.includes(i.base) ? i.base : '',
+    gramas: Math.max(0, Math.min(5000, Number(i.gramas) || 0)), ml: i.ml === true,
+    kcal: Math.max(0, Math.min(5000, Number(i.kcal) || 0)), prot: Math.max(0, Math.min(300, Number(i.prot) || 0)),
+    confianca: ['alta', 'media', 'baixa'].includes(i.confianca) ? i.confianca : 'media'
+  })).filter(i => i.nome);
+  return { ok: true, tipo: o.tipo === 'rotulo' ? 'rotulo' : 'prato', itens, obs: String(o.obs || '').slice(0, 300) };
+}
+// Chama o Gemini direto do navegador com a chave guardada neste aparelho. partes = [{ inlineData }, { text }] ou só texto.
+async function chamarIA(chave, partes, json = true) {
+  let ultimo = 'nenhum modelo respondeu';
+  for (const m of MODELOS_IA) {
+    const r = await fetch(urlIA(m), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+      body: JSON.stringify({ contents: [{ parts: partes }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.2 } : {} }) });
+    const txt = await r.text();
+    if (r.status === 404) { ultimo = 'modelo ' + m + ' não encontrado'; continue; }
+    if (r.status === 429) return { erro: 'cota' };
+    if ((r.status === 400 && /API_KEY_INVALID|API key not valid/i.test(txt)) || r.status === 401 || r.status === 403) return { erro: 'chave_invalida' };
+    if (!r.ok) return { erro: 'a IA respondeu ' + r.status + ': ' + txt.slice(0, 200) };
+    const resp = JSON.parse(txt);
+    return { ok: true, texto: ((((resp.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join(''), modelo: m };
+  }
+  return { erro: ultimo };
+}
+async function estimarNoAparelho(chave, imagem, nomes, dica) {
+  const r = await chamarIA(chave, [{ inlineData: { mimeType: 'image/jpeg', data: imagem } }, { text: promptFoto(nomes, dica) }]);
+  if (!r.ok) return r;
+  try { return lerRespostaIA(r.texto, nomes); } catch { return { erro: 'a IA não devolveu uma lista que o app entenda. Tente outra foto.' }; }
+}
+
 // Mensagens claras para cada problema do servidor (em vez de um erro técnico).
 function erroFoto(erro) {
-  const passo = 'O passo a passo está no SAUDE.md do app, na parte "Comida pela foto".';
-  if (erro === 'sem_chave') return `A foto ainda não está ligada: falta colocar a chave grátis do Gemini nas Propriedades do script (GEMINI_API_KEY). ${passo} Enquanto isso, anote pela busca.`;
-  if (erro === 'aba inválida' || erro === 'ação inválida') return `O Apps Script ainda é o antigo. Cole o Code.gs novo e publique uma nova versão do Web App. ${passo}`;
-  if (erro === 'chave_invalida') return 'A chave do Gemini não foi aceita. Confira GEMINI_API_KEY nas Propriedades do script (sem espaços antes ou depois).';
+  if (erro === 'sem_chave' || erro === 'aba inválida' || erro === 'ação inválida') return 'A foto ainda não está ligada: cole a chave grátis do Gemini aqui em cima, em "Chave do Gemini". Enquanto isso, anote pela busca.';
+  if (erro === 'chave_invalida') return chaveIA() ? 'A chave do Gemini não foi aceita. Toque em Trocar e cole de novo, sem espaços.' : 'A chave do Gemini no Apps Script não foi aceita.';
   if (erro === 'cota') return 'A cota grátis do Gemini acabou por agora. Tente de novo daqui a pouco ou anote pela busca.';
   return 'Não deu para analisar: ' + erro;
 }
 
 // Abre a parte da foto dentro do cartão "Adicionar alimento". lista = alimentos do app; dd = dieta escolhida; depois = recarrega a tela.
 function fotoComida(dia, lista, depois) {
-  if (!online()) {
-    $('#res').innerHTML = `<div class="escolha"><b>Estimar pela foto</b><p class="nota">Na demonstração a foto não funciona: ela precisa do servidor (a planilha com o Apps Script) e da chave do Gemini.</p><button class="sec" id="fvolta">Voltar</button></div>`;
-    $('#fvolta').onclick = () => telaDieta(dia);
-    return;
-  }
   let foto = '';
   $('#res').innerHTML = `<div class="escolha" id="fotobox"><b>Estimar pela foto</b>
+    <div id="fchave"></div>
     <small>Foto do prato de cima, com o prato inteiro, ou foto da tabela nutricional da embalagem.</small>
     <label>Quer ajudar a IA? (opcional)<input id="fdica" placeholder="ex.: arroz integral, frango grelhado, prato raso" maxlength="300"></label>
     <button id="fbtn" style="margin-top:10px">Tirar ou escolher foto</button>
@@ -43,6 +89,32 @@ function fotoComida(dia, lista, depois) {
     <div id="fprev"></div><div id="fres"></div>
     <button class="sec" id="fcanc">Cancelar</button>
     <p class="nota">A foto vai para a IA do Google (Gemini, cota grátis), que pode usar o que recebe para melhorar os produtos dela. Não fotografe documentos nem pessoas.</p></div>`;
+  // Chave do Gemini: fica só neste aparelho. Depois de salva, aparece mascarada, com Trocar e Apagar.
+  const mostrarChave = (editar = false) => {
+    const c = chaveIA();
+    if (c && !editar) {
+      $('#fchave').innerHTML = `<div class="card" style="margin:8px 0;padding:10px 12px"><small class="bl">Chave do Gemini neste aparelho: <b>${esc(chaveMascarada(c))}</b></small>
+        <div class="botoes" style="margin-top:6px"><button class="sec mini" id="ftroca">Trocar</button><button class="sec mini" id="fapaga">Apagar</button></div></div>`;
+      $('#ftroca').onclick = () => mostrarChave(true);
+      $('#fapaga').onclick = () => { if (confirm('Apagar a chave do Gemini deste aparelho?')) { localStorage.removeItem('gemini_chave'); mostrarChave(); } };
+      return;
+    }
+    $('#fchave').innerHTML = `<div class="card" style="margin:8px 0;padding:10px 12px"><b style="font-size:16px">Chave do Gemini</b>
+      <small class="bl">Crie grátis em aistudio.google.com/apikey (Create API key), copie e cole aqui. Ela fica guardada só neste aparelho, fora da planilha e do código do app.</small>
+      <input id="fkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="cole a chave aqui">
+      <div class="botoes">${c ? '<button class="sec" id="fkcanc">Cancelar</button>' : ''}<button id="fksalva">Salvar chave</button></div><p id="fkmsg" class="nota"></p></div>`;
+    if (c) $('#fkcanc').onclick = () => mostrarChave();
+    $('#fksalva').onclick = async () => {
+      const k = $('#fkey').value.replace(/\s+/g, '');
+      if (k.length < 20) { $('#fkmsg').className = 'erro'; return ($('#fkmsg').textContent = 'Cole a chave inteira.'); }
+      $('#fksalva').disabled = true; $('#fkmsg').className = 'nota'; $('#fkmsg').textContent = 'Conferindo a chave com o Google…';
+      let r; try { r = await chamarIA(k, [{ text: 'Responda só: ok' }], false); } catch (e) { r = { erro: 'sem internet (' + (e.message || e) + ')' }; }
+      if (r.ok || r.erro === 'cota') { localStorage.setItem('gemini_chave', k); return mostrarChave(); }
+      $('#fksalva').disabled = false; $('#fkmsg').className = 'erro';
+      $('#fkmsg').textContent = r.erro === 'chave_invalida' ? 'O Google não aceitou essa chave. Confira se copiou inteira.' : 'Não deu para conferir: ' + r.erro;
+    };
+  };
+  mostrarChave();
   $('#fcanc').onclick = () => telaDieta(dia);
   $('#fbtn').onclick = () => $('#farq').click();
   $('#farq').onchange = async () => {
@@ -54,9 +126,12 @@ function fotoComida(dia, lista, depois) {
   const analisar = async () => {
     $('#fres').innerHTML = '<div class="carregando"><i></i><p class="nota">Analisando a foto… pode levar uns 20 segundos.</p></div>';
     let r;
+    const imagem = foto.split(',')[1], nomes = lista.map(a => a.nome), dica = $('#fdica').value.trim();
     try {
-      r = await API.call('foto', { imagem: foto.split(',')[1], mime: 'image/jpeg', nomes: lista.map(a => a.nome), dica: $('#fdica').value.trim() });
-    } catch (e) { r = { erro: 'sem conexão com o servidor (' + (e.message || e) + ')' }; }
+      if (chaveIA()) r = await estimarNoAparelho(chaveIA(), imagem, nomes, dica);
+      else if (online()) r = await API.call('foto', { imagem, mime: 'image/jpeg', nomes, dica });
+      else r = { erro: 'sem_chave' };
+    } catch (e) { r = { erro: 'sem conexão com a internet (' + (e.message || e) + ')' }; }
     if (!r || r.erro || !r.ok) return mostrarErro(erroFoto((r && r.erro) || 'resposta vazia'));
     resultado(r);
   };
