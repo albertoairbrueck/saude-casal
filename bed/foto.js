@@ -19,7 +19,7 @@ function reduzirFoto(arquivo, lado = 1024) {
   });
 }
 
-const MODELOS_IA = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const MODELOS_IA = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const chaveIA = () => localStorage.getItem('gemini_chave') || '';
 const chaveMascarada = c => c.length > 8 ? c.slice(0, 4) + '••••' + c.slice(-4) : '••••';
 const urlIA = m => 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent';
@@ -48,18 +48,22 @@ function lerRespostaIA(texto, nomes) {
   return { ok: true, tipo: o.tipo === 'rotulo' ? 'rotulo' : 'prato', itens, obs: String(o.obs || '').slice(0, 300) };
 }
 // Chama o Gemini direto do navegador com a chave guardada neste aparelho. partes = [{ inlineData }, { text }] ou só texto.
+// Se um modelo estiver cheio (503) ou sem cota (429), espera um pouco, tenta de novo uma vez e passa para o próximo modelo.
+const esperar = ms => new Promise(r => setTimeout(r, ms));
 async function chamarIA(chave, partes, json = true) {
-  let ultimo = 'nenhum modelo respondeu';
+  let ultimo = 'ocupado';
   for (const m of MODELOS_IA) {
-    const r = await fetch(urlIA(m), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      body: JSON.stringify({ contents: [{ parts: partes }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.2 } : {} }) });
-    const txt = await r.text();
-    if (r.status === 404) { ultimo = 'modelo ' + m + ' não encontrado'; continue; }
-    if (r.status === 429) return { erro: 'cota' };
-    if ((r.status === 400 && /API_KEY_INVALID|API key not valid/i.test(txt)) || r.status === 401 || r.status === 403) return { erro: 'chave_invalida' };
-    if (!r.ok) return { erro: 'a IA respondeu ' + r.status + ': ' + txt.slice(0, 200) };
-    const resp = JSON.parse(txt);
-    return { ok: true, texto: ((((resp.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join(''), modelo: m };
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      const r = await fetch(urlIA(m), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+        body: JSON.stringify({ contents: [{ parts: partes }], generationConfig: json ? { responseMimeType: 'application/json', temperature: 0.2 } : {} }) });
+      const txt = await r.text();
+      if (r.status === 404) break; // modelo não existe mais: próximo
+      if ((r.status === 400 && /API_KEY_INVALID|API key not valid/i.test(txt)) || r.status === 401 || r.status === 403) return { erro: 'chave_invalida' };
+      if (r.status === 429 || r.status >= 500) { ultimo = r.status === 429 ? 'cota' : 'ocupado'; if (tentativa === 0) await esperar(2000); continue; }
+      if (!r.ok) return { erro: 'falha', codigo: r.status };
+      const resp = JSON.parse(txt);
+      return { ok: true, texto: ((((resp.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join(''), modelo: m };
+    }
   }
   return { erro: ultimo };
 }
@@ -73,7 +77,10 @@ async function estimarNoAparelho(chave, imagem, nomes, dica) {
 function erroFoto(erro) {
   if (erro === 'sem_chave' || erro === 'aba inválida' || erro === 'ação inválida') return 'A foto ainda não está ligada: cole a chave grátis do Gemini aqui em cima, em "Chave do Gemini". Enquanto isso, anote pela busca.';
   if (erro === 'chave_invalida') return chaveIA() ? 'A chave do Gemini não foi aceita. Toque em Trocar e cole de novo, sem espaços.' : 'A chave do Gemini no Apps Script não foi aceita.';
-  if (erro === 'cota') return 'A cota grátis do Gemini acabou por agora. Tente de novo daqui a pouco ou anote pela busca.';
+  if (erro === 'cota') return 'A cota grátis do Gemini acabou por agora. Tente de novo mais tarde ou anote pela busca.';
+  if (erro === 'ocupado') return 'Os servidores do Google estão cheios agora. Espere um minuto e toque em Tentar de novo.';
+  if (erro === 'falha') return 'A IA não respondeu direito agora. Tente de novo daqui a pouco.';
+  if (/^sem conexão/.test(erro)) return 'Sem internet agora. Confira a conexão e tente de novo.';
   return 'Não deu para analisar: ' + erro;
 }
 
@@ -108,10 +115,15 @@ function fotoComida(dia, lista, depois) {
       const k = $('#fkey').value.replace(/\s+/g, '');
       if (k.length < 20) { $('#fkmsg').className = 'erro'; return ($('#fkmsg').textContent = 'Cole a chave inteira.'); }
       $('#fksalva').disabled = true; $('#fkmsg').className = 'nota'; $('#fkmsg').textContent = 'Conferindo a chave com o Google…';
-      let r; try { r = await chamarIA(k, [{ text: 'Responda só: ok' }], false); } catch (e) { r = { erro: 'sem internet (' + (e.message || e) + ')' }; }
-      if (r.ok || r.erro === 'cota') { localStorage.setItem('gemini_chave', k); return mostrarChave(); }
+      let r; try { r = await chamarIA(k, [{ text: 'Responda só: ok' }], false); } catch (e) { r = { erro: 'sem conexão' }; }
+      // Só uma chave recusada pelo Google impede salvar. Servidor cheio, cota ou falha passageira não dizem nada da chave.
+      if (r.erro !== 'chave_invalida' && r.erro !== 'sem conexão') {
+        localStorage.setItem('gemini_chave', k); mostrarChave();
+        if (!r.ok) $('#fchave').insertAdjacentHTML('beforeend', '<p class="nota">Chave salva. O Google está cheio agora e não deu para testar; se a foto der erro, espere um minuto e tente de novo.</p>');
+        return;
+      }
       $('#fksalva').disabled = false; $('#fkmsg').className = 'erro';
-      $('#fkmsg').textContent = r.erro === 'chave_invalida' ? 'O Google não aceitou essa chave. Confira se copiou inteira.' : 'Não deu para conferir: ' + r.erro;
+      $('#fkmsg').textContent = r.erro === 'chave_invalida' ? 'O Google não aceitou essa chave. Confira se copiou inteira, sem espaços.' : 'Sem internet agora. Confira a conexão e tente de novo.';
     };
   };
   mostrarChave();
@@ -131,7 +143,7 @@ function fotoComida(dia, lista, depois) {
       if (chaveIA()) r = await estimarNoAparelho(chaveIA(), imagem, nomes, dica);
       else if (online()) r = await API.call('foto', { imagem, mime: 'image/jpeg', nomes, dica });
       else r = { erro: 'sem_chave' };
-    } catch (e) { r = { erro: 'sem conexão com a internet (' + (e.message || e) + ')' }; }
+    } catch (e) { r = { erro: 'sem conexão' }; }
     if (!r || r.erro || !r.ok) return mostrarErro(erroFoto((r && r.erro) || 'resposta vazia'));
     resultado(r);
   };

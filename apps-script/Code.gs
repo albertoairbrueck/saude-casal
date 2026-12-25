@@ -90,7 +90,7 @@ function json(o) {
 // A chave fica só nas Propriedades do script (GEMINI_API_KEY), nunca no app. A foto vai para o Google,
 // que devolve os itens com a quantidade e as calorias estimadas. O app mostra e só salva o que a pessoa confirmar.
 // Para trocar o modelo, crie a propriedade MODELO_GEMINI (ex.: gemini-3.6-flash). Sem ela, tenta os da lista na ordem.
-const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
 function estimarFoto(d, chave, modelo) {
   if (!chave) return { erro: 'sem_chave' };
@@ -114,17 +114,16 @@ function estimarFoto(d, chave, modelo) {
     generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
   };
   const lista = modelo ? [modelo] : MODELOS_GEMINI;
-  let ultimo = '';
-  for (const m of lista) {
+  let ultimo = 'ocupado';
+  for (const m of lista) for (let tentativa = 0; tentativa < 2; tentativa++) {
     const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
       method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': chave }, payload: JSON.stringify(corpo), muteHttpExceptions: true
     });
     const cod = r.getResponseCode(), txt = r.getContentText();
-    if (cod === 404) { ultimo = 'modelo ' + m + ' não encontrado'; continue; }
-    if (cod === 429) return { erro: 'cota' };
-    if (cod === 400 && /API_KEY_INVALID|API key not valid/i.test(txt)) return { erro: 'chave_invalida' };
-    if (cod === 403) return { erro: 'chave_invalida' };
-    if (cod !== 200) return { erro: 'a IA respondeu ' + cod + ': ' + txt.slice(0, 200) };
+    if (cod === 404) break;
+    if ((cod === 400 && /API_KEY_INVALID|API key not valid/i.test(txt)) || cod === 401 || cod === 403) return { erro: 'chave_invalida' };
+    if (cod === 429 || cod >= 500) { ultimo = cod === 429 ? 'cota' : 'ocupado'; if (tentativa === 0) Utilities.sleep(2000); continue; }
+    if (cod !== 200) return { erro: 'falha' };
     const resp = JSON.parse(txt);
     const texto = ((((resp.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
     try {
@@ -140,7 +139,7 @@ function estimarFoto(d, chave, modelo) {
       return { erro: 'a IA não devolveu uma lista que o app entenda. Tente outra foto.' };
     }
   }
-  return { erro: ultimo || 'nenhum modelo respondeu' };
+  return { erro: ultimo };
 }
 
 // Rode pelo editor depois de criar GEMINI_API_KEY: pede a autorização de acesso à internet e confere a chave.

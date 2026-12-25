@@ -46,4 +46,4 @@ Cole o `apps-script/Code.gs` novo no Apps Script, rode `configurar` de novo (ele
 
 Alternativa sem chave no aparelho: crie a propriedade `GEMINI_API_KEY` no Apps Script, cole o `apps-script/Code.gs` novo, rode `testarGemini` pelo editor e publique uma nova versão do Web App.
 
-O modelo usado é o primeiro que responder de `gemini-3.8-flash`, `gemini-3.6-flash` e `gemini-3.5-flash-lite` (no Apps Script, dá para fixar outro com a propriedade `MODELO_GEMINI`). Na cota grátis, o Google pode usar as fotos enviadas para melhorar os produtos dele.
+O modelo usado é o primeiro que responder de `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite` e `gemini-3.1-flash-lite` (se um estiver cheio, o app espera 2 segundos, tenta de novo e passa para o próximo) (no Apps Script, dá para fixar outro com a propriedade `MODELO_GEMINI`). Na cota grátis, o Google pode usar as fotos enviadas para melhorar os produtos dele.
