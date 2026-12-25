@@ -206,6 +206,8 @@ const ALIMENTOS_BASE = [
   [G.bebida, 'Suco de uva integral', 66, 0.3, 'ml', [['copo', 200]]],
   // Suco de uva branco integral Hugo Pietro (rótulo: 200 ml = 110 kcal, 27 g de carboidratos, 0,6 g de proteína; sem açúcar adicionado)
   [G.bebida, 'Suco de uva branco integral Hugo Pietro', 55, 0.3, 'ml', [['copo', 200]], 'suco uva branca integral hugo pietro'],
+  // Campo Largo 0,0% álcool Moscato, néctar de uva gaseificado com 50% de suco (rótulo: 100 ml = 44 kcal, sem proteína; copo de 200 ml = 88 kcal)
+  [G.bebida, 'Campo Largo 0,0% Moscato (sem álcool)', 44, 0, 'ml', [['taça', 150], ['copo', 200], ['garrafa', 750]], 'espumante sem álcool néctar uva moscato campo largo natal'],
   [G.bebida, 'Vitamina de banana com leite', 80, 2.7, 'ml', [['copo', 300]]],
   [G.bebida, 'Achocolatado com leite', 100, 3, 'ml', [['copo', 200], ['caixinha', 200]]],
   [G.bebida, 'Refrigerante comum', 42, 0, 'ml', [['lata', 350], ['copo', 200], ['garrafinha', 600]]],
