@@ -21,6 +21,8 @@ const ALIMENTOS_BASE = [
   [G.arroz, 'Cuscuz de milho cozido', 113, 2.2, 'g', [['pedaço médio', 100], ['prato', 180]], 'cuscuz nordestino'],
   [G.arroz, 'Aveia em flocos', 394, 13.9, 'g', [['colher de sopa', 15]]],
   [G.arroz, 'Granola', 420, 9, 'g', [['colher de sopa', 10]]],
+  // All Nutri Granola com Frutas Zero (All Brands), rótulo: 100 g = 326 kcal e 11 g de proteína; porção 40 g (1/2 xícara) = 130 kcal
+  [G.arroz, 'Granola All Nutri com Frutas Zero', 326, 11, 'g', [['colher de sopa', 10], ['1/2 xícara', 40]], 'granola light zero açúcar allnutri all brands frutas'],
   [G.arroz, 'Farofa pronta', 406, 2.1, 'g', [['colher de sopa', 15]]],
   // Farofa de banana com bacon caseira: ESTIMATIVA (~40% banana da terra, ~25% bacon frito, ~35% farinha torrada na gordura), ~280 kcal e ~8 g de proteína por 100 g
   [G.arroz, 'Farofa de banana com bacon', 280, 8, 'g', [['colher de sopa', 20], ['colher de servir', 45]], 'farofa banana bacon natal'],
