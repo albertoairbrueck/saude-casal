@@ -137,6 +137,8 @@ const ALIMENTOS_BASE = [
   [G.pao, 'Biscoito de arroz', 380, 8, 'g', [['unidade', 9]]],
   [G.pao, 'Bolo caseiro simples', 330, 5, 'g', [['fatia', 60]], 'bolo de cenoura laranja fubá'],
   [G.pao, 'Bolo de chocolate com cobertura', 410, 5, 'g', [['fatia', 80]]],
+  // Bolo caseiro de chocolate com recheio de creme branco e cobertura de chantili de chocolate: ESTIMATIVA (pão de ló ~300 kcal/100 g, chantili/creme ~280), mais leve que bolo com brigadeiro
+  [G.pao, 'Bolo de chocolate com recheio de creme e cobertura de chantili de chocolate (caseiro)', 300, 4.5, 'g', [['fatia média', 120], ['fatia grande', 160]], 'bolo de vó chocolate chantili recheio natal aniversário'],
   [G.pao, 'Tapioca (só a goma)', 240, 0, 'g', [['unidade média', 50]]],
   // Café da manhã e lanches rápidos
   [G.cafe, 'Pão francês com manteiga', 338, 7.5, 'g', [['unidade', 55]], 'pão na chapa'],
