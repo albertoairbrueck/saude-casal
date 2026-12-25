@@ -31,6 +31,7 @@ async function telaDieta(dia) {
       <small>Proteína: ${n0(prot)} g (meta ${pMeta[0]} a ${pMeta[1]} g)</small>` : '<small><a href="#/perfil">Complete o perfil</a> para ver sua meta do dia.</small>'}</div>
     ${cardDieta(dt)}
     <div class="card form" id="addcard"><b>Adicionar alimento</b>
+      <button class="sec" id="foto">Estimar pela foto (prato ou rótulo)</button>
       <input id="busca" type="search" placeholder="Buscar: arroz, frango, iogurte…" autocomplete="off" enterkeyhint="search">
       <select id="grupo" aria-label="Ver por grupo"><option value="">ou escolha por grupo…</option>${[...(meus.length ? ['Meus alimentos'] : []), ...Object.values(G)].map(g => `<option>${esc(g)}</option>`).join('')}</select>
       <div id="res">${recentes.length ? `<p class="rotulo-p">Usados há pouco</p>${recentes.slice(0, 8).map((r, i) => `<button class="item" data-rec="${i}"><span>${esc(r.a.nome)}${marcaHtml(dd, r.a)}</span><small>${esc(medidaTxt(r.a.unidades[r.u], r.q))}</small></button>`).join('')}` : ''}</div>
@@ -91,6 +92,7 @@ async function telaDieta(dia) {
     achados.length ? mostrar(achados) : ($('#res').innerHTML = '<p class="nota">Nada encontrado. Tente outro nome ou cadastre o alimento.</p>');
   };
   $('#grupo').onchange = () => { $('#busca').value = ''; const g = $('#grupo').value; g ? mostrar(lista.filter(a => a.grupo === g)) : ($('#res').innerHTML = recentesHtml, ligarRecentes()); };
+  $('#foto').onclick = () => { $('#busca').value = ''; $('#grupo').value = ''; fotoComida(dia, lista, () => telaDieta(dia)); };
   $('#outro').onclick = () => {
     $('#res').innerHTML = `<div class="escolha"><b>Cadastrar alimento</b>
       <label>Nome<input id="on" placeholder="ex.: Marmita do restaurante"></label>

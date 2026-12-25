@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = 'Demonstração';
-const VERSAO = '2026.12.22';
+const VERSAO = '2026.12.25';
 const ex = id => EXERCICIOS.find(e => e.id === id);
 const va = id => VIDEOAULAS.find(v => v.id === id);
 const GRUPOS_VA = [['Aquecimento (antes da aula)', ['Aquecimento']], ['Iniciante', ['Iniciante']], ['Intermediário', ['Intermediário']], ['Avançado', ['Avançado']]];

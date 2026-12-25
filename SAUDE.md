@@ -6,6 +6,7 @@ Nenhum dado pessoal fica neste repositório: peso, metas e refeições ficam só
 ## Telas
 - **Hoje** (tela inicial): quanto comeu, quanto gastou treinando e quanto resta da meta do dia; treino de hoje com o botão para começar a próxima aula; água (+200/+300/+500 ml e desfazer); atalhos; aviso quando há dor registrada.
 - **Comida**: busca em 266 alimentos (base Tabela TACO e rótulos comuns) em 19 grupos, com medidas caseiras de cada um (colher de sopa, concha, fatia, pedaço, pote, unidade) ou gramas/ml. Escolhe a refeição (café, lanche da manhã, almoço, lanche da tarde, jantar, ceia; vem sugerida pela hora), mostra kcal e proteína na hora, lembra os itens usados há pouco, repete as refeições do dia anterior e guarda "Meus alimentos".
+- **Comida pela foto** (botão "Estimar pela foto" na Comida; código em `bed/foto.js` e `estimarFoto` no Code.gs): foto do prato ou da tabela nutricional. O app diminui a foto, manda para o Apps Script, que pergunta à IA do Google (Gemini, cota grátis) e devolve os itens com gramas, kcal e proteína. O que a IA reconhece na lista do app usa as calorias da lista; o resto aparece como "estimativa da IA". Do rótulo, dá para guardar o produto em Meus alimentos. Nada é lançado antes de a pessoa conferir, corrigir e tocar em Lançar. Sem a chave, o app mostra um aviso em vez de erro.
 - **Atividades fora das aulas**: caminhada, bicicleta ergométrica, corrida, natação, dança, musculação e outras (21), com intensidade e minutos; resumo dos 7 dias contra a referência de 150 min por semana.
 - **Peso e balança**: peso com confirmação e, opcional, os números da balança de bioimpedância (gordura, músculo, gordura visceral, água, massa óssea, basal, idade metabólica).
 - **Medidas do corpo**: cintura, quadril, pescoço, abdômen, braço e coxa; mostra IMC, risco pela cintura, relação cintura/altura, cintura/quadril e % de gordura pela fita (Marinha dos EUA).
@@ -37,3 +38,12 @@ Nenhum dado pessoal fica neste repositório: peso, metas e refeições ficam só
 
 ## Depois de atualizar o código
 Cole o `apps-script/Code.gs` novo no Apps Script, rode `configurar` de novo (ele cria as abas novas Corpo e Saude e só acrescenta as colunas que faltam) e publique uma nova versão do Web App (Implantar > Gerenciar implantações > editar > Nova versão). O passo a passo completo está em `COMO-USAR.md`.
+
+## Comida pela foto: ligar a IA (uma vez)
+1. Em https://aistudio.google.com/apikey, entre com a conta Google e toque em **Criar chave de API** (Create API key). Copie a chave. Ela é grátis e não pede cartão.
+2. Abra o Apps Script da planilha (no celular, no Chrome com **Site para computador** ligado) e cole o `apps-script/Code.gs` novo no lugar do antigo. Salve.
+3. Em **Configurações do projeto** (engrenagem) > **Propriedades do script** > **Adicionar propriedade**: nome `GEMINI_API_KEY`, valor = a chave. Salve. A chave fica só ali, nunca no app nem no GitHub.
+4. No editor, escolha a função `testarGemini` e toque em **Executar**. Aceite a autorização (agora o script também acessa a internet). O registro deve dizer "Tudo certo".
+5. **Implantar** > **Gerenciar implantações** > lápis > Versão: **Nova versão** > **Implantar**. O endereço do Web App não muda.
+
+O modelo usado é o primeiro que responder de `gemini-3.8-flash`, `gemini-3.6-flash` e `gemini-3.5-flash-lite`. Para fixar outro, crie a propriedade `MODELO_GEMINI` com o nome do modelo. Na cota grátis, o Google pode usar as fotos enviadas para melhorar os produtos dele.

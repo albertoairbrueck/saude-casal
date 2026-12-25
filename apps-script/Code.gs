@@ -1,5 +1,7 @@
 // Cole no Apps Script da planilha. Em Configurações do projeto > Propriedades do script,
 // crie uma chave por pessoa: CHAVE_Alberto e CHAVE_Marjory (senhas diferentes).
+// Para estimar comida por foto, crie também GEMINI_API_KEY com a chave grátis do Google AI Studio
+// e rode testarGemini uma vez pelo editor (autoriza o acesso à internet e confere a chave).
 // Cada pessoa só lê, grava e apaga as linhas do próprio perfil: o perfil vem da chave, nunca do app.
 const ABAS = {
   Perfis: ['perfil', 'idade', 'altura_m', 'peso_kg', 'meta_kg', 'nivel', 'sexo', 'data_meta', 'atividade', 'ritmo', 'data', 'id', 'kcal_meta'],
@@ -33,6 +35,7 @@ function doPost(e) {
   if (!k) return json({ erro: 'acesso negado' });
   const perfil = k.slice(6);
   if (d.acao === 'quem') return json({ perfil });
+  if (d.acao === 'foto') return json(estimarFoto(d, props.GEMINI_API_KEY, props.MODELO_GEMINI));
   const tz = Session.getScriptTimeZone();
   const linhas = (valores, aba) => {
     const cab = valores[0].map(String), col = cab.indexOf('perfil');
@@ -81,4 +84,80 @@ function doPost(e) {
 
 function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- Comida pela foto (IA do Google, Gemini) ----------
+// A chave fica só nas Propriedades do script (GEMINI_API_KEY), nunca no app. A foto vai para o Google,
+// que devolve os itens com a quantidade e as calorias estimadas. O app mostra e só salva o que a pessoa confirmar.
+// Para trocar o modelo, crie a propriedade MODELO_GEMINI (ex.: gemini-3.6-flash). Sem ela, tenta os da lista na ordem.
+const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+
+function estimarFoto(d, chave, modelo) {
+  if (!chave) return { erro: 'sem_chave' };
+  const img = String(d.imagem || '');
+  if (!img || img.length > 4e6 || !/^[A-Za-z0-9+/=]+$/.test(img)) return { erro: 'foto inválida' };
+  const mime = /^image\/(jpeg|png|webp)$/.test(d.mime) ? d.mime : 'image/jpeg';
+  const nomes = (Array.isArray(d.nomes) ? d.nomes : []).slice(0, 1500).map(n => String(n).slice(0, 90));
+  const dica = String(d.dica || '').slice(0, 300);
+  const prompt = [
+    'Você ajuda a anotar refeições num app brasileiro de contagem de calorias. Analise a foto.',
+    'Se for um prato, lanche ou bebida: liste cada alimento separado, com o peso (ou volume em ml) estimado pelo tamanho na foto, e as calorias e a proteína dessa quantidade. Use valores da Tabela TACO quando houver.',
+    'Se for o rótulo ou a tabela nutricional de uma embalagem: leia a tabela e devolva um item com o nome do produto (se aparecer), a porção do rótulo em gramas ou ml, e as calorias e proteína dessa porção, exatamente como no rótulo.',
+    'Para cada item, se ele for o mesmo alimento (mesmo preparo) de um nome da lista abaixo, copie esse nome exatamente no campo "base". Se não houver um igual, deixe "base" vazio.',
+    'Responda só com JSON neste formato: {"tipo":"prato" ou "rotulo","itens":[{"nome":"nome em português","base":"","gramas":0,"ml":false,"kcal":0,"prot":0,"confianca":"alta" ou "media" ou "baixa"}],"obs":"uma frase curta, se precisar"}.',
+    'Use "ml": true quando a quantidade for volume (bebidas). Se não houver comida na foto, devolva "itens": [] e explique em "obs".',
+    dica ? 'O que a pessoa disse sobre a foto: ' + dica : '',
+    'Lista de alimentos do app: ' + nomes.join(' | ')
+  ].filter(Boolean).join('\n');
+  const corpo = {
+    contents: [{ parts: [{ inlineData: { mimeType: mime, data: img } }, { text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+  };
+  const lista = modelo ? [modelo] : MODELOS_GEMINI;
+  let ultimo = '';
+  for (const m of lista) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
+      method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': chave }, payload: JSON.stringify(corpo), muteHttpExceptions: true
+    });
+    const cod = r.getResponseCode(), txt = r.getContentText();
+    if (cod === 404) { ultimo = 'modelo ' + m + ' não encontrado'; continue; }
+    if (cod === 429) return { erro: 'cota' };
+    if (cod === 400 && /API_KEY_INVALID|API key not valid/i.test(txt)) return { erro: 'chave_invalida' };
+    if (cod === 403) return { erro: 'chave_invalida' };
+    if (cod !== 200) return { erro: 'a IA respondeu ' + cod + ': ' + txt.slice(0, 200) };
+    const resp = JSON.parse(txt);
+    const texto = ((((resp.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+    try {
+      const o = JSON.parse(texto.replace(/^[^{]*/, '').replace(/[^}]*$/, ''));
+      const itens = (Array.isArray(o.itens) ? o.itens : []).slice(0, 20).map(i => ({
+        nome: String(i.nome || '').slice(0, 90), base: nomes.includes(i.base) ? i.base : '',
+        gramas: Math.max(0, Math.min(5000, Number(i.gramas) || 0)), ml: i.ml === true,
+        kcal: Math.max(0, Math.min(5000, Number(i.kcal) || 0)), prot: Math.max(0, Math.min(300, Number(i.prot) || 0)),
+        confianca: ['alta', 'media', 'baixa'].includes(i.confianca) ? i.confianca : 'media'
+      })).filter(i => i.nome);
+      return { ok: true, tipo: o.tipo === 'rotulo' ? 'rotulo' : 'prato', itens, obs: String(o.obs || '').slice(0, 300), modelo: m };
+    } catch (e) {
+      return { erro: 'a IA não devolveu uma lista que o app entenda. Tente outra foto.' };
+    }
+  }
+  return { erro: ultimo || 'nenhum modelo respondeu' };
+}
+
+// Rode pelo editor depois de criar GEMINI_API_KEY: pede a autorização de acesso à internet e confere a chave.
+function testarGemini() {
+  const p = PropertiesService.getScriptProperties();
+  const chave = p.getProperty('GEMINI_API_KEY');
+  if (!chave) throw new Error('Crie a propriedade GEMINI_API_KEY em Configurações do projeto > Propriedades do script.');
+  const lista = p.getProperty('MODELO_GEMINI') ? [p.getProperty('MODELO_GEMINI')] : MODELOS_GEMINI;
+  for (const m of lista) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
+      method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': chave }, muteHttpExceptions: true,
+      payload: JSON.stringify({ contents: [{ parts: [{ text: 'Responda só: ok' }] }] })
+    });
+    const cod = r.getResponseCode();
+    if (cod === 404) { Logger.log(m + ': não encontrado, tentando o próximo'); continue; }
+    if (cod === 200) { Logger.log('Tudo certo: a chave funciona com ' + m + '. Agora publique uma nova versão do Web App.'); return; }
+    throw new Error(m + ' respondeu ' + cod + ': ' + r.getContentText().slice(0, 300));
+  }
+  throw new Error('Nenhum modelo da lista foi encontrado. Crie MODELO_GEMINI com o nome de um modelo grátis do AI Studio.');
 }

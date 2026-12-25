@@ -67,6 +67,8 @@ a.botao.sec2{background:#fff;color:var(--primaria);border:1px solid var(--primar
 .form label small{display:block;font-size:12px;margin-top:-2px}
 .form label.check{display:flex;gap:8px;align-items:center}
 .form label.check input{width:auto;margin:0}
+input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-width:22px;padding:0;margin:0;accent-color:var(--primaria)}
+.form label.check{color:var(--texto)}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .duas label{min-width:0}
 details{margin:10px 0}
