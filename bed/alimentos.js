@@ -106,6 +106,8 @@ const ALIMENTOS_BASE = [
   [G.leite, 'Iogurte grego zero açúcar', 70, 7, 'g', [['pote', 100]]],
   [G.leite, 'Iogurte de frutas (adoçado)', 88, 2.7, 'g', [['pote', 170], ['copo', 200]]],
   [G.leite, 'Iogurte proteico', 63, 9.4, 'g', [['pote', 160], ['garrafinha', 250]]],
+  // Iogurte Salubi frutas vermelhas, parcialmente desnatado (rótulo: 100 g = 72 kcal e 3 g de proteína; copo de 200 g = 143 kcal)
+  [G.leite, 'Iogurte Salubi frutas vermelhas', 72, 3, 'g', [['copo', 200], ['meio copo', 100]], 'iogurte salubi frutas vermelhas morango parcialmente desnatado'],
   [G.leite, 'Bebida láctea', 78, 2, 'g', [['garrafinha', 180], ['copo', 200]]],
   [G.leite, 'Kefir', 60, 3.3, 'g', [['copo', 200]]],
   [G.leite, 'Whey protein', 400, 80, 'g', [['medida (scoop)', 30]]],
@@ -159,6 +161,9 @@ const ALIMENTOS_BASE = [
   [G.fruta, 'Manga', 64, 0.4, 'g', [['meia unidade', 150], ['unidade', 300]]],
   [G.fruta, 'Uva', 53, 0.7, 'g', [['cacho pequeno', 100], ['10 unidades', 50]]],
   [G.fruta, 'Morango', 30, 0.9, 'g', [['10 unidades', 120]]],
+  // Mirtilo e amora frescos (USDA): mirtilo 57 kcal e 0,7 g prot/100 g, unidade ~1,5 g; amora 43 kcal e 1,4 g prot/100 g, unidade ~5 g
+  [G.fruta, 'Mirtilo', 57, 0.7, 'g', [['unidade', 1.5], ['punhado', 50]], 'blueberry mirtilo frutas vermelhas'],
+  [G.fruta, 'Amora', 43, 1.4, 'g', [['unidade', 5], ['punhado', 50]], 'blackberry amora frutas vermelhas'],
   [G.fruta, 'Kiwi', 51, 1.3, 'g', [['unidade', 75]]],
   [G.fruta, 'Goiaba', 54, 1.1, 'g', [['unidade', 170]]],
   [G.fruta, 'Abacate', 96, 1.2, 'g', [['colher de sopa', 30]]],
