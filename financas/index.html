@@ -111,8 +111,8 @@ html.dark .bar i{background:var(--acc)}
 .cartao .d{font-size:12px;opacity:.8;margin-top:2px}
 .cartao .f{font-size:22px;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}
 .cartao .bar{background:rgba(255,255,255,.2)} .cartao .bar i{background:#fff!important}
-.cartao .acoes{display:flex;gap:8px;margin-top:12px}
-.cartao .acoes button{flex:1;padding:9px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600}
+.cartao .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cartao .acoes button{flex:1 1 calc(50% - 4px);padding:9px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600}
 .cartao .lista{margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:4px 12px;font-size:13px}
 .cartao .lista div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .cartao .lista div:last-child{border:0}
@@ -197,6 +197,9 @@ header .seg button{color:#fff;font-size:14px;padding:9px 4px}
 .imp-st.ok{background:var(--ok-bg);color:var(--ok)}
 .imp-st.warn{background:var(--warn-bg);color:var(--warn)}
 .imp.off .imp-c{opacity:.55}
+.fat .fat-v{flex:0 0 110px;width:110px}
+.fat .fat-d{flex:0 0 auto;width:auto}
+.fat.off input,.fat.off select{text-decoration:line-through}
 .imp-grupo{font-size:13px;font-weight:700;margin:14px 0 2px;color:var(--mut)}
 details.imp-lanc summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);padding:12px 0 4px}
 .imp-rodape{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 calc(4px + env(safe-area-inset-bottom));margin-top:4px;border-top:1px solid var(--lin)}
@@ -314,7 +317,9 @@ try { const c = JSON.parse(LS.get('cache')); if (c && c.Lancamentos) S.data = Ob
 try { S.sim = JSON.parse(LS.get('sim')) || []; } catch (e) {}
 
 function setData(d) {
+  const antes = S.data && S.data.Cartoes || [];
   S.data = Object.assign({}, VAZIO, d);
+  try { guardarApagados(antes, S.data.Cartoes || []); } catch (e) {}
   LS.set('cache', JSON.stringify(S.data));
 }
 function status(tipo, txt) {
@@ -423,6 +428,7 @@ function telaInicio() {
 
   const mc = melhorCartao(hoje()), pend = prevMes(S.mes).filter(p => p.Status !== 'Lançada');
   const atencao = (mc && !r.passado ? `<button class="row" data-act="ir" data-tab="mes" data-sub="cal"><span class="ic aviso">${ico('card', 18)}</span><span class="l"><div class="t">Comprar hoje? Use o ${esc(mc.nome)}</div><div class="m">Só vence em ${esc(dataBR(mc.venc))}, daqui a ${mc.dias} dias</div></span>${ico('chev', 18)}</button>` : '')
+    + cartoesSumidos().map(x => `<button class="row" data-act="restaurar-cartao" data-nome="${esc(x.nome)}"><span class="ic aviso">${ico('card', 18)}</span><span class="l"><div class="t">Cartão ${esc(x.nome)} foi apagado</div><div class="m">Toque para restaurar${x.n ? ' · ' + x.n + (x.n === 1 ? ' compra ligada' : ' compras ligadas') : ''}</div></span>${ico('chev', 18)}</button>`).join('')
     + alertas.map(a => `<div class="alerta ${a.cls}">${a.html}</div>`).join('')
     + (pend.length && !r.passado ? `<button class="row" data-act="ir" data-tab="mes" data-sub="prev"><span class="ic">${ico('cal', 18)}</span><span class="l"><div class="t">${pend.length} ${pend.length === 1 ? 'previsão para lançar' : 'previsões para lançar'}</div><div class="m">${esc(pend.slice(0, 3).map(p => p.Descricao || p.Categoria).join(', '))}</div></span>${ico('chev', 18)}</button>` : '');
   const cardAtencao = `<div class="card"><h3>Precisa de atenção</h3>
@@ -494,10 +500,10 @@ function telaCartoes() {
       <div class="d">${num(c.Fechamento) && num(c.Vencimento) ? 'Fecha dia ' + num(c.Fechamento) + ' · Vence dia ' + num(c.Vencimento) : 'Fechamento e vencimento não informados'}</div>
       <div class="f">${brl(fat)}</div><div class="d">${itens.length && itens.every(pago) ? '✓ Fatura paga em ' : 'Fatura que vence em '}${esc(mesLabel(S.mes))}</div>
       ${lim ? `<div class="bar"><i style="width:${Math.min(100, Math.round(aberto / lim * 100))}%"></i></div><div class="d">Em aberto ${brl(aberto)} de ${brl(lim)} de limite</div>` : ''}
-      <div class="acoes"><button data-act="ver-fatura" data-id="${esc(c.ID)}">${S.faturaAberta[c.ID] ? 'Ocultar' : 'Ver'} compras (${itens.length})</button><button data-act="importar">Importar fatura</button><button data-act="editar-cartao" data-id="${esc(c.ID)}" style="flex:none;padding:9px 12px">Editar</button></div>
+      <div class="acoes"><button data-act="ver-fatura" data-id="${esc(c.ID)}">${S.faturaAberta[c.ID] ? 'Ocultar' : 'Ver'} compras (${itens.length})</button><button data-act="editar-fatura" data-nome="${esc(c.Nome)}" data-mes="${esc(S.mes)}">Editar fatura</button><button data-act="importar">Importar fatura</button><button data-act="editar-cartao" data-id="${esc(c.ID)}">Editar cartão</button></div>
       ${S.faturaAberta[c.ID] ? `<div class="lista">${itens.map(l => `<div><span>${esc(diaMes(l.DataLancamento))} ${esc(l.Descricao || l.Categoria)}${num(l.ParcelaTotal) > 1 ? ' ' + num(l.ParcelaAtual) + '/' + num(l.ParcelaTotal) : ''}</span><b>${brl(l.Valor)}</b></div>`).join('') || '<div>Nenhum lançamento nesta fatura.</div>'}</div>` : ''}
     </div>`;
-  }).join('') + (S.data.Cartoes.length ? '' : '<div class="card vazio">Nenhum cartão cadastrado.</div>') +
+  }).join('') + avisoSumidos() + (S.data.Cartoes.length ? '' : '<div class="card vazio">Nenhum cartão cadastrado.</div>') +
     `<div class="card"><div class="row"><span class="l"><div class="t">DÉBITO</div><div class="m">Gastos pagos no débito em ${esc(mesLabel(S.mes))}</div></span><span class="val">${brl(faturaDe('DÉBITO', S.mes))}</span></div></div>
     <button class="btn sec" data-act="editar-cartao" data-id="">+ Adicionar cartão</button>`;
 }
@@ -609,7 +615,7 @@ function telaLancamentos() {
   const L = todos.filter(l => S.filtro === 'todos' || l.Tipo === S.filtro);
   const chip = (v, t) => `<button class="chip ${S.filtro === v ? 'on' : ''}" data-act="filtro" data-v="${v}">${t}</button>`;
   const linhas = lista => faturas(lista).map(f => ({ data: f.data, html: `<button class="row" data-act="ver-fatura" data-id="${esc(f.k)}">${faturaInner(f, f.itens.every(pago))}</button>` +
-      (S.faturaAberta[f.k] ? `<div class="sublista">${f.itens.map(l => itemRow(l, 'lanc')).join('')}</div>` : '') }))
+      (S.faturaAberta[f.k] ? `<div class="sublista">${f.itens.map(l => itemRow(l, 'lanc')).join('')}<button class="btn mini sec" style="margin-top:8px" data-act="editar-fatura" data-nome="${esc(f.nome)}" data-mes="${esc(String(f.data).slice(0, 7))}">Editar fatura inteira</button></div>` : '') }))
     .concat(lista.filter(l => !ehCartao(l)).map(l => ({ data: l.DataPagamento || l.DataLancamento, html: itemRow(l, 'lanc') })));
   const ab = linhas(L.filter(l => !pago(l))).sort((a, b) => String(a.data).localeCompare(String(b.data)));
   const pg = linhas(L.filter(pago)).sort((a, b) => String(b.data).localeCompare(String(a.data)));
@@ -759,6 +765,161 @@ function simLancar(prev) {
   if (s.tipo === 'compra' && $('f-parc')) { $('f-parc').value = String(c.n); ajustaForm(); }
 }
 
+
+/* ---------- editar a fatura inteira ---------- */
+const fatTxt = v => v ? r2(Math.abs(num(v))).toFixed(2).replace('.', ',') : '';
+function abrirEditarFatura(nome, mes) {
+  const itens = S.data.Lancamentos.filter(l => l.Tipo === 'Despesa' && l.Metodo === nome && mesDe(l) === mes)
+    .sort((a, b) => String(a.DataLancamento).localeCompare(String(b.DataLancamento)));
+  const conta = {};
+  itens.forEach(l => { const d = String(l.DataPagamento || '').slice(0, 10); if (d) conta[d] = (conta[d] || 0) + 1; });
+  const venc = Object.keys(conta).sort((a, b) => conta[b] - conta[a])[0] || sugerePagamento(nome, mes + '-01');
+  S.fat = {
+    nome, mes, metodo: nome, venc, vencOrig: venc, datasDif: Object.keys(conta).length > 1, banco: '',
+    linhas: itens.map(l => ({ id: l.ID, orig: l, desc: l.Descricao || '', valor: fatTxt(l.Valor), sinal: num(l.Valor) < 0 ? -1 : 1, cat: l.Categoria || '', data: String(l.DataLancamento || '').slice(0, 10), del: false }))
+  };
+  formFatura();
+}
+function linhaFat(x, i) {
+  const o = x.orig || {}, parc = num(o.ParcelaTotal) > 1 ? 'parcela ' + num(o.ParcelaAtual) + '/' + num(o.ParcelaTotal) : '';
+  const meta = [parc, x.sinal < 0 ? 'estorno' : '', x.id && pago(o) ? '✓ pago' : '', x.id ? '' : 'novo'].filter(Boolean).join(' · ');
+  const dis = x.del ? ' disabled' : '';
+  return `<div class="imp fat${x.del ? ' off' : ''}"><div class="imp-c">
+      <input data-fat="desc" data-i="${i}" value="${esc(x.desc)}" maxlength="80" placeholder="Descrição"${dis}>
+      <div class="imp-l"><input data-fat="valor" data-i="${i}" inputmode="decimal" value="${esc(x.valor)}" placeholder="0,00" class="fat-v"${dis}><select data-fat="cat" data-i="${i}"${dis}>${opts(!x.cat || CATS.includes(x.cat) ? CATS : CATS.concat([x.cat]), x.cat || CATS[0])}</select></div>
+      <div class="imp-l"><input type="date" data-fat="data" data-i="${i}" value="${esc(x.data)}" class="fat-d"${dis}><span class="m" style="flex:1">${esc(meta)}</span><button type="button" class="btn mini sec" data-act="fat-del" data-i="${i}">${x.del ? 'Desfazer' : 'Excluir'}</button></div>
+    </div></div>`;
+}
+function formFatura() {
+  const F = S.fat, nomes = [...new Set(S.data.Cartoes.map(c => c.Nome).filter(Boolean).concat([F.nome]))];
+  const ativos = F.linhas.filter(x => x.id), todosPagos = ativos.length && ativos.every(x => pago(x.orig));
+  S.form = { kind: 'fatura' };
+  abrirSheet('Editar fatura ' + F.nome, `<form id="form-fatura" style="display:flex;flex-direction:column;gap:0">
+    <div class="imp-topo">
+      <p class="dica">Fatura de ${esc(mesLabel(F.mes))}${todosPagos ? ' · ✓ paga' : ''}. Mude o que precisar em cada compra e toque em Salvar no fim: tudo é gravado de uma vez.</p>
+      <div class="duo"><label>Cartão<select id="fat-met">${opts(nomes, F.metodo)}</select></label><label>Vencimento<input type="date" id="fat-venc" value="${esc(F.venc)}"></label></div>
+      ${F.datasDif ? '<p class="dica">Há compras com vencimentos diferentes nesta fatura. Se você mudar o vencimento, todas passam a vencer na nova data.</p>' : ''}
+    </div>
+    ${F.linhas.map(linhaFat).join('') || '<p class="dica" style="margin-top:12px">Nenhuma compra nesta fatura ainda.</p>'}
+    <button type="button" class="btn sec" data-act="fat-add" style="margin-top:10px">+ Adicionar compra nesta fatura</button>
+    <label style="margin-top:12px">Total que o banco mostra (opcional)<input id="fat-banco" inputmode="decimal" value="${esc(F.banco)}" placeholder="Para comparar com o app"></label>
+    <div id="fat-dif"></div>
+    <div class="imp-rodape"><p class="dica" id="fat-resumo" style="margin-bottom:8px"></p><button class="btn" id="fat-salvar">Salvar</button></div>
+  </form>`);
+  rodapeFat();
+}
+function lerFat(el) {
+  const F = S.fat; if (!F) return;
+  if (el.dataset.fat) { const x = F.linhas[num(el.dataset.i)]; if (x) x[el.dataset.fat] = el.value; }
+  else if (el.id === 'fat-venc') F.venc = el.value;
+  else if (el.id === 'fat-met') F.metodo = el.value;
+  else if (el.id === 'fat-banco') F.banco = el.value;
+  rodapeFat();
+}
+const totalFat = () => r2(S.fat.linhas.filter(x => !x.del).reduce((s, x) => s + x.sinal * parseValor(x.valor), 0));
+function opsFatura() {
+  const F = S.fat, quem = LS.get('quem') || '', ops = [], venc = F.venc || F.vencOrig;
+  const mudouVenc = venc !== F.vencOrig, mudouMet = F.metodo !== F.nome;
+  F.linhas.forEach((x, i) => {
+    if (x.del) {
+      if (!x.id) return;
+      ops.push({ op: 'delete', sheet: 'Lancamentos', id: x.id });
+      const p = x.orig.PrevisaoID;
+      if (p && S.data.Previsoes.some(v => v.ID === p)) ops.push({ op: 'upsert', sheet: 'Previsoes', row: { ID: p, Status: 'Pendente', LancamentoID: '' } });
+      return;
+    }
+    const valor = r2(x.sinal * parseValor(x.valor)), desc = x.desc.trim();
+    if (!x.id) {
+      if (!parseValor(x.valor)) return;
+      ops.push({ op: 'upsert', sheet: 'Lancamentos', row: { ID: novoId() + i, Tipo: 'Despesa', Descricao: desc, Valor: valor, Categoria: x.cat || CATS[0], Metodo: F.metodo, DataLancamento: x.data || hoje(), DataPagamento: venc, ParcelaAtual: '', ParcelaTotal: '', PrevisaoID: '', CriadoPor: quem } });
+      return;
+    }
+    const o = x.orig, row = { ID: x.id };
+    if (desc !== String(o.Descricao || '')) row.Descricao = desc;
+    if (valor !== r2(num(o.Valor))) row.Valor = valor;
+    if (x.cat && x.cat !== String(o.Categoria || '')) row.Categoria = x.cat;
+    if (x.data && x.data !== String(o.DataLancamento || '').slice(0, 10)) row.DataLancamento = x.data;
+    if (mudouVenc) row.DataPagamento = venc;
+    if (mudouMet) row.Metodo = F.metodo;
+    if (Object.keys(row).length > 1) ops.push({ op: 'upsert', sheet: 'Lancamentos', row });
+  });
+  return ops;
+}
+function rodapeFat() {
+  const F = S.fat; if (!F || !$('fat-salvar')) return;
+  const antes = r2(F.linhas.filter(x => x.id).reduce((s, x) => s + num(x.orig.Valor), 0)), agora = totalFat();
+  const n = opsFatura().filter(o => o.sheet === 'Lancamentos').length, nDel = F.linhas.filter(x => x.del && x.id).length;
+  $('fat-resumo').textContent = 'Total: ' + brl(agora) + (agora !== antes ? ' (era ' + brl(antes) + ')' : '') + (nDel ? ' · ' + nDel + (nDel === 1 ? ' compra será excluída' : ' compras serão excluídas') : '');
+  $('fat-salvar').textContent = n ? 'Salvar ' + n + (n === 1 ? ' alteração' : ' alterações') : 'Nada mudou';
+  $('fat-salvar').disabled = !n;
+  const banco = parseValor(F.banco), dif = r2(banco - agora);
+  $('fat-dif').innerHTML = !banco ? '' : !dif ? '<div class="imp-st ok" style="margin-top:8px">Bate com o total do banco.</div>'
+    : `<div class="alerta warn" style="margin-top:8px;align-items:center"><span>${dif > 0 ? 'Faltam' : 'Sobram'} ${brl(Math.abs(dif))} no app em relação ao banco.</span><button type="button" class="btn mini" data-act="fat-ajuste">Lançar ajuste</button></div>`;
+}
+async function salvarFatura(btn) {
+  const F = S.fat, venc = F.venc || F.vencOrig;
+  if (!venc) return toast('Informe o vencimento da fatura.');
+  const semValor = F.linhas.find(x => !x.del && x.id && !parseValor(x.valor));
+  if (semValor) return toast('Informe o valor de "' + (semValor.desc || 'compra') + '" ou toque em Excluir.');
+  const ops = opsFatura(); if (!ops.length) return;
+  ocupado(btn, true);
+  try {
+    for (let k = 0; k < ops.length; k += 250) await api('batch', { ops: ops.slice(k, k + 250) });
+    const nome = F.metodo, mes = venc.slice(0, 7);
+    fecharSheet(); S.mes = mes;
+    const card = S.data.Cartoes.find(c => c.Nome === nome); if (card) S.faturaAberta[card.ID] = true;
+    render(); toast('Fatura salva');
+  } catch (e) { toast(e.message); ocupado(btn, false); }
+}
+
+/* ---------- cartões apagados ---------- */
+// Guarda neste aparelho os dados de um cartão que sumiu da planilha, para restaurar igual.
+function guardarApagados(antes, depois) {
+  let lix = {}; try { lix = JSON.parse(LS.get('lixeira')) || {}; } catch (e) {}
+  const ids = new Set(depois.map(c => c.ID)), nomes = new Set(depois.map(c => c.Nome));
+  antes.forEach(c => { if (c && c.Nome && !ids.has(c.ID) && !nomes.has(c.Nome)) lix[c.Nome] = { row: c, em: hoje() }; });
+  Object.keys(lix).forEach(n => { if (nomes.has(n)) delete lix[n]; });
+  LS.set('lixeira', JSON.stringify(lix));
+}
+function lixeira() { try { return JSON.parse(LS.get('lixeira')) || {}; } catch (e) { return {}; } }
+function pagamentoPor(F, V, dataCompra) {
+  let [y, m, d] = dataCompra.split('-').map(Number);
+  if (d >= Math.min(F, diasNoMes(y, m))) { m++; if (m > 12) { m = 1; y++; } }
+  if (V <= F) { m++; if (m > 12) { m = 1; y++; } }
+  return y + '-' + pad(m) + '-' + pad(Math.min(V, diasNoMes(y, m)));
+}
+// Calcula fechamento e vencimento pelas compras que ficaram ligadas ao cartão
+function inferirDias(nome) {
+  const L = S.data.Lancamentos.filter(l => l.Tipo === 'Despesa' && l.Metodo === nome && /^\d{4}-\d{2}-\d{2}/.test(l.DataPagamento || ''));
+  const cont = {}; L.forEach(l => { const d = Number(String(l.DataPagamento).slice(8, 10)); cont[d] = (cont[d] || 0) + 1; });
+  const V = Number(Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0]) || '';
+  const pares = L.filter(l => num(l.ParcelaAtual) <= 1 && num(l.Valor) > 0 && /^\d{4}-\d{2}-\d{2}/.test(l.DataLancamento || ''));
+  if (!V || !pares.length) return { Fechamento: '', Vencimento: V };
+  let melhor = 0, cand = [];
+  for (let F = 1; F <= 31; F++) {
+    const ok = pares.filter(l => pagamentoPor(F, V, String(l.DataLancamento).slice(0, 10)) === String(l.DataPagamento).slice(0, 10)).length;
+    if (ok > melhor) { melhor = ok; cand = [F]; } else if (ok === melhor && ok) cand.push(F);
+  }
+  return { Fechamento: cand.length ? cand[Math.floor((cand.length - 1) / 2)] : '', Vencimento: V };
+}
+function cartoesSumidos() {
+  const tem = new Set(S.data.Cartoes.map(c => c.Nome)), out = {}, lix = lixeira();
+  const usa = m => m && m !== 'DÉBITO' && m !== 'PIX' && !tem.has(m);
+  S.data.Lancamentos.filter(l => ehCartao(l) && usa(l.Metodo)).forEach(l => {
+    const x = out[l.Metodo] = out[l.Metodo] || { nome: l.Metodo, n: 0, aberto: 0 };
+    x.n++; if (!pago(l)) x.aberto = r2(x.aberto + num(l.Valor));
+  });
+  S.data.Previsoes.filter(p => p.Tipo === 'Despesa' && usa(p.Metodo)).forEach(p => { out[p.Metodo] = out[p.Metodo] || { nome: p.Metodo, n: 0, aberto: 0 }; });
+  Object.keys(lix).forEach(n => { if (!tem.has(n)) out[n] = out[n] || { nome: n, n: 0, aberto: 0 }; });
+  return Object.values(out).map(x => Object.assign(x, { salvo: lix[x.nome] && lix[x.nome].row }));
+}
+const avisoSumidos = () => cartoesSumidos().map(x => `<div class="card"><div class="row" style="border:0;padding-top:0"><span class="l"><div class="t">Cartão ${esc(x.nome)} foi apagado</div><div class="m">${x.n ? x.n + (x.n === 1 ? ' compra continua ligada a ele' : ' compras continuam ligadas a ele') + (x.aberto ? ', ' + brl(x.aberto) + ' em aberto' : '') : 'Apagado neste aparelho'}. Ao restaurar, elas voltam a aparecer no cartão.</div></span></div><button class="btn" data-act="restaurar-cartao" data-nome="${esc(x.nome)}">Restaurar ${esc(x.nome)}</button></div>`).join('');
+function restaurarCartao(nome) {
+  const x = cartoesSumidos().find(c => c.nome === nome); if (!x) return;
+  const inf = inferirDias(nome), s = x.salvo || {};
+  formCartao(null, { Nome: nome, Final: s.Final || '', Limite: s.Limite || '', Fechamento: s.Fechamento || inf.Fechamento, Vencimento: s.Vencimento || inf.Vencimento, salvo: !!x.salvo });
+}
+
 /* ---------- botão + ---------- */
 function formAdicionar() {
   const t = (act, ic, tit, sub, extra) => `<button class="tile${extra || ''}" data-act="${act}"><span class="ic">${ico(ic, 18)}</span><b>${tit}</b><small>${sub}</small></button>`;
@@ -796,7 +957,7 @@ function abrirSheet(titulo, html) {
   $('sheet').innerHTML = `<h3>${esc(titulo)}<button data-act="fechar" aria-label="Fechar">✕</button></h3>` + html;
   $('veu').classList.remove('hidden');
 }
-function fecharSheet() { $('veu').classList.add('hidden'); $('sheet').innerHTML = ''; S.form = null; S.imp = null; }
+function fecharSheet() { $('veu').classList.add('hidden'); $('sheet').innerHTML = ''; S.form = null; S.imp = null; S.fat = null; }
 const opts = (lista, sel) => lista.map(o => `<option${o === sel ? ' selected' : ''}>${esc(o)}</option>`).join('');
 function ocupado(btn, sim) { if (btn) { btn.disabled = sim; if (sim) { btn.dataset.t = btn.textContent; btn.textContent = 'Salvando…'; } else if (btn.dataset.t) btn.textContent = btn.dataset.t; } }
 
@@ -891,17 +1052,17 @@ function confirmar(msg, rotulo, fn) {
   abrirSheet('Confirmar', `<p style="margin:0">${esc(msg)}</p><button class="btn" data-act="confirma-sim">${esc(rotulo)}</button><button class="btn sec" data-act="fechar">Cancelar</button>`);
 }
 
-function formCartao(id) {
-  const c = S.data.Cartoes.find(x => x.ID === id) || {};
+function formCartao(id, pre) {
+  const c = S.data.Cartoes.find(x => x.ID === id) || pre || {};
   S.form = { kind: 'cartao', id: c.ID || null, nomeAntigo: c.Nome };
-  abrirSheet(c.ID ? 'Editar cartão' : 'Novo cartão', `<form id="form-cartao" style="display:flex;flex-direction:column;gap:12px">
+  abrirSheet(c.ID ? 'Editar cartão' : pre ? 'Restaurar cartão' : 'Novo cartão', `<form id="form-cartao" style="display:flex;flex-direction:column;gap:12px">
     <label>Nome<input id="c-nome" required maxlength="30" value="${esc(c.Nome || 'CARTÃO ')}"></label>
     <div class="duo"><label>Final (4 dígitos)<input id="c-final" inputmode="numeric" maxlength="4" value="${esc(c.Final)}" placeholder="0000"></label>
       <label>Limite (R$)<input id="c-limite" inputmode="decimal" value="${num(c.Limite) ? num(c.Limite).toFixed(2).replace('.', ',') : ''}" placeholder="0,00"></label></div>
     <div class="duo"><label>Dia do fechamento<input id="c-fech" type="number" min="1" max="31" value="${esc(c.Fechamento)}"></label>
       <label>Dia do vencimento<input id="c-venc" type="number" min="1" max="31" value="${esc(c.Vencimento)}"></label></div>
-    <p class="dica">Com fechamento e vencimento, o app calcula sozinho em qual fatura cada compra cai e envia os lembretes.</p>
-    <button class="btn">Salvar</button>${c.ID ? '<button type="button" class="btn perigo" data-act="excluir-cartao">Excluir cartão</button>' : ''}</form>`);
+    <p class="dica">${pre ? (pre.salvo ? 'Estes são os dados que o cartão tinha antes de ser apagado. ' : 'Calculei o fechamento e o vencimento pelas compras lançadas nele. Confira com o app do banco antes de salvar. ') + 'Ao salvar, as compras já lançadas voltam para este cartão.' : 'Com fechamento e vencimento, o app calcula sozinho em qual fatura cada compra cai e envia os lembretes.'}</p>
+    <button class="btn">${pre ? 'Restaurar cartão' : 'Salvar'}</button>${c.ID ? '<button type="button" class="btn perigo" data-act="excluir-cartao">Excluir cartão</button>' : ''}</form>`);
 }
 async function salvarCartao(btn) {
   const f = S.form, nome = $('c-nome').value.trim().toUpperCase();
@@ -1234,7 +1395,12 @@ document.addEventListener('click', e => {
   else if (a === 'confirma-sim') { const fn = S.confirma; S.confirma = null; ocupado(el, true); Promise.resolve(fn && fn()).then(() => { if (!$('veu').classList.contains('hidden') && el.isConnected) ocupado(el, false); }); }
   else if (a === 'ver-fatura') { S.faturaAberta[id] = !S.faturaAberta[id]; render(); }
   else if (a === 'editar-cartao') formCartao(id);
-  else if (a === 'excluir-cartao') { const fid = S.form.id; confirmar('Excluir este cartão? Os lançamentos já feitos nele continuam no orçamento.', 'Excluir', () => gravar([{ op: 'delete', sheet: 'Cartoes', id: fid }], 'Cartão excluído')); }
+  else if (a === 'excluir-cartao') { const fid = S.form.id, cc = S.data.Cartoes.find(x => x.ID === fid) || {}, n = S.data.Lancamentos.filter(l => l.Metodo === cc.Nome).length; confirmar('Excluir o cartão ' + (cc.Nome || '') + '?' + (n ? ' Ele tem ' + n + (n === 1 ? ' compra lançada, que continua' : ' compras lançadas, que continuam') + ' no orçamento.' : '') + ' Se foi sem querer, dá para restaurar em Carteira › Cartões.', 'Excluir cartão', () => gravar([{ op: 'delete', sheet: 'Cartoes', id: fid }], 'Cartão excluído. Dá para restaurar em Carteira.')); }
+  else if (a === 'restaurar-cartao') restaurarCartao(el.dataset.nome);
+  else if (a === 'editar-fatura') abrirEditarFatura(el.dataset.nome, el.dataset.mes);
+  else if (a === 'fat-del' && S.fat) { const x = S.fat.linhas[num(el.dataset.i)]; if (x) { if (!x.id) S.fat.linhas.splice(num(el.dataset.i), 1); else x.del = !x.del; formFatura(); } }
+  else if (a === 'fat-add' && S.fat) { S.fat.linhas.push({ id: null, orig: null, desc: '', valor: '', sinal: 1, cat: CATS[0], data: hoje(), del: false }); formFatura(); const ins = document.querySelectorAll('#form-fatura [data-fat="desc"]'); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a === 'fat-ajuste' && S.fat) { const dif = r2(parseValor(S.fat.banco) - totalFat()); if (dif) { S.fat.linhas.push({ id: null, orig: null, desc: 'Ajuste da fatura', valor: fatTxt(dif), sinal: dif < 0 ? -1 : 1, cat: 'EXTRAS', data: hoje(), del: false }); formFatura(); } }
   else if (a === 'editar-caixinha') formCaixinha(id);
   else if (a === 'excluir-caixinha') { const fid = S.form.id; confirmar('Excluir esta caixinha e o saldo registrado nela?', 'Excluir', () => gravar([{ op: 'delete', sheet: 'Caixinhas', id: fid }], 'Caixinha excluída')); }
   else if (a === 'aporte') formAporte(id, el.dataset.tipo);
@@ -1253,6 +1419,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   if (e.target.id === 'imp-arq') { const f = e.target.files && e.target.files[0]; if (f) abrirFatura(f); return; }
+  if (S.fat && e.target.closest('#form-fatura')) return lerFat(e.target);
   if (!S.imp || !e.target.closest('#form-imp')) return;
   if (e.target.dataset.imp) return editarImp(e.target);
   if (e.target.id === 'imp-met') { S.imp.metodo = e.target.value; planejarImp(); formImportar(); }
@@ -1260,6 +1427,7 @@ document.addEventListener('change', e => {
   else if (e.target.id === 'imp-prox') { S.imp.proximas = e.target.checked; formImportar(); }
 });
 document.addEventListener('input', e => {
+  if (S.fat && e.target.closest && e.target.closest('#form-fatura')) return lerFat(e.target);
   if (S.imp && e.target.dataset && e.target.dataset.imp === 'desc') return editarImp(e.target);
   if (e.target.id === 'x-cdi') ajustaTeto();
   if (e.target.id === 'm-dest') ajustaMov();
@@ -1271,7 +1439,7 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('#form-imp')) { e.preventDefault(); e.target.blur(); }
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('#form-imp, #form-fatura')) { e.preventDefault(); e.target.blur(); }
 });
 
 document.addEventListener('submit', async e => {
@@ -1291,6 +1459,7 @@ document.addEventListener('submit', async e => {
   else if (id === 'form-caixinha') salvarCaixinha(btn);
   else if (id === 'form-aporte') salvarAporte(btn);
   else if (id === 'form-imp') salvarImportacao($('imp-salvar'));
+  else if (id === 'form-fatura') salvarFatura($('fat-salvar'));
   else if (id === 'form-sim') { const v = parseValor($('s-valor').value); if (!v) return toast('Informe o valor.'); S.sim.push({ tipo: S.form.tipo, desc: $('s-desc').value.trim(), valor: v }); LS.set('sim', JSON.stringify(S.sim)); fecharSheet(); render(); }
   else if (id === 'form-emails') { ocupado(btn, true); try { await api('setEmails', { emails: $('e-emails').value.trim() }); fecharSheet(); render(); toast('E-mails atualizados'); } catch (err) { toast(err.message); ocupado(btn, false); } }
 });
