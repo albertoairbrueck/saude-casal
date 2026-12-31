@@ -49,5 +49,9 @@
         }
       ]
     }
-  }
+  },
+  "categories": [
+    "finance",
+    "productivity"
+  ]
 }

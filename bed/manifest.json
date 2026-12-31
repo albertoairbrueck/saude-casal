@@ -18,10 +18,23 @@
       "type": "image/png"
     },
     {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
   ],
-  "scope": "./"
+  "scope": "./",
+  "description": "Treinos em casa, alimentação, peso e saúde do casal.",
+  "lang": "pt-BR",
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle"
+  ]
 }

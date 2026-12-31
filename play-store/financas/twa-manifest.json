@@ -1,0 +1,67 @@
+{
+  "packageId": "io.github.albertoairbrueck.financas",
+  "host": "albertoairbrueck.github.io",
+  "name": "Finanças do Casal",
+  "launcherName": "Finanças do Casal",
+  "display": "standalone",
+  "themeColor": "#7A0C04",
+  "themeColorDark": "#000000",
+  "navigationColor": "#7A0C04",
+  "navigationColorDark": "#7A0C04",
+  "navigationDividerColor": "#7A0C04",
+  "navigationDividerColorDark": "#7A0C04",
+  "backgroundColor": "#7A0C04",
+  "enableNotifications": false,
+  "startUrl": "/saude-casal/financas/",
+  "iconUrl": "https://albertoairbrueck.github.io/saude-casal/financas/icon-512.png",
+  "maskableIconUrl": "https://albertoairbrueck.github.io/saude-casal/financas/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./chave-android.keystore",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://albertoairbrueck.github.io/saude-casal/financas/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://albertoairbrueck.github.io/saude-casal/financas/",
+  "minSdkVersion": 24,
+  "shareTarget": {
+    "action": "https://albertoairbrueck.github.io/saude-casal/financas/?compartilhar=1",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "fatura",
+          "accept": [
+            ".xlsx",
+            ".xls",
+            ".csv",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.ms-excel",
+            "text/csv"
+          ]
+        }
+      ]
+    }
+  },
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
