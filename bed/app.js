@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEMO = 'Demonstração';
-const VERSAO = '2026.12.25';
+const VERSAO = '2026.12.31';
 const ex = id => EXERCICIOS.find(e => e.id === id);
 const va = id => VIDEOAULAS.find(v => v.id === id);
 const GRUPOS_VA = [['Aquecimento (antes da aula)', ['Aquecimento']], ['Iniciante', ['Iniciante']], ['Intermediário', ['Intermediário']], ['Avançado', ['Avançado']]];
@@ -24,6 +24,8 @@ function video(e) {
   if (yt) return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&playsinline=1"
     title="${esc(e.nome)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
   // animações próprias do app (pasta videos/): tocam sozinhas, em loop e sem som; um toque dá play se o aparelho bloquear
+  // com o avatar ligado, o boneco é desenhado ao vivo com o corpo da pessoa (avatar/avatar3d.js); o vídeo fica de reserva
+  if (/^videos\//.test(e.video) && window.AvatarBED && AvatarBED.usar() && AvatarBED.temEx(e.id)) return `<div class="video anim"><canvas class="avatar" data-avatar-ex="${esc(e.id)}" data-mp4="${esc(e.video)}" aria-label="${esc(e.nome)}"></canvas></div>`;
   if (/^videos\//.test(e.video)) return `<div class="video anim"><video src="${esc(e.video)}" autoplay playsinline loop muted preload="auto" onclick="this.play()"></video></div>`;
   if (e.video) return `<div class="video"><video src="${esc(e.video)}" controls playsinline loop muted preload="metadata"></video></div>`;
   return `<div class="video vazio" style="--cor:${cat(e.categoria).cor}"><span>▶</span><small>Vídeo em breve</small></div>`;
@@ -190,14 +192,14 @@ const TELAS = {
   '': telaHoje, treinos: telaTreinos, cat: telaCategoria, ex: telaExercicio, aula: telaAula, video: telaVideoAula,
   plano: telaPlano, atividade: telaAtividade, dieta: telaDieta, indicacao: telaIndicacao, dietas: telaDietas,
   progresso: telaProgresso, meuplano: telaMeuPlano, peso: telaPeso, corpo: telaCorpo, metas: telaMetas, saude: telaSaude, relatorio: telaRelatorio,
-  mais: telaMais, perfil: telaPerfil, ia: telaIA, instalar: telaInstalar, sobre: telaSobre
+  mais: telaMais, perfil: telaPerfil, ia: telaIA, instalar: telaInstalar, sobre: telaSobre, avatar: telaAvatar
 };
 // Barra de baixo: cada tela pertence a uma aba.
 const ABAS = [['', 'Início', 'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z', ['']],
   ['treinos', 'Treinos', 'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12', ['treinos', 'cat', 'ex', 'aula', 'video', 'plano', 'atividade']],
   ['dieta', 'Comida', 'M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10', ['dieta', 'indicacao', 'dietas']],
   ['progresso', 'Progresso', 'M4 19h16M6 15l4-4 3 3 5-6', ['progresso', 'meuplano', 'peso', 'corpo', 'metas', 'saude', 'relatorio']],
-  ['mais', 'Mais', 'M5 12h.01M12 12h.01M19 12h.01', ['mais', 'perfil', 'ia', 'instalar', 'sobre']]];
+  ['mais', 'Mais', 'M5 12h.01M12 12h.01M19 12h.01', ['mais', 'perfil', 'ia', 'instalar', 'sobre', 'avatar']]];
 function mostrarAbas(rota) {
   const nav = document.getElementById('abas');
   if (rota === false) { nav.hidden = true; document.body.classList.remove('com-abas'); return; }

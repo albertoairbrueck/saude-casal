@@ -79,9 +79,11 @@ async function meusDados() {
   const peso = ultima ? ultima.peso_kg : perfil && perfil.peso_kg;
   const gordura = [...ord].reverse().find(m => m.gordura_pct > 0)?.gordura_pct || 0;
   ESTADO.peso = peso || null;
+  // Corpo para o avatar dos exercícios (só na memória do aparelho, vem da planilha).
+  ESTADO.corpo = perfil ? { sexo: perfil.sexo, altura: perfil.altura_m, peso, gordura, meta: perfil.meta_kg } : { peso };
   return { perfil, perfis, medidas: ord, peso, gordura, dataPeso: ultima ? ultima.data : perfil && perfil.data };
 }
-const ESTADO = { peso: null };
+const ESTADO = { peso: null, corpo: null };
 
 // ---------- gasto das aulas (MET) ----------
 // kcal = MET × peso (kg) × horas. MET aproximados do Compêndio de Atividades Físicas (2024).

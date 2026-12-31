@@ -143,3 +143,11 @@ details pre.relatorio{max-height:40vh;box-shadow:none;background:var(--fundo)}
 .tag{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px;white-space:nowrap;vertical-align:middle}
 .tag.ok{background:#e3f1e8;color:var(--sucesso)}
 .tag.ev{background:#fbe7e0;color:var(--alerta)}
+
+/* Avatar dos exercícios (canvas desenhado ao vivo) e tela Meu avatar */
+.video canvas.avatar,.avatar-tela canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.avatar-tela{aspect-ratio:4/3;margin-bottom:4px}
+.chips.cores{gap:10px}
+.cor{width:40px;height:40px;min-height:40px;padding:0;margin:0;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--borda)}
+.cor.on{box-shadow:0 0 0 3px var(--primaria)}
+.dois-rot{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:600;color:var(--primaria);margin:0 0 6px}

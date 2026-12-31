@@ -359,6 +359,7 @@ async function telaMeuPlano() {
   const linhaPeso = x => { const ms = massas(x); return `<tr><td>${dataBR(x.data)}</td><td>${n1(x.peso_kg)}</td><td>${x.gordura_pct ? n1(x.gordura_pct) + '%' : '–'}</td><td>${ms ? n1(ms.magra) : '–'}</td><td>${ms ? n1(ms.gorda) : '–'}</td></tr>`; };
   $('#app').innerHTML = `${cabecalho('Meu plano', '/progresso', `Rumo a ${n1(p.meta_kg)} kg. Ritmo escolhido: ${RITMO_TXT[p.ritmo] || 'moderado'}.`)}
     <div class="card destaque"><b>${n1(m.peso)} kg → ${n1(p.meta_kg)} kg</b><small>Faltam ${n1(m.peso - p.meta_kg)} kg. Última pesagem em ${dataBR(data0)} · IMC ${n1(imc)} (${imcClasse(imc)}).</small></div>
+    <a class="card menu" href="#/avatar"><b>🧍 Ver meu avatar hoje e na meta</b><small>O boneco dos exercícios com o seu corpo, que afina a cada pesagem</small></a>
     <h2>Todo dia</h2>
     <div class="card"><div class="tres peq"><div><b>${n0(kcal)}</b><small>kcal por dia</small></div><div><b>${pMin}–${pMax} g</b><small>de proteína</small></div><div><b>${n1(agua / 1000)} L</b><small>de água</small></div></div>
       <p class="nota">Proteína pelo nível de treino do perfil (${TREINO[nivelTreino(p)].curto})${dt.d.proteinaAlta ? `; na sua dieta, mire perto de ${pMax} g` : ''}. As calorias nunca ficam abaixo de ${n0(piso(p, m.peso, m.gordura))} kcal, e os treinos gastam a mais.</p></div>

@@ -289,6 +289,7 @@ function telaMais() {
   const p = localStorage.getItem('perfil');
   $('#app').innerHTML = `<h1>Mais</h1><p class="sub">${esc(p)}${online() ? '' : ' · demonstração, dados só neste aparelho'}</p>
     <a class="card menu" href="#/perfil"><b>👤 Meu perfil</b><small>Idade, altura, meta, ritmo e calorias</small></a>
+    <a class="card menu" href="#/avatar"><b>🧍 Meu avatar</b><small>O boneco dos exercícios com o seu corpo, hoje e na meta</small></a>
     <a class="card menu" href="#/dietas"><b>🥗 Tipos de dieta</b><small>Mediterrânea, DASH, low carb, jejum intermitente e outras</small></a>
     <a class="card menu" href="#/ia"><b>🤖 Assistente de IA</b><small>Peça para sua IA revisar dieta, treinos e saúde</small></a>
     <a class="card menu" href="#/relatorio"><b>📄 Relatório para médico</b><small>Copiar, compartilhar, planilha ou PDF</small></a>
