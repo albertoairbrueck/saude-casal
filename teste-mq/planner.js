@@ -158,7 +158,7 @@ function listar(s, prefixo) {
 /* ---------- acesso individual ---------- */
 var acesso = store.get('pl_acesso', null);          // { p, h }: quem está com a área aberta neste aparelho
 var conhecidas = store.get('pl_senhas', {});        // permite abrir sem internet
-function dono() { return acesso && acesso.p === M.me() ? String(acesso.p) : null; }
+function dono() { return M.me() == null ? null : String(M.me()); } // só no teste
 function entrar(p, h) {
   acesso = { p: p, h: h }; conhecidas[p] = h;
   store.set('pl_acesso', acesso); store.set('pl_senhas', conhecidas);
