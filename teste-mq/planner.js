@@ -30,7 +30,7 @@ var TEMA = { nos: '#e5c9be', p0: '#6E859C', p1: '#9C6E85' };
 /* ---------- cores e texturas ----------
    Cada pessoa escolhe a paleta da própria área (e, se quiser, da aba Nós) e a textura de cada pasta.
    Fica guardado neste aparelho: { 0: {...}, 1: {...} } em pc_visual. */
-var VINHO = ['#eab3bf', '#dd97a6', '#f1c6ce', '#d68597', '#e6a4b2', '#cf7b8e', '#f2ccd2', '#dc8f9f', '#e3a0ae', '#eebcc6', '#d4889a', '#e8acb9'];
+var VINHO = ['#dc8f9d', '#e7b0ba', '#cf7486', '#f0c9cf', '#d68aa5', '#e9a9a3', '#c96f80', '#ebbcc8', '#d97f8f', '#e3a3b8', '#c7798f', '#efc0c4'];
 var PALETAS = {
   vinho: { n: 'Vinho', v: { c: '#9b2f4a', cd: '#6d1830', cs: '#f6e1e5', cp: '#fdf7f8', cl: '#ebc7cf', fundo: '#f7ecee', ch: '#8e2a44', cht: '#fff4f1', chs: '#f2c6cf' },
     cores: VINHO, aba: '#d9cdea', textura: true,
@@ -844,7 +844,7 @@ function abrirVisual(mesSel) {
     var tr = el('div', 'tipos');
     TEXTURAS.forEach(function (t) {
       var on = sel != null && (v.pastas[sel] || {}).tx === t[0];
-      var b = botao('opt' + (on ? ' on' : ''), t[1], function () { aplicar(function (c) { c.tx = t[0]; }); }); estiloPasta(b, sel == null ? 0 : sel, me); b.className = 'opt amostra tx-' + t[0] + ' forte' + (on ? ' on' : ''); tr.appendChild(b);
+      var b = botao('opt', null, function () { aplicar(function (c) { c.tx = t[0]; }); }, t[1]); b.appendChild(el('span', null, t[1])); estiloPasta(b, sel == null ? 0 : sel, me); b.className = 'opt amostra tx-' + t[0] + ' forte' + (on ? ' on' : ''); tr.appendChild(b);
     });
     sh.appendChild(tr);
     sh.appendChild(el('div', 'sec', sel == null ? 'Cor de todas' : 'Cor'));
