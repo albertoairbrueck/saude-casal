@@ -41,14 +41,14 @@ function build(J, opts = {}) {
   // torso
   P.push(G(el(at(pel, [0, -0.005, -0.008 + fwd * 0.2]), pel.m, sc([male ? 0.15 : 0.158, 0.105, 0.112], K.hip, 0.05, K.tz), MAT.legs), 0));
   for (const s of [1, -1]) P.push(G(el(at(pel, [(0.062 + 0.022 * gp) * s, -0.045, -0.045 - 0.02 * gp]), pel.m, sc([male ? 0.076 : 0.083, 0.085, male ? 0.07 : 0.078], K.glute, 0.15, K.glute), MAT.legs), 0)); // glutes
-  P.push(G(el(at(pel, [0, 0.075, 0.004 + fwd * 0.6]), sp.m, sc([0.142, 0.08, 0.1], K.tx + 0.05, 0.1, K.belly * 0.8), MAT.shirt), 0)); // lower belly / hip top
+  P.push(G(el(at(pel, [0, 0.075, 0.004 + fwd * 0.75]), sp.m, sc([0.142, 0.08, 0.1], K.tx + 0.1, 0.25, K.belly * 0.95), MAT.shirt), 0)); // lower belly / hip top
   P.push(G(el(at(sp, [0, 0.03, 0.006 + fwd * 0.8]), sp.m, sc([male ? 0.135 : 0.13, 0.11, 0.092], K.tx + 0.24, 0.1, K.belly), MAT.shirt), 0)); // waist
-  if (gp > 0.08) P.push(G(el(at(sp, [0, -0.025, 0.025 + fwd * 1.0]), sp.m, [0.13 * f(0.6), 0.12 * f(0.3), 0.06 + 0.068 * gp], MAT.shirt), 0)); // barriga
+  if (gp > 0.08) P.push(G(el(at(sp, [0, -0.035, 0.02 + fwd * 1.0]), sp.m, [0.13 * f(0.6), 0.14 * f(0.35), 0.06 + 0.066 * gp], MAT.shirt), 0)); // barriga
   P.push(G(el(at(ch, [0, 0.045, -0.004 + fwd * 0.25]), ch.m, sc([male ? 0.162 : 0.152, 0.135, male ? 0.108 : 0.104], K.tx * 0.75, 0.05, K.tz * 0.8), MAT.shirt), 0)); // rib cage
   P.push(G(el(at(ch, [0, 0.142, -0.016]), ch.m, sc([male ? 0.168 : 0.152, 0.05, 0.08], 0.3, 0.1, 0.35), MAT.shirt), 0));
   P.push(G(el(at(ch, [0, 0.172, -0.024]), ch.m, sc([male ? 0.115 : 0.1, 0.04, 0.058], 0.35, 0.15, 0.35), MAT.shirt), 0)); // trapezius // shoulder line
   for (const s of [1, -1]) {
-    if (male) P.push(G(el(at(ch, [0.06 * s, 0.06, 0.07 + 0.022 * gp]), ch.m, [0.066 * f(0.35), 0.05 * f(0.3), 0.04 * f(0.6)], MAT.shirt), 0)); // peitoral
+    if (male) P.push(G(el(at(ch, [0.058 * s, 0.058, 0.06 + 0.024 * gp]), ch.m, [0.07 * f(0.3), 0.058 * f(0.3), 0.036 * f(0.6)], MAT.shirt), 0)); // peitoral
     else P.push(G(el(at(ch, [0.052 * s, 0.05, 0.072 + 0.02 * gp]), ch.m, [0.058 * f(0.4), 0.05 * f(0.35), 0.042 * f(0.5)], MAT.shirt), 0)); // bust
   }
   // neck + head

@@ -14,7 +14,7 @@ async function telaAvatar() {
   const sw = (campo, cores) => `<div class="chips cores" role="radiogroup">${cores.map(cor => `<button class="cor ${p[campo] === cor ? 'on' : ''}" data-campo="${campo}" data-valor="${cor}" style="--c:${cor}" role="radio" aria-checked="${p[campo] === cor}" aria-label="${cor}"></button>`).join('')}</div>`;
   const ch = (campo, ops) => `<div class="chips">${ops.map(([v, t]) => `<button class="chip ${String(p[campo]) === String(v) ? 'on' : ''}" data-campo="${campo}" data-valor="${v}">${t}</button>`).join('')}</div>`;
   const dados = hoje && hoje.temDados
-    ? `Feito com ${n1(c.altura)} m, ${n1(c.peso)} kg${c.gordura ? ` e ${n1(c.gordura)}% de gordura` : ''}. A cada pesagem nova ele muda sozinho.`
+    ? `Feito com ${Number(c.altura).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m, ${n1(c.peso)} kg${c.gordura ? ` e ${n1(c.gordura)}% de gordura` : ''}. A cada pesagem nova ele muda sozinho.`
     : 'Preencha altura e peso no <a href="#/perfil">perfil</a> para o avatar ficar com o seu corpo.';
   const temMeta = c.meta > 0 && c.peso > 0 && Math.abs(c.peso - c.meta) >= 0.5;
   $('#app').innerHTML = `${cabecalho('Meu avatar', '/mais', 'O boneco dos exercícios com o seu corpo.')}

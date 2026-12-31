@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const FPS = 30;
-  const BG = [0xf5 / 255, 0xee / 255, 0xe6 / 255], CHAO = '#e6d9ca';
+  const BG = [0xf5 / 255, 0xee / 255, 0xe6 / 255], CHAO = '#d8c9b8';
 
   // ---------- escolhas de aparência ----------
   const OPC = {
@@ -54,7 +54,7 @@ uniform mat4 uVP; uniform float uModo, uSombraV, uEsc;
 uniform mat3 uM, uNM; uniform vec3 uT, uOff;
 uniform vec3 uA, uX, uY, uZ; uniform float uRa, uRb, uL;
 uniform vec3 uLuzV;
-varying vec3 vN;
+varying vec3 vN; varying vec3 vW;
 void main() {
   vec3 w; vec3 n;
   if (uModo > 0.5) {
@@ -62,18 +62,48 @@ void main() {
     w = uA + rad * r + uY * (aP.y * uL);
     n = normalize(rad + uY * ((uRa - uRb) / max(uL, 0.0001)));
   } else { w = uM * aP + uT; n = normalize(uNM * aN); }
+  vW = w;
   w += uOff;
   if (uSombraV > 0.5) { float h = 0.0015; w.x -= uLuzV.x / uLuzV.y * (w.y - h); w.z -= uLuzV.z / uLuzV.y * (w.y - h); w.y = h; }
   vN = n;
   gl_Position = uVP * vec4(w * uEsc, 1.0);
 }`;
-  const FS = `
+  // Tronco liso: no tronco a normal vem da união suave das elipses (como nos vídeos), sem vincos entre as peças.
+  const NS = 16;
+  const FS_SUAVE = `
+uniform float uSuave, uSN; uniform vec3 uSC[${NS}], uSR[${NS}], uSL0[${NS}], uSL1[${NS}], uSL2[${NS}];
+float campo(vec3 p) {
+  float d = 1.0;
+  for (int i = 0; i < ${NS}; i++) {
+    if (float(i) >= uSN) break;
+    vec3 q = p - uSC[i];
+    vec3 a = vec3(dot(uSL0[i], q), dot(uSL1[i], q), dot(uSL2[i], q));
+    float k0 = length(a), k1 = length(a * uSR[i]);
+    float e = k0 * (k0 - 1.0) / max(k1, 1e-5);
+    float h = max(0.09 - abs(d - e), 0.0) / 0.09;
+    d = min(d, e) - h * h * 0.0225;
+  }
+  return d;
+}
+vec3 normalSuave(vec3 p, vec3 n0) {
+  const float h = 0.003;
+  vec3 g = vec3(1.0, -1.0, -1.0) * campo(p + vec3(1.0, -1.0, -1.0) * h) + vec3(-1.0, -1.0, 1.0) * campo(p + vec3(-1.0, -1.0, 1.0) * h)
+         + vec3(-1.0, 1.0, -1.0) * campo(p + vec3(-1.0, 1.0, -1.0) * h) + vec3(1.0, 1.0, 1.0) * campo(p + vec3(1.0, 1.0, 1.0) * h);
+  return length(g) > 1e-6 ? normalize(g) : n0;
+}`;
+  const FS = (suave) => `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec3 uC, uLuz, uV; uniform float uSpec, uPow, uSombra; uniform vec4 uCorSombra;
-varying vec3 vN;
+varying vec3 vN; varying vec3 vW;
+${suave ? FS_SUAVE : ''}
 void main() {
   if (uSombra > 0.5) { gl_FragColor = uCorSombra; return; }
   vec3 n = normalize(vN);
+  ${suave ? 'if (uSuave > 0.5) n = normalSuave(vW, n);' : ''}
   float d = max(0.0, (dot(n, uLuz) + 0.35) / 1.35);
   vec3 amb = mix(vec3(0.6, 0.53, 0.48), vec3(1.0, 0.97, 0.93), 0.5 + 0.5 * n.y) * 0.42;
   vec3 h = normalize(uLuz + uV);
@@ -82,13 +112,13 @@ void main() {
   gl_FragColor = vec4(uC * (amb + d * 0.66) + vec3(sp + rim), 1.0);
 }`;
   function malhas() {
-    const esf = [], ie = [], LAT = 12, LON = 18;
+    const esf = [], ie = [], LAT = 18, LON = 26;
     for (let i = 0; i <= LAT; i++) for (let j = 0; j <= LON; j++) {
       const t = i / LAT * Math.PI, f = j / LON * 2 * Math.PI, x = Math.sin(t) * Math.cos(f), y = Math.cos(t), z = Math.sin(t) * Math.sin(f);
       esf.push(x, y, z, x, y, z);
     }
     for (let i = 0; i < LAT; i++) for (let j = 0; j < LON; j++) { const a = i * (LON + 1) + j, b = a + LON + 1; ie.push(a, b, a + 1, a + 1, b, b + 1); }
-    const cil = [], ic = [], S = 18;
+    const cil = [], ic = [], S = 24;
     for (let j = 0; j <= S; j++) { const f = j / S * 2 * Math.PI, x = Math.cos(f), z = Math.sin(f); cil.push(x, 0, z, x, 0, z, x, 1, z, x, 0, z); }
     for (let j = 0; j < S; j++) { const a = j * 2; ic.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
     const cx = [], icx = [];
@@ -103,11 +133,16 @@ void main() {
     const gl = canvas.getContext('webgl', { antialias: true, stencil: true, alpha: false, powerPreference: 'low-power' });
     if (!gl) return null;
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-    const pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    const prog = (suave) => {
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS(suave))); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      return pr;
+    };
+    let pr, suave = true;
+    try { pr = prog(true); } catch (e) { console.warn('avatar: sem tronco liso', e.message); suave = false; pr = prog(false); }
     gl.useProgram(pr);
-    const U = {}; for (const n of ['uVP', 'uModo', 'uSombra', 'uSombraV', 'uEsc', 'uM', 'uNM', 'uT', 'uOff', 'uA', 'uX', 'uY', 'uZ', 'uRa', 'uRb', 'uL', 'uLuz', 'uLuzV', 'uC', 'uV', 'uSpec', 'uPow', 'uCorSombra']) U[n] = gl.getUniformLocation(pr, n);
+    const U = {}; for (const n of ['uVP', 'uModo', 'uSombra', 'uSombraV', 'uEsc', 'uM', 'uNM', 'uT', 'uOff', 'uA', 'uX', 'uY', 'uZ', 'uRa', 'uRb', 'uL', 'uLuz', 'uLuzV', 'uC', 'uV', 'uSpec', 'uPow', 'uCorSombra', 'uSuave', 'uSN', 'uSC', 'uSR', 'uSL0', 'uSL1', 'uSL2']) U[n] = gl.getUniformLocation(pr, n);
     const aP = gl.getAttribLocation(pr, 'aP'), aN = gl.getAttribLocation(pr, 'aN');
     const M = {};
     for (const [k, [v, i]] of Object.entries(malhas())) {
@@ -119,7 +154,7 @@ void main() {
     let atual = null;
     const usar = (k) => { if (atual === k) return; atual = k; const m = M[k]; gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); };
     const desenhar = (k) => { usar(k); gl.drawElements(gl.TRIANGLES, M[k].n, gl.UNSIGNED_SHORT, 0); };
-    return { gl, U, desenhar };
+    return { gl, U, desenhar, suave };
   }
   const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
   const escurecer = (c, k) => c.map((x) => x * k);
@@ -178,7 +213,23 @@ void main() {
     const B = window.BED3D && BED3D.get();
     const ctx = B && criarGL(canvas);
     if (!ctx) throw new Error('sem WebGL');
-    const { gl, U, desenhar } = ctx;
+    const { gl, U, desenhar, suave } = ctx;
+    const bufS = { c: new Float32Array(NS * 3), r: new Float32Array(NS * 3), l0: new Float32Array(NS * 3), l1: new Float32Array(NS * 3), l2: new Float32Array(NS * 3) };
+    // elipses do tronco (grupo 0) para a normal lisa
+    function tronco(lista) {
+      if (!suave) return;
+      let n = 0;
+      for (const p of lista) {
+        if (n >= NS || p.t !== 'el' || !p.g || p.g[0] !== 0) continue;
+        const m = p.m, r = p.r;
+        for (let k = 0; k < 3; k++) { bufS.c[n * 3 + k] = p.c[k]; bufS.r[n * 3 + k] = 1 / r[k]; }
+        // linha i de L = coluna i de m dividida por r[i]: leva o ponto para a elipse unitária
+        for (let k = 0; k < 3; k++) { bufS.l0[n * 3 + k] = m[k * 3] / r[0]; bufS.l1[n * 3 + k] = m[k * 3 + 1] / r[1]; bufS.l2[n * 3 + k] = m[k * 3 + 2] / r[2]; }
+        n++;
+      }
+      gl.uniform1f(U.uSN, n); gl.uniform3fv(U.uSC, bufS.c); gl.uniform3fv(U.uSR, bufS.r);
+      gl.uniform3fv(U.uSL0, bufS.l0); gl.uniform3fv(U.uSL1, bufS.l1); gl.uniform3fv(U.uSL2, bufS.l2);
+    }
     let cena = null, raf = 0, t0 = performance.now(), ultimo = 0, yawExtra = 0, vivo = true;
 
     function preparar(o) {
@@ -219,7 +270,7 @@ void main() {
     }
     function prim(p, mats, sombra) {
       const mt = mats[p.mat];
-      if (!sombra) { gl.uniform3fv(U.uC, mt.c); gl.uniform1f(U.uSpec, mt.spec); gl.uniform1f(U.uPow, mt.pow); }
+      if (!sombra) { gl.uniform3fv(U.uC, mt.c); gl.uniform1f(U.uSpec, mt.spec); gl.uniform1f(U.uPow, mt.pow); if (suave) gl.uniform1f(U.uSuave, p.g && p.g[0] === 0 && p.t === 'el' ? 1 : 0); }
       if (p.t === 'rc') {
         const ax = sub(p.b, p.a), L = Math.hypot(ax[0], ax[1], ax[2]);
         if (L > 1e-4) {
@@ -263,6 +314,7 @@ void main() {
       gl.uniformMatrix4fv(U.uVP, false, matVP(c, E.T, E.hw, E.hh));
       gl.uniform1f(U.uEsc, esc); gl.uniform3fv(U.uLuz, S.luz); gl.uniform3fv(U.uLuzV, S.luz); gl.uniform3fv(U.uV, c.b); gl.uniform1f(U.uSombra, 0); gl.uniform1f(U.uSombraV, 0);
       // chão
+      if (suave) gl.uniform1f(U.uSuave, 0);
       gl.uniform3fv(U.uOff, [0, 0, 0]);
       prim({ t: 'box', c: [0, -0.02, 0], m: ID, h: [6, 0.02, 6], mat: 0 }, [{ c: hex(CHAO), spec: 0, pow: 1 }], false);
       const listas = S.figs.map((f) => { rig.setBody(f.c); const J = rig.solve(anim.poseAt(S.track, S.ex, t)); return body.build(J, { av: f.c, pony: f.pony ? f.pony(k) : null }); });
@@ -275,7 +327,8 @@ void main() {
       // tapete e cadeira
       gl.uniform3fv(U.uOff, [0, 0, 0]);
       for (const p of S.props) prim(p, S.figs[0].mats, false);
-      S.figs.forEach((f, i) => { gl.uniform3fv(U.uOff, [f.dx, 0, 0]); for (const p of listas[i]) prim(p, f.mats, false); });
+      S.figs.forEach((f, i) => { gl.uniform3fv(U.uOff, [f.dx, 0, 0]); tronco(listas[i]); for (const p of listas[i]) prim(p, f.mats, false); });
+      if (suave) gl.uniform1f(U.uSuave, 0);
     }
     function parar() {
       vivo = false; if (raf) cancelAnimationFrame(raf); raf = 0;
