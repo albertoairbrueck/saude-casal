@@ -29,6 +29,6 @@ As previsões são estimativas e não servem como método contraceptivo nem subs
 - **Anúncios:** não contém anúncios.
 - **Declaração de apps de saúde:** Marque Acompanhamento do ciclo menstrual (Period Tracking). Política de privacidade obrigatória e precisa citar esses dados.
 - **Recursos financeiros:** Sem recursos financeiros.
-- **Segurança dos dados:** Saúde e fitness (informações de saúde: ciclo e sintomas) e Localização aproximada (opcional). Coletados para o funcionamento do app, não compartilhados, criptografados em trânsito.
+- **Segurança dos dados:** Saúde e fitness (informações de saúde: ciclo e sintomas) , Localização aproximada (opcional) e Arquivos e documentos (anexos das pastas, opcional). Coletados para o funcionamento do app, não compartilhados, criptografados em trânsito.
 - **Permissões:** Notificações (POST_NOTIFICATIONS no Android 13+) e localização pelo navegador, ambas só quando a pessoa ativa.
 - **Acesso ao app:** o app precisa de endereço do servidor e senha. Informe ao Google um acesso de teste (planilha de demonstração) ou use o modo demonstração, se houver.

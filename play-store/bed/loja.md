@@ -33,4 +33,4 @@ O app não substitui orientação de médico, nutricionista ou educador físico.
 - **Recursos financeiros:** Sem recursos financeiros.
 - **Segurança dos dados:** Hoje os dados vão para a planilha do próprio usuário, e não para um servidor seu. Mesmo assim, o app transmite dados de saúde e condicionamento físico e fotos (comida pela foto) para serviços do Google. Declare: Saúde e fitness (coletado, não compartilhado, opcional, criptografado em trânsito) e Fotos (opcional, para recurso do app). Revise quando trocar o backend.
 - **Permissões:** Câmera e arquivos apenas pelo seletor do navegador (sem permissão especial no Android).
-- **Acesso ao app:** o app precisa de endereço do servidor e senha. Informe ao Google um acesso de teste (planilha de demonstração) ou mostre o botão Demonstração da tela inicial, que abre o app com dados de exemplo.
+- **Acesso ao app:** o app precisa de endereço do servidor e senha. Informe ao Google um acesso de teste (planilha de demonstração) ou use o modo demonstração, se houver.

@@ -30,3 +30,17 @@ Fora da Play Store: **IFC Flow** é programa de computador em Python (caminho: i
 - Os nomes de pacote (`io.github.albertoairbrueck.ler` etc.) não mudam depois do primeiro envio. Troque agora se quiser outro.
 
 O passo a passo completo está no documento "Play Store: lançamento dos apps" (Claude Docs).
+
+## Lista dos 40 itens antes de lançar (1º/01/2027)
+A conferência app por app está no documento "Play Store: lançamento dos apps". Arquivos novos deste passo:
+- `<app>/termos.html`: termos de uso (gratuito, licença, avisos de IA e de saúde onde cabem).
+- `<app>/excluir-dados.html`: página de exclusão de dados (a Play pede o link para apps com conta).
+- `<app>/privacidade.html`: ganhou base legal da LGPD, prazo de guarda e cookies.
+- `comum/backup-semanal.gs`: cópia semanal automática da planilha no Drive, guardando as 8 mais novas.
+- `comum/plano-de-emergencia.md`: o que fazer em vazamento, invasão ou app fora do ar.
+
+## Mon Quotidien: atenção
+O Mon Quotidien em uso é o do repositório albertoaibrueck-debug/preve-ciclo, com planner e pastas.
+A pasta `ciclo/` deste repositório é uma cópia antiga. Antes de gerar o app Android, traga a versão nova para cá
+(o que também junta os apps na conta albertoairbrueck, como você quer) ou troque o `host` e o `startUrl`
+em `play-store/ciclo/twa-manifest.json` para o endereço de lá.
