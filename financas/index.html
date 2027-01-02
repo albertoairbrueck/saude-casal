@@ -220,6 +220,9 @@ details.imp-lanc summary{cursor:pointer;font-size:13px;font-weight:700;color:var
       <input type="password" id="senha" placeholder="Senha do app" autocomplete="current-password" required>
       <button class="entrar" id="btn-entrar">Entrar</button>
       <div class="erro" id="login-erro"></div>
+      <details style="margin-top:14px;text-align:left"><summary style="cursor:pointer;opacity:.85">Endereço do servidor</summary>
+        <input type="url" id="servidor" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" style="margin-top:8px">
+        <p style="font-size:13px;opacity:.8;margin:6px 0 0">Só precisa mudar se for usar outra planilha. Em branco, fica o padrão.</p></details>
     </form>
   </section>
 
@@ -253,9 +256,13 @@ details.imp-lanc summary{cursor:pointer;font-size:13px;font-weight:700;color:var
 
 <script>
 'use strict';
+// Servidor (App da Web do Google Apps Script, termina em /exec). Cada aparelho pode usar outro,
+// digitado na tela de entrada em "Endereço do servidor". Sem nada digitado, usa o padrão abaixo.
+// Para a versão pública da Play Store, deixe SERVIDOR_PADRAO vazio: cada pessoa cola o endereço da própria planilha.
+const SERVIDOR_PADRAO = 'https://script.google.com/macros/s/AKfycbwsDyKK8dj4wmtqC60cNEN8Tge6zVIIiyGK1lzVzoL5vxXZiulBXHbFiYwt-uUakLAo/exec';
+const SERVIDOR_OK = u => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
 const CONFIG = {
-  // URL do App da Web do Google Apps Script (termina em /exec)
-  API_URL: 'https://script.google.com/macros/s/AKfycbwsDyKK8dj4wmtqC60cNEN8Tge6zVIIiyGK1lzVzoL5vxXZiulBXHbFiYwt-uUakLAo/exec'
+  API_URL: (() => { try { const u = localStorage.getItem('fin_servidor'); return u && SERVIDOR_OK(u) ? u : SERVIDOR_PADRAO; } catch { return SERVIDOR_PADRAO; } })()
 };
 const CATS = ['CONTAS', 'MERCADO', 'DELIVERY', 'ENCONTRO', 'SAÍDAS', 'PRESENTE', 'EXTRAS'];
 const FONTES = ['SALÁRIO JALL', 'SALÁRIO MT', 'DINHEIRO FÍSICO', 'PIX RECEBIDO'];
@@ -1446,8 +1453,10 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const id = e.target.id, btn = e.target.querySelector('button.btn:not(.perigo), .entrar');
   if (id === 'form-login') {
-    const senha = $('senha').value;
-    if (CONFIG.API_URL.indexOf('script.google.com') === -1) { $('login-erro').textContent = 'O endereço do Apps Script ainda não foi configurado.'; return; }
+    const senha = $('senha').value, srv = $('servidor').value.trim();
+    if (srv && !SERVIDOR_OK(srv)) { $('login-erro').textContent = 'O endereço precisa ser do Apps Script e terminar em /exec.'; return; }
+    if (srv) { CONFIG.API_URL = srv; try { localStorage.setItem('fin_servidor', srv); } catch {} }
+    if (!SERVIDOR_OK(CONFIG.API_URL)) { $('login-erro').textContent = 'O endereço do Apps Script ainda não foi configurado.'; return; }
     LS.set('key', senha); LS.set('quem', document.querySelector('#quem .on').dataset.quem);
     $('btn-entrar').disabled = true; $('btn-entrar').textContent = 'Entrando…'; $('login-erro').textContent = '';
     try { await api('sync'); $('senha').value = ''; mostrar(); faturaCompartilhada(); }

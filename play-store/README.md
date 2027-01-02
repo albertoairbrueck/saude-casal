@@ -39,8 +39,16 @@ A conferência app por app está no documento "Play Store: lançamento dos apps"
 - `comum/backup-semanal.gs`: cópia semanal automática da planilha no Drive, guardando as 8 mais novas.
 - `comum/plano-de-emergencia.md`: o que fazer em vazamento, invasão ou app fora do ar.
 
-## Mon Quotidien: atenção
-O Mon Quotidien em uso é o do repositório albertoaibrueck-debug/preve-ciclo, com planner e pastas.
-A pasta `ciclo/` deste repositório é uma cópia antiga. Antes de gerar o app Android, traga a versão nova para cá
-(o que também junta os apps na conta albertoairbrueck, como você quer) ou troque o `host` e o `startUrl`
-em `play-store/ciclo/twa-manifest.json` para o endereço de lá.
+## Correções de 02/01/2027 (só neste ramo; o main e os apps de uso não mudaram)
+- **Better Every Day** (`apps-script/Code.gs`): as chaves deixam de ficar escritas nas Propriedades (viram `HASH_`, com sal),
+  e depois de 20 chaves erradas em 15 minutos o servidor recusa tudo por 15 minutos. Quem tiver `CHAVE_` é convertido
+  sozinho no primeiro login, então nada muda para vocês. Para valer: colar o Code.gs novo no Apps Script, rodar
+  `protegerChaves()` e publicar nova versão do Web App. `liberarTentativas()` destrava na hora, se precisar.
+- **Finanças do Casal**: o endereço do servidor pode ser trocado na tela de entrada ("Endereço do servidor"); sem nada
+  digitado, continua o de hoje. Na versão pública, deixe `SERVIDOR_PADRAO` vazio.
+  Falta no PC: trocar `financas/xlsx.mini.min.js` pela 0.20.3 de cdn.sheetjs.com (o npm só tem a 0.18.5, que tem falhas
+  conhecidas ao abrir planilhas montadas de propósito) e mudar `?v=0185` para `?v=0203` no index.html.
+- **Mon Quotidien**: a pasta `ciclo/` agora é a versão em uso (planner, pastas, paletas, commit fea6fa4 de preve-ciclo),
+  com as páginas de privacidade, termos e exclusão e o ícone maskable refeito. Ao juntar ao main, o endereço passa a ser
+  albertoairbrueck.github.io/saude-casal/ciclo/ e cada um de vocês cola o código de conexão no app novo (como em 23/12).
+  O `play-store/ciclo/twa-manifest.json` já aponta para esse endereço.
