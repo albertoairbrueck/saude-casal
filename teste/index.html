@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Versões de teste dos apps</title>
+<meta name="theme-color" content="#263238">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui,Roboto,sans-serif;background:#eceff1;color:#1f1f1f}
+  main{max-width:520px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:24px;margin:4px 0 6px}
+  p{margin:0 0 14px;color:#455a64}
+  .plano{display:flex;background:#cfd8dc;border-radius:12px;padding:4px;gap:4px;margin:0 0 16px}
+  .plano button{flex:1;border:0;border-radius:9px;padding:11px;font:700 15px system-ui;background:transparent;color:#37474f}
+  .plano button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .plano button.on.pg{background:#b8860b;color:#fff}
+  a.app{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px 14px;margin:0 0 10px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  a.app img{width:52px;height:52px;border-radius:12px;flex:none}
+  a.app b{display:block;font-size:17px}
+  a.app span{font-size:14px;color:#607d8b}
+  .nota{background:#fff8e1;border-radius:12px;padding:12px 14px;font-size:14px;color:#5d4037;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Versões de teste</h1>
+  <p>Cópias dos apps que vão para a loja. Nada é salvo e nada vai para as planilhas: ao recarregar, tudo volta ao exemplo. Os apps que vocês usam no dia a dia não mudam.</p>
+  <div class="plano"><button data-p="gratis">Grátis</button><button data-p="pago">Pago ✦</button></div>
+  <a class="app" data-href="bed/"><img src="bed/icon-192.png" alt=""><div><b>Better Every Day</b><span>Treinos, dieta e peso (entra numa pessoa de exemplo)</span></div></a>
+  <a class="app" data-href="financas/"><img src="financas/icon-192.png" alt=""><div><b>Finanças do Casal</b><span>Lançamentos, cartões e caixinhas de exemplo</span></div></a>
+  <a class="app" data-href="ciclo/"><img src="ciclo/icon-192.png" alt=""><div><b>Mon Quotidien</b><span>Ciclo, água, metas e pastas, só neste celular</span></div></a>
+  <a class="app" data-href="mots/"><img src="mots/icon-192.png" alt=""><div><b>Mots &amp; Words</b><span>Leitura e vocabulário em francês e inglês</span></div></a>
+  <a class="app" data-href="ler/"><img src="ler/icon-192.png" alt=""><div><b>Ler e Escrever</b><span>Alfabetização com voz e figuras</span></div></a>
+  <div class="nota">Dentro de cada app, toque na aba cinza <b>TESTE</b> na lateral esquerda para trocar entre grátis e pago e escolher as cores. Na grátis as cores exclusivas aparecem com cadeado. A assinatura é só simulação, sem cobrança.</div>
+</main>
+<script>
+  var pago = new URLSearchParams(location.search).get('plano') === 'pago';
+  function pintar() {
+    document.querySelectorAll('.plano button').forEach(function (b) { var on = (b.dataset.p === 'pago') === pago; b.className = on ? 'on' + (pago ? ' pg' : '') : ''; });
+    document.querySelectorAll('a.app').forEach(function (a) { a.href = a.dataset.href + (pago ? '?plano=pago' : ''); });
+    history.replaceState(null, '', location.pathname + (pago ? '?plano=pago' : ''));
+  }
+  document.querySelector('.plano').onclick = function (e) { var b = e.target.closest('button'); if (b) { pago = b.dataset.p === 'pago'; pintar(); } };
+  pintar();
+</script>
+</body>
+</html>

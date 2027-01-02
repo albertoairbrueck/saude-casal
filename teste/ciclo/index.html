@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script src="teste-cfg.js?v=1"></script>
+<script src="../teste.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TESTE · Mon Quotidien</title>
+<meta name="theme-color" content="#e5c9be">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon Quotidien">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="planner.css">
+</head>
+<body data-tema="nos">
+<nav id="nav" aria-label="Abas"></nav>
+<main id="pagina" hidden></main>
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="greeting" id="greeting"></div>
+        <div class="title">Mon Quotidien</div>
+        <div class="sync" id="sync"></div>
+      </div>
+      <button class="gear" id="gear" aria-label="Configurações">⚙︎</button>
+    </div>
+    <div class="quote">
+      <div class="quote-label" id="quoteLabel"></div>
+      <div class="quote-text" id="quoteText"></div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card period"><div class="emoji">🩸</div><div class="label" id="c1l">Próxima</div><div class="value" id="c1v">--</div><div class="unit" id="c1u"></div></div>
+    <div class="card fertile"><div class="emoji">🌸</div><div class="label">Fertilidade</div><div class="value" id="c2v">--</div><div class="unit" id="c2u"></div></div>
+    <div class="card weather"><div class="emoji" id="c3e">☀️</div><div class="label">Hoje</div><div class="value" id="c3v">--</div><div class="unit" id="c3u">carregando...</div></div>
+  </div>
+
+  <div class="colunas">
+  <div class="col-b">
+  <div class="banner" id="banner" hidden></div>
+  <div class="block water" id="water"></div>
+  <div class="block rem" id="rem" hidden></div>
+  <div class="block planos" id="planos"></div>
+  <div class="block notas" id="notas"></div>
+  </div>
+  <div class="col-a">
+
+  <div class="cal">
+    <div class="cal-head">
+      <button class="arrow" id="prev" aria-label="Mês anterior">‹</button>
+      <div class="month" id="month"></div>
+      <button class="arrow" id="next" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="week"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:#ffe4e6"></i>Menstruação</span>
+    <span><i style="border:1.5px dashed #fda4af"></i>Prevista</span>
+    <span><i style="background:#f3e8ff"></i>Fértil</span>
+    <span><i style="background:#f9a8d4;border-radius:5px"></i>Ovulação</span>
+    <span>💞 Plano nosso</span>
+  </div>
+
+  <div class="block tips" id="tips" hidden></div>
+  <div class="block stats" id="stats"></div>
+  </div>
+  </div>
+  <p class="foot">As previsões são estimativas e melhoram a cada ciclo registrado. O período fértil previsto não serve como método contraceptivo, e o app não substitui orientação médica.</p>
+
+  <button class="fab" id="fab" aria-label="Registrar hoje">+</button>
+</div>
+
+<div class="overlay" id="dayOv"><div class="sheet" id="daySheet"></div></div>
+<div class="overlay" id="plOv"><div class="sheet" id="plSheet"></div></div>
+<div class="overlay" id="cfgOv"><div class="sheet" id="cfgSheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script defer src="core.js"></script>
+<script defer src="app.js"></script>
+<script defer src="planner.js"></script>
+</body>
+</html>

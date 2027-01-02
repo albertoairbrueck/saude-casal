@@ -1,0 +1,147 @@
+id,nome,categoria,segundos,kcal_min,video
+pil-hundred,"Hundred (cem)",pilates,40,4,
+pil-rollup,"Roll up (enrolar a coluna)",pilates,40,4,
+pil-circulo,"Círculo com uma perna",pilates,40,4,
+pil-ponte,"Ponte",pilates,40,4,
+pil-tesoura,"Alongamento de uma perna (tesoura)",pilates,40,4,
+pil-natacao,"Natação",pilates,40,4,
+pil-prancha-perna,"Prancha com elevação de perna",pilates,40,4,
+pil-bola,"Rolando como uma bola",pilates,40,4,
+yog-montanha,"Montanha (Tadasana)",yoga,30,2,
+yog-gatovaca,"Gato-vaca",yoga,45,3,
+yog-cao,"Cachorro olhando para baixo",yoga,40,3,
+yog-guerreiro1,"Guerreiro I",yoga,40,3,
+yog-guerreiro2,"Guerreiro II",yoga,40,3,
+yog-arvore,"Árvore",yoga,40,2,
+yog-cobra,"Cobra",yoga,30,2,
+yog-crianca,"Postura da criança",yoga,45,1,
+cal-polichinelo,"Polichinelo",calistenia,40,8,
+cal-agachamento,"Agachamento",calistenia,40,6,
+cal-flexao,"Flexão (joelhos ou completa)",calistenia,40,7,
+cal-afundo,"Afundo alternado",calistenia,40,6,
+cal-mergulho,"Mergulho na cadeira (tríceps)",calistenia,30,5,
+cal-escalador,"Escalador (mountain climber)",calistenia,30,9,
+cal-superman,"Superman",calistenia,30,4,
+cal-prancha,"Prancha",calistenia,40,5,
+box-guarda,"Base e guarda",boxe,30,4,
+box-jab,"Jab",boxe,40,7,
+box-direto,"Direto",boxe,40,8,
+box-gancho,"Gancho",boxe,40,8,
+box-uppercut,"Uppercut",boxe,40,8,
+box-esquiva,"Esquiva e pêndulo",boxe,40,6,
+box-combo,"Combinação jab-direto-gancho",boxe,60,9,
+box-shadow,"Shadow boxing livre",boxe,60,9,
+mt-guarda,"Base e guarda do Muay Thai",muaythai,30,4,
+mt-teep,"Teep (chute frontal)",muaythai,40,8,
+mt-circular,"Chute circular",muaythai,40,9,
+mt-joelhada,"Joelhada",muaythai,40,9,
+mt-cotovelada,"Cotovelada",muaythai,40,7,
+mt-combo,"Combinação jab-direto-chute",muaythai,60,10,
+mt-shadow,"Shadow livre de Muay Thai",muaythai,60,10,
+alo-pescoco,"Pescoço para os lados",alongamento,40,2,
+alo-ombro,"Ombro com braço cruzado",alongamento,40,2,
+alo-triceps,"Tríceps atrás da cabeça",alongamento,40,2,
+alo-lateral,"Inclinação lateral do tronco",alongamento,40,2,
+alo-quadriceps,"Quadríceps em pé",alongamento,40,2,
+alo-posterior,"Posterior da coxa sentado",alongamento,40,2,
+alo-panturrilha,"Panturrilha em afundo",alongamento,40,2,
+alo-joelho,"Joelho ao peito deitado",alongamento,40,2,
+fin-peitoral,"Peitoral com mãos atrás",alongamento,40,2,
+fin-antebraco,"Antebraço e punho",alongamento,40,2,
+fin-borboleta,"Borboleta sentado",alongamento,40,2,
+fin-gluteo,"Glúteo sentado (abraçar o joelho)",alongamento,40,2,
+fin-lombar,"Lombar: joelhos ao peito",alongamento,40,2,
+fin-adutor,"Adutor com agachamento lateral",alongamento,40,2,
+fin-flexor,"Flexor do quadril ajoelhado",alongamento,40,2,
+fin-corpo,"Alongamento do corpo todo deitado",alongamento,40,2,
+ini-bracos,"Círculos com os braços",alongamento,40,3,
+ini-quadril,"Círculos com o quadril",alongamento,40,3,
+ini-marcha,"Marcha com joelho alto",alongamento,40,3,
+ini-balanco,"Balanço de perna",alongamento,40,3,
+ini-lateral,"Inclinação lateral alternada",alongamento,40,3,
+ini-tronco,"Giro do tronco",alongamento,40,3,
+inib-abraco,"Abrir e fechar os braços",alongamento,40,3,
+inib-calcanhar,"Calcanhar ao glúteo",alongamento,40,3,
+inib-afundo,"Afundo com braços para cima",alongamento,40,3,
+inib-bomdia,"Inclinação com quadril (bom dia)",alongamento,40,3,
+inib-alcance,"Alcance alternado para cima",alongamento,40,3,
+inib-panturrilha,"Ponta dos pés com braços para cima",alongamento,40,3,
+va-pma-ini1,"Pilates corpo todo diário (10 min)",pilates,660,4,https://www.youtube.com/watch?v=MM39i6PCVzo
+va-pma-ini2,"Pilates corpo todo sem equipamento (15 min)",pilates,840,4,https://www.youtube.com/watch?v=4gDGTPc5hvk
+va-pma-ini3,"Pilates corpo todo: alongar e tonificar",pilates,960,4,https://www.youtube.com/watch?v=_ptemp00a3w
+va-pma-ini4,"Pilates corpo todo do dia a dia",pilates,960,4,https://www.youtube.com/watch?v=8qCusgXXO0w
+va-pma-ini5,"Pilates corpo todo: tonificar e fortalecer",pilates,1020,4,https://www.youtube.com/watch?v=-CSltO87FgY
+va-pma-int1,"Pilates corpo todo: esculpir e alongar",pilates,900,5,https://www.youtube.com/watch?v=vapwYOBndTY
+va-pma-int2,"Pilates corpo todo em casa (15 min)",pilates,900,5,https://www.youtube.com/watch?v=DjqrPapge0s
+va-pma-int3,"Pilates corpo todo: tonificar, alongar e fortalecer",pilates,1020,5,https://www.youtube.com/watch?v=yj6w9AXnQuU
+va-pma-int4,"Pilates corpo todo sem repetições (20 min)",pilates,1080,5,https://www.youtube.com/watch?v=dRKWsuj_44o
+va-pma-int5,"Pilates corpo todo: plano de 1 mês, dia 1",pilates,960,5,https://www.youtube.com/watch?v=pFPP_f8TqHw
+va-pma-ava1,"Pilates corpo todo: definir e tonificar (20 min)",pilates,1200,6,https://www.youtube.com/watch?v=Y9ouar2wzIc
+va-pma-ava2,"Pilates corpo todo sem repetições (22 min)",pilates,1320,6,https://www.youtube.com/watch?v=PyMwNMxTyFU
+va-pma-ava3,"Pilates corpo todo: desafio de 2 semanas, dia 8",pilates,1440,6,https://www.youtube.com/watch?v=4KdaTvrzdz4
+va-pma-ava4,"Pilates HIIT corpo todo (30 min)",pilates,1500,6,https://www.youtube.com/watch?v=DBWcmTttgvM
+va-pma-ava5,"Pilates corpo todo: esculpir (30 min)",pilates,1680,6,https://www.youtube.com/watch?v=l42RFgW8axU
+va-yog-aqu1,"Rotina matinal: alongamento e mobilidade",yoga,648,3,https://www.youtube.com/watch?v=CS0UOeyLKNA
+va-yog-ini1,"Yoga para quem nunca praticou",yoga,771,3,https://www.youtube.com/watch?v=OuCvUDVoX3M
+va-yog-ini2,"Yoga para quem nunca praticou 2: posturas em pé",yoga,909,3,https://www.youtube.com/watch?v=cClJ0waA8e0
+va-yog-ini3,"Yoga simples e fácil para todos",yoga,883,3,https://www.youtube.com/watch?v=zm1fivI4QFE
+va-yog-ini4,"Yoga para iniciantes: sinta-se muito bem",yoga,1020,3,https://www.youtube.com/watch?v=TPj5V0qXV8Y
+va-yog-ini5,"Yoga para iniciantes, fácil e acessível",yoga,1260,3,https://www.youtube.com/watch?v=t7P-dJkRUG8
+va-yog-int1,"Yoga intermediário: melhor que café",yoga,1320,4,https://www.youtube.com/watch?v=5uDNV4RZFe4
+va-yog-int2,"Power Yoga redondinha (20 min)",yoga,1320,4,https://www.youtube.com/watch?v=aqvILooTckg
+va-yog-int3,"Energize e alongue com Yoga Flow",yoga,1860,4,https://www.youtube.com/watch?v=s1MvoRr94GM
+va-yog-int4,"Power Yoga redondinha (30 min)",yoga,1920,4,https://www.youtube.com/watch?v=EVUD20OTfeU
+va-yog-int5,"Power Yoga intermediário",yoga,1973,4,https://www.youtube.com/watch?v=SYJtLGrod7Y
+va-yog-ava1,"Yoga para fortalecer braços e abdômen",yoga,1539,5,https://www.youtube.com/watch?v=sdfbkun0u1g
+va-yog-ava2,"Voe para fora da zona de conforto",yoga,1502,5,https://www.youtube.com/watch?v=JI3c0Gj8G38
+va-yog-ava3,"Yoga para sair da zona de conforto",yoga,1500,5,https://www.youtube.com/watch?v=W2Pc2jFWgWE
+va-yog-ava4,"Power Yoga detox",yoga,1860,5,https://www.youtube.com/watch?v=q8eY0S0Hvbs
+va-yog-ava5,"Yoga de força e equilíbrio",yoga,1920,5,https://www.youtube.com/watch?v=d3yRp4wJMz4
+va-cal-aqu1,"Aquecimento das articulações antes do treino",calistenia,518,4,https://www.youtube.com/watch?v=3JEdmtr30nw
+va-cal-ini1,"Calistenia para iniciantes, faça junto",calistenia,842,6,https://www.youtube.com/watch?v=KSIvwKlOL00
+va-cal-ini2,"Corpo todo para iniciantes",calistenia,960,6,https://www.youtube.com/watch?v=MWhzpaFI_Rw
+va-cal-ini3,"Iniciantes sem equipamento (19 min)",calistenia,1140,6,https://www.youtube.com/watch?v=6_R1HrzHtNg
+va-cal-ini4,"Peito, ombros e tríceps para iniciantes",calistenia,1177,6,https://www.youtube.com/watch?v=ylgTJluMlTE
+va-cal-ini5,"Iniciantes sem equipamento (23 min)",calistenia,1387,6,https://www.youtube.com/watch?v=v9kK9qzBa_0
+va-cal-int1,"Calistenia para intermediários",calistenia,830,7,https://www.youtube.com/watch?v=dUOR3mbeGAw
+va-cal-int2,"Corpo todo intermediário sem equipamento",calistenia,865,7,https://www.youtube.com/watch?v=xbiofmSdOwU
+va-cal-int3,"Peito, ombro e tríceps intermediário (22 min)",calistenia,1320,7,https://www.youtube.com/watch?v=46jfhtxhMIs
+va-cal-int4,"Peito, ombros e tríceps intermediário (23 min)",calistenia,1380,7,https://www.youtube.com/watch?v=donAJPkobiI
+va-cal-int5,"Treino intermediário (28 min)",calistenia,1680,7,https://www.youtube.com/watch?v=2x7b0Ra1bSk
+va-cal-ava1,"Treino avançado de calistenia",calistenia,1129,8,https://www.youtube.com/watch?v=exBZmpwCSrM
+va-cal-ava2,"Calistenia para avançados",calistenia,1587,8,https://www.youtube.com/watch?v=bgmqAWR0GtA
+va-cal-ava3,"Avançado: peito, tríceps e ombros",calistenia,1680,8,https://www.youtube.com/watch?v=gSq2vmaL5Us
+va-cal-ava4,"Avançado: tríceps, ombros e peito",calistenia,1778,8,https://www.youtube.com/watch?v=VMJDpPNSqOc
+va-cal-ava5,"Treino avançado para pernas",calistenia,1800,8,https://www.youtube.com/watch?v=MHCmz1AIies
+va-box-aqu1,"Aquecimento para fazer antes de todo treino",boxe,537,4,https://www.youtube.com/watch?v=UQdxRb1nflY
+va-box-ini1,"Boxe para iniciantes em casa",boxe,1320,8,https://www.youtube.com/watch?v=Gwv8PkU5spc
+va-box-ini2,"Treino de boxe em casa para iniciantes",boxe,1432,8,https://www.youtube.com/watch?v=KihTzQXkoWw
+va-box-ini3,"Aula de sombra direcionada",boxe,694,8,https://www.youtube.com/watch?v=uLJ6uVdZzlo
+va-box-ini4,"Aula de movimentação (footwork)",boxe,1036,8,https://www.youtube.com/watch?v=UXGRMk07-r0
+va-box-ini5,"Circuito funcional para boxe",boxe,1764,8,https://www.youtube.com/watch?v=EtYTWVKiZ9Y
+va-box-int1,"Shadow boxing HIIT",boxe,1140,9,https://www.youtube.com/watch?v=adWg9R21-S4
+va-box-int2,"Boxe em ritmo crescente",boxe,1298,9,https://www.youtube.com/watch?v=A4iPtIARM9Q
+va-box-int3,"Shadow boxing para acompanhar",boxe,1320,9,https://www.youtube.com/watch?v=dW0SRTg0sxk
+va-box-int4,"Shadow boxing para ganhar fôlego",boxe,1500,9,https://www.youtube.com/watch?v=meKaKjjIAZY
+va-box-int5,"Shadow boxing para entrar em forma",boxe,1740,9,https://www.youtube.com/watch?v=12rCpL7yENg
+va-box-ava1,"Shadow boxing para queimar gordura",boxe,1320,10,https://www.youtube.com/watch?v=zeSjdkzDoeo
+va-box-ava2,"Shadow boxing HIIT intenso",boxe,1440,10,https://www.youtube.com/watch?v=ov5bY2bUt5I
+va-box-ava3,"Sessão intensa de shadow boxing",boxe,1500,10,https://www.youtube.com/watch?v=9Yzke26tOXU
+va-box-ava4,"Shadow boxing e condicionamento",boxe,1740,10,https://www.youtube.com/watch?v=PGahzFwL5c0
+va-box-ava5,"Shadow boxing corpo todo com pernas",boxe,1740,10,https://www.youtube.com/watch?v=rZ-axTJLgfQ
+va-mt-aqu1,"Aquecimento de Muay Thai com sombra",muaythai,356,4,https://www.youtube.com/watch?v=DsziF16R5Rw
+va-mt-ini1,"Muay Thai, treino completo: aula 1",muaythai,1627,8,https://www.youtube.com/watch?v=ir7RI5L8LLc
+va-mt-ini2,"Muay Thai, treino completo: aula 2",muaythai,1537,8,https://www.youtube.com/watch?v=O29vg6PGycY
+va-mt-ini3,"Muay Thai em casa sem equipamento",muaythai,1200,8,https://www.youtube.com/watch?v=KePYxWykBRU
+va-mt-ini4,"Sombra de Muay Thai para iniciantes",muaythai,660,8,https://www.youtube.com/watch?v=zMksE9OKvTM
+va-mt-ini5,"10 exercícios de sombra para iniciantes",muaythai,788,8,https://www.youtube.com/watch?v=uFJSSYECov4
+va-mt-int1,"Sombra de Muay Thai: defesa e movimentação",muaythai,1291,9,https://www.youtube.com/watch?v=BelN3fx4H9o
+va-mt-int2,"Treino em casa para lutadores",muaythai,1083,9,https://www.youtube.com/watch?v=4P8zp4QoE1g
+va-mt-int3,"Treino de chutes no ar",muaythai,1029,9,https://www.youtube.com/watch?v=5ZQcvzeKLJg
+va-mt-int4,"Joelhadas e chutes",muaythai,1260,9,https://www.youtube.com/watch?v=KBgrhQdRx5w
+va-mt-int5,"Muay Thai em casa para queimar gordura",muaythai,582,9,https://www.youtube.com/watch?v=qx5l4UonugU
+va-mt-ava1,"Aula de Muay Thai HIIT: socos e chutes",muaythai,1680,10,https://www.youtube.com/watch?v=HvIGe1Bclc8
+va-mt-ava2,"Muay Thai pesado em casa, parte 1",muaythai,1560,10,https://www.youtube.com/watch?v=np2wWwTS5Ec
+va-mt-ava3,"Muay Thai sem equipamento (30 min)",muaythai,1800,10,https://www.youtube.com/watch?v=7z1aVv8sMHk
+va-mt-ava4,"Muay Thai cardio HIIT",muaythai,1256,10,https://www.youtube.com/watch?v=XHmghfz4H0g
+va-mt-ava5,"Muay Thai em casa com alto gasto calórico",muaythai,683,10,https://www.youtube.com/watch?v=LvqVMerdBNY
