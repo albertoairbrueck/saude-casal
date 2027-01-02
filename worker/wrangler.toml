@@ -1,0 +1,13 @@
+# Configuração do Worker (rode "npx wrangler deploy" nesta pasta, no computador, depois do seu sim).
+name = "escritorio-arquivos"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "ARQUIVOS"
+bucket_name = "escritorio-arquivos"
+
+[vars]
+SUPABASE_URL = ""       # https://xxxx.supabase.co
+SUPABASE_ANON = ""      # chave pública anon
+SITE_ORIGEM = ""        # https://seu-dominio.com.br (só ele pode chamar o Worker)

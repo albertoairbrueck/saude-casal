@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre e contato</title>
+<meta name="description" content="Quem faz os projetos e como falar com o escritório.">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/config.js"></script>
+</head>
+<body data-pagina="sobre">
+<main id="conteudo" class="faixa"><div class="wrap" style="max-width:760px">
+<h1>Sobre e contato</h1>
+<p id="sobre-texto">Texto de exemplo. Aqui entra quem você é, a formação, o foco em hidrossanitário e o uso de BIM. Antes do registro no CREA, apresente-se como estudante de Engenharia Civil e não ofereça projeto em seu nome (Lei 5.194/66, art. 6º).</p>
+<div class="cartao" style="margin-top:20px"><h2>Fale com o escritório</h2>
+<p>O jeito mais rápido de pedir um projeto é pela <a href="cliente/">área do cliente</a>, onde você envia os arquivos e acompanha as datas.</p>
+<ul id="contatos"></ul></div>
+</div></main>
+<script src="assets/js/layout.js"></script>
+<script>
+const c = [['E-mail', SITE.email && `<a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>`], ['WhatsApp', SITE.whatsapp && `<a href="https://wa.me/${encodeURIComponent(SITE.whatsapp)}">abrir conversa</a>`], ['Instagram', SITE.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(SITE.instagram)}/">@${esc(SITE.instagram)}</a>`], ['Cidade', esc(SITE.cidade)]];
+document.getElementById('contatos').innerHTML = c.filter(x => x[1]).map(([r, v]) => `<li><strong>${r}:</strong> ${v}</li>`).join('');
+</script>
+</body>
+</html>

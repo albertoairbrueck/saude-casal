@@ -1,0 +1,4 @@
+[
+  {"id":"nbr-5626-pressao","data":"2027-01-10","etiqueta":"Norma","titulo":"Pressão mínima e máxima no ponto de uso: o que a NBR 5626 pede","resumo":"Exemplo de notícia. Um resumo curto do que muda no projeto quando a pressão fica fora da faixa.","corpo":"Texto de exemplo. Aqui entra a explicação da norma em linguagem simples, com a fonte.\n\nSegundo parágrafo de exemplo, com o que o arquiteto ou o dono da obra precisa saber."},
+  {"id":"bim-compatibilizacao","data":"2027-01-05","etiqueta":"BIM","titulo":"Compatibilização antes da obra: o tubo que não fura a viga","resumo":"Exemplo de notícia sobre interferências encontradas no modelo antes de começar a obra.","corpo":"Texto de exemplo sobre compatibilização entre estrutura e instalações."}
+]

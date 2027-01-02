@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projetos hidrossanitários em BIM</title>
+<meta name="description" content="Projetos de água fria, água quente, esgoto e águas pluviais em BIM, com pressão e vazão conferidas em cada ponto.">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/config.js"></script>
+</head>
+<body data-pagina="inicio">
+<main id="conteudo">
+<section class="heroi"><div class="wrap">
+  <div><h1>Água e esgoto projetados antes da obra, não depois</h1>
+  <p>Projetos hidrossanitários em BIM, com pressão e vazão conferidas em cada ponto e as interferências resolvidas no modelo.</p>
+  <div class="solta"><a class="botao agua" href="cliente/">Pedir um projeto</a><a class="botao linha" style="color:#fff;border-color:rgba(255,255,255,.4)" href="projetos.html">Ver projetos</a></div></div>
+  <svg viewBox="0 0 420 300" role="img" aria-label="Desenho isométrico de uma prumada com ramais">
+    <g fill="none" stroke-linecap="round"><path d="M210 20v260" stroke="#2BB3C0" stroke-width="10"/>
+    <path d="M210 90l120-60M210 150l-120-60M210 210l120-60" stroke="#fff" stroke-width="8" opacity=".9"/>
+    <path d="M330 30v40M90 90v40M330 150v40" stroke="#2BB3C0" stroke-width="6"/></g>
+    <g fill="#E07A3F"><circle cx="330" cy="74" r="7"/><circle cx="90" cy="134" r="7"/><circle cx="330" cy="194" r="7"/></g>
+  </svg></div></section>
+<section class="faixa"><div class="wrap"><h2>O que fazemos</h2><div class="grade">
+  <div class="cartao"><h3>Água fria e quente</h3><p>Dimensionamento pela NBR 5626, com a pressão de cada chuveiro e torneira conferida no relatório.</p></div>
+  <div class="cartao"><h3>Esgoto e ventilação</h3><p>Caimentos, fecho hídrico e colunas de ventilação pela NBR 8160.</p></div>
+  <div class="cartao"><h3>Águas pluviais</h3><p>Calhas, condutores e reaproveitamento de água da chuva pela NBR 10844.</p></div>
+  <div class="cartao"><h3>Compatibilização BIM</h3><p>Modelo IFC junto com arquitetura e estrutura, sem tubo furando viga.</p></div>
+</div></div></section>
+<section class="faixa gelo"><div class="wrap"><h2>Como funciona</h2><ol class="passos">
+  <li><strong>Cadastro</strong><br>Você cria o acesso na área do cliente e o escritório aprova.</li>
+  <li><strong>Pedido</strong><br>Descreve a obra e envia a arquitetura (PDF, DWG, RVT ou IFC).</li>
+  <li><strong>Projeto</strong><br>Acompanha cada etapa e as datas pelo painel.</li>
+  <li><strong>Entrega</strong><br>Baixa as pranchas, o memorial e o modelo. Tudo fica guardado, com as versões antigas.</li>
+</ol></div></section>
+<section class="faixa"><div class="wrap"><h2>Notícias e ideias recentes</h2><div id="recentes"></div><p style="margin-top:14px"><a href="noticias.html">Todas as notícias</a> · <a href="ideias.html">Todas as ideias</a></p></div></section>
+</main>
+<script src="assets/js/layout.js"></script>
+<script>
+Promise.all([lerConteudo('noticias'), lerConteudo('ideias')]).then(([n, i]) => {
+  const itens = [...n.map(x => [x, 'noticias.html']), ...i.map(x => [x, 'ideias.html'])].sort((a, b) => b[0].data.localeCompare(a[0].data)).slice(0, 3);
+  document.getElementById('recentes').innerHTML = `<div class="grade">${itens.map(([x, p]) => cartaoItem(x, p)).join('')}</div>`;
+}).catch(() => { document.getElementById('recentes').innerHTML = '<p class="vazio">Sem notícias por enquanto.</p>'; });
+</script>
+</body>
+</html>

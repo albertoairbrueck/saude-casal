@@ -1,0 +1,4 @@
+[
+  {"id":"residencia-exemplo","data":"2026-11-20","etiqueta":"Residencial","titulo":"Residência unifamiliar (exemplo)","local":"Curitiba, PR","resumo":"Projeto acadêmico de exemplo: água fria, água quente, esgoto e pluvial em BIM.","corpo":"Descrição de exemplo. Publique só projetos com autorização escrita do cliente (Código de Ética do CONFEA, art. 9º, III, b).\n\nMostre o que foi resolvido: pressão no último ponto, compatibilização e quantitativos."},
+  {"id":"rede-esgoto-exemplo","data":"2026-10-28","etiqueta":"Saneamento","titulo":"Rede coletora de esgoto de um loteamento (exemplo)","local":"Exemplo","resumo":"Trabalho acadêmico de exemplo com dimensionamento de trechos e poços de visita.","corpo":"Descrição de exemplo do trabalho."}
+]
