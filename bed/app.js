@@ -59,6 +59,7 @@ function telaChave(msg = '') {
     $('#ok').disabled = true; $('#msg').textContent = '';
     try {
       const r = await API.call('quem');
+      if (r.erro === 'muitas tentativas') { localStorage.removeItem('chave'); return telaChave('Muitas tentativas com chave errada. Espere 15 minutos e tente de novo.'); }
       if (!r.perfil) throw 0;
       localStorage.setItem('perfil', r.perfil);
       DADOS.cache = {}; await DADOS.tudo(); await carregarVideos();

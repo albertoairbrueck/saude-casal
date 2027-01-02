@@ -1,5 +1,8 @@
 // Cole no Apps Script da planilha. Em Configurações do projeto > Propriedades do script,
 // crie uma chave por pessoa: CHAVE_Alberto e CHAVE_Marjory (senhas diferentes).
+// Depois rode protegerChaves() uma vez pelo editor: ela troca cada CHAVE_ por HASH_ (a senha deixa de
+// ficar escrita nas Propriedades). Quem ainda tiver CHAVE_ também é convertido sozinho no primeiro login.
+// Erros de chave: depois de 20 tentativas erradas em 15 minutos, o servidor recusa todos por 15 minutos.
 // Para estimar comida por foto, crie também GEMINI_API_KEY com a chave grátis do Google AI Studio
 // e rode testarGemini uma vez pelo editor (autoriza o acesso à internet e confere a chave).
 // Cada pessoa só lê, grava e apaga as linhas do próprio perfil: o perfil vem da chave, nunca do app.
@@ -31,9 +34,9 @@ function configurar() {
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   const props = PropertiesService.getScriptProperties().getProperties();
-  const k = Object.keys(props).find(n => n.startsWith('CHAVE_') && d.chave && props[n] === d.chave);
-  if (!k) return json({ erro: 'acesso negado' });
-  const perfil = k.slice(6);
+  const perfil = autenticar(d.chave, props);
+  if (perfil && perfil.erro) return json(perfil);
+  if (!perfil) return json({ erro: 'acesso negado' });
   if (d.acao === 'quem') return json({ perfil });
   if (d.acao === 'foto') return json(estimarFoto(d, props.GEMINI_API_KEY, props.MODELO_GEMINI));
   const tz = Session.getScriptTimeZone();
@@ -81,6 +84,66 @@ function doPost(e) {
   }
   return json({ erro: 'ação inválida' });
 }
+
+// ---------- Chaves: guardadas como hash, com limite de tentativas ----------
+const LIMITE_ERROS = 20, JANELA_SEG = 15 * 60, VOLTAS_HASH = 500;
+
+function hashChave(chave, sal) {
+  let h = sal + '|' + chave;
+  for (let i = 0; i < VOLTAS_HASH; i++)
+    h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h, Utilities.Charset.UTF_8)
+      .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+  return h;
+}
+// Compara sem parar no primeiro caractere diferente (não dá pista pelo tempo de resposta).
+function iguais(a, b) {
+  if (a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+function salDoServidor() {
+  const p = PropertiesService.getScriptProperties();
+  let sal = p.getProperty('SAL');
+  if (!sal) { sal = Utilities.getUuid(); p.setProperty('SAL', sal); }
+  return sal;
+}
+// Devolve o perfil, null (chave errada) ou {erro} quando o servidor está bloqueado por tentativas.
+function autenticar(chave, props) {
+  const cache = CacheService.getScriptCache();
+  const erros = Number(cache.get('erros_chave') || 0);
+  if (erros >= LIMITE_ERROS) return { erro: 'muitas tentativas' };
+  if (typeof chave !== 'string' || !chave || chave.length > 200) return falhou(cache, erros);
+  const sal = props.SAL || salDoServidor();
+  const h = hashChave(chave, sal);
+  let perfil = null;
+  Object.keys(props).forEach(n => { if (n.startsWith('HASH_') && iguais(props[n], h)) perfil = n.slice(5); });
+  if (!perfil) { // chave antiga em texto: aceita uma vez e converte
+    const antiga = Object.keys(props).find(n => n.startsWith('CHAVE_') && iguais(props[n], chave));
+    if (antiga) {
+      perfil = antiga.slice(6);
+      const p = PropertiesService.getScriptProperties();
+      p.setProperty('HASH_' + perfil, h);
+      p.deleteProperty(antiga);
+    }
+  }
+  return perfil || falhou(cache, erros);
+}
+function falhou(cache, erros) {
+  cache.put('erros_chave', String(erros + 1), JANELA_SEG);
+  Utilities.sleep(1500);
+  return null;
+}
+// Rode pelo editor uma vez: converte todas as CHAVE_ em HASH_ e apaga as CHAVE_.
+// Para trocar uma senha depois: crie de novo CHAVE_Nome com a nova senha e rode esta função.
+function protegerChaves() {
+  const p = PropertiesService.getScriptProperties(), props = p.getProperties(), sal = salDoServidor();
+  const nomes = Object.keys(props).filter(n => n.startsWith('CHAVE_'));
+  nomes.forEach(n => { p.setProperty('HASH_' + n.slice(6), hashChave(props[n], sal)); p.deleteProperty(n); });
+  Logger.log(nomes.length ? 'Protegidas: ' + nomes.map(n => n.slice(6)).join(', ') : 'Nenhuma CHAVE_ para proteger.');
+}
+// Se o bloqueio por tentativas pegar vocês, rode pelo editor para liberar na hora.
+function liberarTentativas() { CacheService.getScriptCache().remove('erros_chave'); Logger.log('Liberado.'); }
 
 function json(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
