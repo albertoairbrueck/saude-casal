@@ -11,7 +11,7 @@
   topo.innerHTML = `<a class="pular" href="#conteudo">Pular para o conteúdo</a><div class="wrap">
     <a class="marca" href="${raiz}index.html">${simbolo}<span>${esc(S.nome)}</span></a>
     <nav class="menu" aria-label="Principal">${itens.map(([h, t, k]) => `<a href="${raiz}${h}"${k === atual ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    <a class="cliente" href="${raiz}cliente/"${atual === 'cliente' ? ' aria-current="page"' : ''}>Área do cliente</a></nav></div>`;
+    <a class="cliente" href="${raiz}cliente/index.html"${atual === 'cliente' ? ' aria-current="page"' : ''}>Área do cliente</a></nav></div>`;
   document.body.prepend(topo);
   if (!S.SUPABASE_URL) {
     const a = document.createElement('div'); a.className = 'aviso-demo';

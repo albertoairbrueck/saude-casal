@@ -10,7 +10,8 @@
   // ---------------- modo demonstração ----------------
   function Demo(armazem) {
     const CHAVE = 'escritorio-demo-v1';
-    const ls = armazem || g.localStorage;
+    const mem = new Map(), memoria = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+    let ls = armazem; if (!ls) { try { g.localStorage.setItem('t', '1'); g.localStorage.removeItem('t'); ls = g.localStorage; } catch { ls = memoria; } }
     const blobs = new Map(); // arquivos da sessão; no navegador também vão para o IndexedDB
     const semente = () => {
       const t = '2027-01-02T12:00:00.000Z';
@@ -24,7 +25,7 @@
     };
     const ler = () => { try { return JSON.parse(ls.getItem(CHAVE)) || semente(); } catch { return semente(); } };
     let db = ler();
-    const salvar = () => ls.setItem(CHAVE, JSON.stringify(db));
+    const salvar = () => { try { ls.setItem(CHAVE, JSON.stringify(db)); } catch { /* sem espaço: segue só na memória */ } };
     const eu = () => db.usuarios.find(u => u.id === db.sessao) || null;
     const publico = u => u && (({ senha, ...r }) => r)(u);
     const exigir = () => { const u = eu(); if (!u) throw new Error('entre de novo'); return u; };
@@ -32,7 +33,7 @@
     const podeVer = (u, p) => p && (u.papel === 'admin' || (p.cliente_id === u.id && u.status === 'aprovado'));
     const evento = (pedido_id, quem, texto) => db.eventos.push({ id: uid(), pedido_id, quando: agora(), quem, texto });
     // IndexedDB guarda os arquivos entre visitas; sem ele (testes), ficam só na memória.
-    const idb = () => new Promise((ok, erro) => { if (!g.indexedDB) return ok(null); const r = g.indexedDB.open('escritorio-demo-arquivos', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+    const idb = () => new Promise(ok => { try { if (!g.indexedDB) return ok(null); const r = g.indexedDB.open('escritorio-demo-arquivos', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch { ok(null); } });
     async function guardarBlob(chave, bytes) { blobs.set(chave, bytes); const d = await idb(); if (d) await new Promise((ok, e) => { const t = d.transaction('a', 'readwrite'); t.objectStore('a').put(bytes, chave); t.oncomplete = ok; t.onerror = () => e(t.error); }); }
     async function lerBlob(chave) { if (blobs.has(chave)) return blobs.get(chave); const d = await idb(); if (!d) return null; return new Promise((ok, e) => { const r = d.transaction('a').objectStore('a').get(chave); r.onsuccess = () => ok(r.result || null); r.onerror = () => e(r.error); }); }
     return {

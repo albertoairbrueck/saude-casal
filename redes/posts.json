@@ -1,0 +1,23 @@
+{
+  "nome": "Escritório Exemplo",
+  "arroba": "@escritorioexemplo",
+  "posts": [
+    { "id": "01-chuveiro-fraco", "pauta": "Erro de obra", "slides": [
+      { "tipo": "capa", "titulo": "Por que o chuveiro do último andar fica fraco?", "sub": "E como o projeto resolve isso antes da obra" },
+      { "tipo": "texto", "titulo": "A força vem da altura", "itens": ["Com caixa d’água, a pressão no chuveiro depende da altura entre o nível da água na caixa e o chuveiro.", "Cada metro de altura dá cerca de 1 metro de coluna d’água, ou 10 kPa."] },
+      { "tipo": "texto", "titulo": "O último andar fica perto da caixa", "itens": ["Pouca altura, pouca pressão.", "É no ponto mais alto da casa que o chuveiro sente primeiro."] },
+      { "tipo": "texto", "titulo": "E o caminho gasta pressão", "itens": ["Cada metro de cano, cada joelho e cada registro tiram um pouco da pressão.", "Cano fino e caminho longo gastam mais. Isso se chama perda de carga."] },
+      { "tipo": "comparar", "titulo": "Errado x certo", "errado": ["Caixa pouco acima do chuveiro", "Diâmetro escolhido no olho", "Muitas curvas até o banheiro"], "certo": ["Altura conferida no cálculo", "Diâmetro calculado trecho a trecho", "Trajeto curto e direto"] },
+      { "tipo": "texto", "titulo": "Como o projeto evita", "itens": ["Calcula a pressão em cada ponto de uso, pela NBR 5626.", "Sobe a caixa ou prevê um pressurizador quando a altura não dá.", "Confere a pressão mínima que o fabricante do chuveiro ou do aquecedor pede."] },
+      { "tipo": "fim", "titulo": "Salve para mostrar a quem vai construir", "sub": "Confira os números na NBR 5626:2020 e no manual do aparelho." }
+    ]},
+    { "id": "25-o-que-o-arquiteto-manda", "pauta": "Para arquitetos", "slides": [
+      { "tipo": "capa", "titulo": "O que eu preciso do arquiteto para começar o hidrossanitário", "sub": "A lista que evita retrabalho na planta" },
+      { "tipo": "texto", "titulo": "Arquivos", "itens": ["Plantas de todos os pavimentos, em DWG, RVT ou IFC.", "Cortes e fachadas.", "Implantação com os níveis do terreno.", "Layout de louças, metais e equipamentos."] },
+      { "tipo": "texto", "titulo": "Informações da obra", "itens": ["Tipo de aquecimento: gás, solar, elétrico ou bomba de calor.", "Onde ficam a caixa d’água e a cobertura.", "Pontos especiais: churrasqueira, máquina de lavar, filtro, jardim.", "Se terá cisterna ou reaproveitamento de água da chuva."] },
+      { "tipo": "texto", "titulo": "Da rua e da prefeitura", "itens": ["Onde passam a rede de água e a de esgoto, ou se será fossa.", "Regras do município sobre água da chuva e área permeável."] },
+      { "tipo": "texto", "titulo": "Por que pedir tudo no começo", "itens": ["Shafts e forros já nascem no lugar certo.", "A planta não precisa mudar depois do projeto pronto."] },
+      { "tipo": "fim", "titulo": "Salve e mande para o seu arquiteto parceiro", "sub": "No LinkedIn, este post vai como PDF." }
+    ]}
+  ]
+}
