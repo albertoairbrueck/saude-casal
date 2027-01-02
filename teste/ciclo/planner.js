@@ -827,7 +827,7 @@ function abrirVisual(mesSel) {
     var pr = el('div', 'paletas');
     Object.keys(PALETAS).forEach(function (k) {
       var tranca = window.TESTE && !TESTE.pago() && k !== 'rosa';
-      var P = PALETAS[k], b = botao('pal' + (v.pal === k ? ' on' : ''), null, function () { if (tranca) { TESTE.exigePago('Paleta ' + P.n); return; } mudarVisual(me, function (x) { x.pal = k; }); aplicarTema(); mostrar(true); pintar(); }, 'Paleta ' + P.n);
+      var P = PALETAS[k], b = botao('pal' + (v.pal === k ? ' on' : ''), null, function () { if (tranca) { TESTE.exigePago('Paleta ' + P.n, function () { mudarVisual(me, function (x) { x.pal = k; }); aplicarTema(); mostrar(true); pintar(); }); return; } mudarVisual(me, function (x) { x.pal = k; }); aplicarTema(); mostrar(true); pintar(); }, 'Paleta ' + P.n);
       if (tranca) { b.style.opacity = '.6'; b.style.position = 'relative'; var cad = el('span', null, '🔒'); cad.style.cssText = 'position:absolute;top:2px;right:4px;font-size:13px'; b.appendChild(cad); }
       var sw = el('span', 'sw'); [P.v.cd, P.v.c, P.tons[0][1], P.v.cs].forEach(function (c) { var i = el('i'); i.style.background = c; sw.appendChild(i); });
       b.appendChild(sw); b.appendChild(el('span', null, P.n)); pr.appendChild(b);

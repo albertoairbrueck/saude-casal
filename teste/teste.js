@@ -136,7 +136,7 @@
     plano: function () { return estado.plano; },
     cor: function () { return estado.cor; },
     aoMudar: function (fn) { ouvintes.push(fn); },
-    exigePago: function (nome) { if (TESTE.pago()) return true; avisoPago(nome); return false; },
+    exigePago: function (nome, depois) { if (TESTE.pago()) return true; avisoPago(nome, depois); return false; },
     mudarPlano: function (p) {
       estado.plano = p === 'pago' ? 'pago' : 'gratis';
       if (estado.plano !== 'pago' && TEMAS[estado.cor] && TEMAS[estado.cor].pago) estado.cor = 'original';
@@ -201,12 +201,12 @@
     a.textContent = 'TESTE · ' + (TESTE.pago() ? 'PAGO' : 'GRÁTIS');
     a.className = TESTE.pago() ? 'pago' : '';
   }
-  function avisoPago(nome) {
+  function avisoPago(nome, depois) {
     var f = folha('<h3>🔒 ' + esc(nome || 'Recurso') + '</h3><p>Isto faz parte da versão paga. Aqui é só uma simulação: nada é cobrado.</p>' +
       '<button class="t-bt ouro" data-t="assinar">Simular assinatura</button><button class="t-bt sec" data-t="fechar">Agora não</button>');
     f.onclick = function (e) {
       var b = e.target.closest('[data-t]'); if (!b) return;
-      if (b.dataset.t === 'assinar') { TESTE.mudarPlano('pago'); fechar(); }
+      if (b.dataset.t === 'assinar') { TESTE.mudarPlano('pago'); fechar(); if (depois) depois(); }
       else fechar();
     };
   }
@@ -233,8 +233,9 @@
       if (b.dataset.plano) { TESTE.mudarPlano(b.dataset.plano); abrirPainel(); return; }
       if (b.dataset.cor) {
         var t = TEMAS[b.dataset.cor];
-        if (t.pago && !TESTE.pago()) { avisoPago('Cor ' + t.nome); return; }
-        estado.cor = b.dataset.cor; guardarNoEndereco(); aplicarCor(); abrirPainel(); return;
+        var escolher = function () { estado.cor = b.dataset.cor; guardarNoEndereco(); aplicarCor(); };
+        if (t.pago && !TESTE.pago()) { avisoPago('Cor ' + t.nome, function () { escolher(); abrirPainel(); }); return; }
+        escolher(); abrirPainel(); return;
       }
       if (b.dataset.t === 'recomecar') { location.reload(); return; }
       if (b.dataset.t === 'todos') { location.href = '../' + (TESTE.pago() ? '?plano=pago' : ''); return; }
